@@ -1,0 +1,11 @@
+build/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+.DS_Store
+data/raw/
+data/cache/
+*.db-journal
+*.sqlite-journal
+.venv/

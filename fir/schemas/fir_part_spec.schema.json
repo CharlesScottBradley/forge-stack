@@ -1,0 +1,126 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://forge-stack.local/schemas/fir_part_spec.schema.json",
+  "title": "F-IR PartSpec v0.1",
+  "type": "object",
+  "required": ["part_id", "revision", "material_alloy", "material_family", "unit_system", "dimensions", "gdt_frames", "mil_specs"],
+  "properties": {
+    "part_id": { "type": "string", "minLength": 1 },
+    "revision": { "type": "string" },
+    "title": { "type": "string" },
+    "material_alloy": { "type": "string" },
+    "material_family": {
+      "type": "string",
+      "enum": ["aluminum", "stainless", "titanium", "steel", "nickel", "copper", "polymer", "unknown"]
+    },
+    "unit_system": { "type": "string", "enum": ["MM", "INCH"] },
+    "standard_year": {
+      "type": "string",
+      "enum": ["ASME_Y14.5_1994", "ASME_Y14.5_2009", "ASME_Y14.5_2018", "ISO_1101"]
+    },
+    "defined_datums": {
+      "type": "array",
+      "items": { "type": "string", "pattern": "^[A-Z]{1,2}$" }
+    },
+    "dimensions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "dim_type", "nominal", "unit", "status"],
+        "properties": {
+          "id": { "type": "string" },
+          "dim_type": {
+            "type": "string",
+            "enum": ["Linear", "Diameter", "Radius", "Angle", "Depth", "ThreadPitch", "Chamfer", "Counterbore", "Countersink", "SurfaceFinishRa", "Unknown"]
+          },
+          "nominal": { "type": "number" },
+          "tol_plus": { "type": "number" },
+          "tol_minus": { "type": "number" },
+          "unit": { "type": "string", "enum": ["MM", "INCH"] },
+          "quantity": { "type": "integer", "minimum": 1 },
+          "is_basic": { "type": "boolean" },
+          "is_reference": { "type": "boolean" },
+          "target_feature_type": { "type": "string" },
+          "source_text": { "type": "string" },
+          "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+          "status": { "type": "string", "enum": ["Verified", "PointerCopied", "Inferred", "Abstained"] },
+          "crop": {
+            "type": "object",
+            "properties": {
+              "page": { "type": "integer" },
+              "x0": { "type": "number" },
+              "y0": { "type": "number" },
+              "x1": { "type": "number" },
+              "y1": { "type": "number" },
+              "valid": { "type": "boolean" }
+            }
+          }
+        }
+      }
+    },
+    "gdt_frames": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "characteristic", "tolerance_val", "unit", "material_condition", "datums", "status"],
+        "properties": {
+          "id": { "type": "string" },
+          "characteristic": {
+            "type": "string",
+            "enum": [
+              "Straightness", "Flatness", "Circularity", "Cylindricity",
+              "ProfileOfLine", "ProfileOfSurface",
+              "Perpendicularity", "Angularity", "Parallelism",
+              "Position", "Concentricity", "Symmetry",
+              "CircularRunout", "TotalRunout", "Unknown"
+            ]
+          },
+          "tolerance_val": { "type": "number" },
+          "unit": { "type": "string", "enum": ["MM", "INCH"] },
+          "diameter_zone": { "type": "boolean" },
+          "material_condition": { "type": "string", "enum": ["RFS", "MMC", "LMC"] },
+          "datums": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["label", "modifier"],
+              "properties": {
+                "label": { "type": "string" },
+                "modifier": { "type": "string", "enum": ["RFS", "MMC", "LMC"] }
+              }
+            }
+          },
+          "target_feature_type": { "type": "string" },
+          "target_feature_id": { "type": "string" },
+          "is_composite": { "type": "boolean" },
+          "lower_tier_tolerance": { "type": "number" },
+          "lower_tier_datums": { "type": "array" },
+          "source_text": { "type": "string" },
+          "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+          "status": { "type": "string", "enum": ["Verified", "PointerCopied", "Inferred", "Abstained"] },
+          "crop": { "type": "object" }
+        }
+      }
+    },
+    "mil_specs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "raw_code", "canonical_code", "status"],
+        "properties": {
+          "id": { "type": "string" },
+          "raw_code": { "type": "string" },
+          "canonical_code": { "type": "string" },
+          "spec_class": { "type": "string" },
+          "type_or_grade": { "type": "string" },
+          "source_text": { "type": "string" },
+          "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+          "status": { "type": "string", "enum": ["Verified", "PointerCopied", "Inferred", "Abstained"] },
+          "crop": { "type": "object" }
+        }
+      }
+    },
+    "notes": { "type": "array", "items": { "type": "string" } },
+    "m_states": { "type": "array", "items": { "type": "string" } }
+  }
+}

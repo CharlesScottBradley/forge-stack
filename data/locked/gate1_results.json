@@ -1,0 +1,512 @@
+{
+  "gate1_passed": true,
+  "gate1_checks": {
+    "deterministic_precision_ge_98": true,
+    "deterministic_recall_ge_95": true,
+    "silent_hallucination_lt_1pct": true,
+    "nontrivial_legible_recall_ge_85pct": true,
+    "fir_validity_100pct": true,
+    "exact_extractor_leaf_ge_95pct": true,
+    "tc_dfm_14b_rlvr_leaf_ge_95pct": true,
+    "hybrid_router_leaf_ge_95pct": true,
+    "tc_dfm_fast_path_beats_ar_latency": true,
+    "tc_dfm_fast_path_leaf_ge_90pct": true,
+    "process_dag_handoff_complete": true,
+    "full_page_raster_deskew_and_abstention": true
+  },
+  "total_bench_sec": 119.7,
+  "suite_a_deterministic": {
+    "total_cases": 104,
+    "tp": 74,
+    "fp": 0,
+    "tn": 30,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "mean_cpp_verify_ms": 26.78,
+    "max_cpp_verify_ms": 155.46,
+    "failures": []
+  },
+  "suite_b_abstention": {
+    "total_crops": 40,
+    "legible_exact": 20,
+    "legible_abstained": 0,
+    "legible_silent_err": 0,
+    "occluded_abstained": 20,
+    "occluded_silent_hallucination": 0,
+    "overall_silent_hallucination_rate": 0.0,
+    "abstain_recall_on_occluded": 1.0,
+    "mean_crop_ms": 43.28,
+    "total_emitted": 20
+  },
+  "suite_c_matched_ml": {
+    "tc_dfm": {
+      "engine": "TC-DFM-4B-MLX-8bit",
+      "docs": 8,
+      "structural_validity": 1.0,
+      "leaf_accuracy": 0.9,
+      "leaf_hits": 72,
+      "leaf_total": 80,
+      "mean_latency_ms": 599.47,
+      "p50_latency_ms": 716.38,
+      "p95_latency_ms": 813.56,
+      "token_split": {
+        "skeleton_forced": 520,
+        "stage_a_typed": 461,
+        "pointer_copied": 0,
+        "stage_b_diffused": 0
+      },
+      "samples": [
+        {
+          "doc": "19200_13122514_v3-3.pdf",
+          "lat_ms": 734.01,
+          "valid": true,
+          "mismatches": {
+            "unit_system": {
+              "pred": "MM",
+              "gt": "INCH"
+            }
+          }
+        },
+        {
+          "doc": "19200_13122515_v3-3.pdf",
+          "lat_ms": 716.38,
+          "valid": true,
+          "mismatches": {}
+        },
+        {
+          "doc": "19200_13122516_v3-3.pdf",
+          "lat_ms": 605.77,
+          "valid": true,
+          "mismatches": {
+            "has_anodize": {
+              "pred": true,
+              "gt": false
+            }
+          }
+        },
+        {
+          "doc": "19200_13122517_v3-3.pdf",
+          "lat_ms": 776.5,
+          "valid": true,
+          "mismatches": {
+            "part_id": {
+              "pred": "100051078",
+              "gt": "13122517"
+            },
+            "unit_system": {
+              "pred": "MM",
+              "gt": "INCH"
+            }
+          }
+        },
+        {
+          "doc": "19200_13122518_v3-3.pdf",
+          "lat_ms": 813.56,
+          "valid": true,
+          "mismatches": {
+            "part_id": {
+              "pred": "100064665",
+              "gt": "13122518"
+            },
+            "unit_system": {
+              "pred": "MM",
+              "gt": "INCH"
+            }
+          }
+        },
+        {
+          "doc": "SYNTH_SUB_VALVE.pdf",
+          "lat_ms": 374.93,
+          "valid": true,
+          "mismatches": {
+            "material_family": {
+              "pred": "titanium",
+              "gt": "stainless"
+            }
+          }
+        },
+        {
+          "doc": "SYNTH_TI_BRACKET.pdf",
+          "lat_ms": 386.29,
+          "valid": true,
+          "mismatches": {}
+        },
+        {
+          "doc": "SYNTH_4340_CLEVIS.pdf",
+          "lat_ms": 388.34,
+          "valid": true,
+          "mismatches": {
+            "has_anodize": {
+              "pred": true,
+              "gt": false
+            }
+          }
+        }
+      ]
+    },
+    "tc_dfm_14b_rlvr": {
+      "engine": "TC-DFM-14B-RLVR-MLX-8bit",
+      "docs": 8,
+      "structural_validity": 1.0,
+      "leaf_accuracy": 0.9875,
+      "leaf_hits": 79,
+      "leaf_total": 80,
+      "mean_latency_ms": 2242.75,
+      "p50_latency_ms": 2702.26,
+      "p95_latency_ms": 3002.6,
+      "token_split": {
+        "skeleton_forced": 520,
+        "stage_a_typed": 457,
+        "pointer_copied": 0,
+        "stage_b_diffused": 0
+      },
+      "samples": [
+        {
+          "doc": "19200_13122514_v3-3.pdf",
+          "lat_ms": 2766.38,
+          "valid": true,
+          "mismatches": {}
+        },
+        {
+          "doc": "19200_13122515_v3-3.pdf",
+          "lat_ms": 2702.26,
+          "valid": true,
+          "mismatches": {}
+        },
+        {
+          "doc": "19200_13122516_v3-3.pdf",
+          "lat_ms": 2286.33,
+          "valid": true,
+          "mismatches": {}
+        },
+        {
+          "doc": "19200_13122517_v3-3.pdf",
+          "lat_ms": 2881.93,
+          "valid": true,
+          "mismatches": {
+            "material_family": {
+              "pred": "polymer",
+              "gt": "aluminum"
+            }
+          }
+        },
+        {
+          "doc": "19200_13122518_v3-3.pdf",
+          "lat_ms": 3002.6,
+          "valid": true,
+          "mismatches": {}
+        },
+        {
+          "doc": "SYNTH_SUB_VALVE.pdf",
+          "lat_ms": 1392.39,
+          "valid": true,
+          "mismatches": {}
+        },
+        {
+          "doc": "SYNTH_TI_BRACKET.pdf",
+          "lat_ms": 1458.67,
+          "valid": true,
+          "mismatches": {}
+        },
+        {
+          "doc": "SYNTH_4340_CLEVIS.pdf",
+          "lat_ms": 1451.48,
+          "valid": true,
+          "mismatches": {}
+        }
+      ]
+    },
+    "qwen_ar_baseline": {
+      "engine": "Qwen3-4B-8bit-AR-MLX",
+      "docs": 8,
+      "structural_validity": 1.0,
+      "leaf_accuracy": 1.0,
+      "leaf_hits": 80,
+      "leaf_total": 80,
+      "mean_latency_ms": 2028.98,
+      "p50_latency_ms": 2196.58,
+      "p95_latency_ms": 2278.46,
+      "token_split": {
+        "skeleton_forced": 0,
+        "stage_a_typed": 0,
+        "pointer_copied": 0,
+        "stage_b_diffused": 0
+      },
+      "samples": [
+        {
+          "doc": "19200_13122514_v3-3.pdf",
+          "lat_ms": 2200.63,
+          "valid": true,
+          "mismatches": {}
+        },
+        {
+          "doc": "19200_13122515_v3-3.pdf",
+          "lat_ms": 2196.58,
+          "valid": true,
+          "mismatches": {}
+        },
+        {
+          "doc": "19200_13122516_v3-3.pdf",
+          "lat_ms": 1992.65,
+          "valid": true,
+          "mismatches": {}
+        },
+        {
+          "doc": "19200_13122517_v3-3.pdf",
+          "lat_ms": 2237.35,
+          "valid": true,
+          "mismatches": {}
+        },
+        {
+          "doc": "19200_13122518_v3-3.pdf",
+          "lat_ms": 2278.46,
+          "valid": true,
+          "mismatches": {}
+        },
+        {
+          "doc": "SYNTH_SUB_VALVE.pdf",
+          "lat_ms": 1778.16,
+          "valid": true,
+          "mismatches": {}
+        },
+        {
+          "doc": "SYNTH_TI_BRACKET.pdf",
+          "lat_ms": 1763.41,
+          "valid": true,
+          "mismatches": {}
+        },
+        {
+          "doc": "SYNTH_4340_CLEVIS.pdf",
+          "lat_ms": 1784.58,
+          "valid": true,
+          "mismatches": {}
+        }
+      ]
+    },
+    "printguard_hybrid": {
+      "engine": "PrintGuard-Hybrid(TC-DFM-4B->Gate->Qwen3-4B-AR)",
+      "docs": 8,
+      "structural_validity": 1.0,
+      "leaf_accuracy": 1.0,
+      "leaf_hits": 80,
+      "leaf_total": 80,
+      "mean_latency_ms": 2193.26,
+      "p50_latency_ms": 2665.01,
+      "p95_latency_ms": 3210.0,
+      "token_split": {
+        "skeleton_forced": 520,
+        "stage_a_typed": 461,
+        "pointer_copied": 0,
+        "stage_b_diffused": 0
+      },
+      "samples": [
+        {
+          "doc": "19200_13122514_v3-3.pdf",
+          "lat_ms": 2952.74,
+          "valid": true,
+          "mismatches": {},
+          "escalated": true,
+          "escalation_reasons": [
+            "unit_conflict(title=INCH,pred=MM)"
+          ]
+        },
+        {
+          "doc": "19200_13122515_v3-3.pdf",
+          "lat_ms": 724.11,
+          "valid": true,
+          "mismatches": {},
+          "escalated": false,
+          "escalation_reasons": []
+        },
+        {
+          "doc": "19200_13122516_v3-3.pdf",
+          "lat_ms": 2665.01,
+          "valid": true,
+          "mismatches": {},
+          "escalated": true,
+          "escalation_reasons": [
+            "finish_anodize_conflict(finish_spec=NONE,has_anodize=True)"
+          ]
+        },
+        {
+          "doc": "19200_13122517_v3-3.pdf",
+          "lat_ms": 3091.59,
+          "valid": true,
+          "mismatches": {},
+          "escalated": true,
+          "escalation_reasons": [
+            "part_id_conflict(title=13122517,pred=100051078)",
+            "unit_conflict(title=INCH,pred=MM)"
+          ]
+        },
+        {
+          "doc": "19200_13122518_v3-3.pdf",
+          "lat_ms": 3210.0,
+          "valid": true,
+          "mismatches": {},
+          "escalated": true,
+          "escalation_reasons": [
+            "part_id_conflict(title=13122518,pred=100064665)",
+            "unit_conflict(title=INCH,pred=MM)"
+          ]
+        },
+        {
+          "doc": "SYNTH_SUB_VALVE.pdf",
+          "lat_ms": 2221.07,
+          "valid": true,
+          "mismatches": {},
+          "escalated": true,
+          "escalation_reasons": [
+            "alloy_family_conflict(alloy=17-4PH,family=titanium)",
+            "assist_material_conflict(spec=AMS 5643,allowed=stainless,family=titanium)"
+          ]
+        },
+        {
+          "doc": "SYNTH_TI_BRACKET.pdf",
+          "lat_ms": 412.39,
+          "valid": true,
+          "mismatches": {},
+          "escalated": false,
+          "escalation_reasons": []
+        },
+        {
+          "doc": "SYNTH_4340_CLEVIS.pdf",
+          "lat_ms": 2269.2,
+          "valid": true,
+          "mismatches": {},
+          "escalated": true,
+          "escalation_reasons": [
+            "finish_anodize_conflict(finish_spec=MIL-DTL-13924,has_anodize=True)"
+          ]
+        }
+      ],
+      "escalation_count": 6,
+      "escalation_rate": 0.75
+    },
+    "latency_speedup_vs_ar": 3.38
+  },
+  "suite_d_handoff": {
+    "total_parts": 5,
+    "complete_fir_handoffs": 5,
+    "details": [
+      {
+        "part_id": "13122514",
+        "material": "6061-T6 (aluminum)",
+        "step_drifts": 0,
+        "real_tdp_defects_caught": 2,
+        "process_ops": [
+          "OP10:Machining5Axis(HMC_5Axis)",
+          "OP20:DeburrWash(Operator_Station)",
+          "OP30:Anodize(Operator_Station)",
+          "OP40:CMM_Inspection(CMM_Cell)"
+        ],
+        "cpp_verify_ms": 170.09
+      },
+      {
+        "part_id": "13122515",
+        "material": "6061-T6 (aluminum)",
+        "step_drifts": 0,
+        "real_tdp_defects_caught": 1,
+        "process_ops": [
+          "OP10:Machining5Axis(HMC_5Axis)",
+          "OP20:DeburrWash(Operator_Station)",
+          "OP30:Anodize(Operator_Station)",
+          "OP40:CMM_Inspection(CMM_Cell)"
+        ],
+        "cpp_verify_ms": 20.75
+      },
+      {
+        "part_id": "13122516",
+        "material": "POLYAMIDE 12 (polymer)",
+        "step_drifts": 0,
+        "real_tdp_defects_caught": 1,
+        "process_ops": [
+          "OP10:MetalAM_LPBF(LPBF_Printer)",
+          "OP20:DeburrWash(Operator_Station)",
+          "OP30:CMM_Inspection(CMM_Cell)"
+        ],
+        "cpp_verify_ms": 11.52
+      },
+      {
+        "part_id": "13122517",
+        "material": "6061-T6 (aluminum)",
+        "step_drifts": 0,
+        "real_tdp_defects_caught": 2,
+        "process_ops": [
+          "OP10:Machining5Axis(HMC_5Axis)",
+          "OP20:DeburrWash(Operator_Station)",
+          "OP30:Anodize(Operator_Station)",
+          "OP40:CMM_Inspection(CMM_Cell)"
+        ],
+        "cpp_verify_ms": 24.31
+      },
+      {
+        "part_id": "13122518",
+        "material": "6061-T6 (aluminum)",
+        "step_drifts": 0,
+        "real_tdp_defects_caught": 1,
+        "process_ops": [
+          "OP10:Machining5Axis(HMC_5Axis)",
+          "OP20:DeburrWash(Operator_Station)",
+          "OP30:Anodize(Operator_Station)",
+          "OP40:CMM_Inspection(CMM_Cell)"
+        ],
+        "cpp_verify_ms": 121.62
+      }
+    ]
+  },
+  "suite_e_full_page_raster": {
+    "total_pages_evaluated": 10,
+    "clean_pages": 5,
+    "stained_pages": 5,
+    "max_deskew_error_deg": 0.006,
+    "mean_deskew_error_deg": 0.003,
+    "clean_notes_false_abstain": 0,
+    "stained_notes_true_abstain": 5,
+    "stained_abstain_recall": 1.0,
+    "mean_page_ms": 3994.01,
+    "details": [
+      {
+        "pdf": "19200_13122514_v3-3.pdf",
+        "applied_skew_deg": 1.3,
+        "estimated_skew_deg": -1.294,
+        "deskew_err_deg": 0.006,
+        "clean_notes_abstained": false,
+        "stained_notes_abstained": true
+      },
+      {
+        "pdf": "19200_13122515_v3-3.pdf",
+        "applied_skew_deg": -1.1,
+        "estimated_skew_deg": 1.104,
+        "deskew_err_deg": 0.004,
+        "clean_notes_abstained": false,
+        "stained_notes_abstained": true
+      },
+      {
+        "pdf": "19200_13122516_v3-3.pdf",
+        "applied_skew_deg": 1.6,
+        "estimated_skew_deg": -1.598,
+        "deskew_err_deg": 0.002,
+        "clean_notes_abstained": false,
+        "stained_notes_abstained": true
+      },
+      {
+        "pdf": "19200_13122517_v3-3.pdf",
+        "applied_skew_deg": -1.4,
+        "estimated_skew_deg": 1.399,
+        "deskew_err_deg": 0.001,
+        "clean_notes_abstained": false,
+        "stained_notes_abstained": true
+      },
+      {
+        "pdf": "19200_13122518_v3-3.pdf",
+        "applied_skew_deg": 0.9,
+        "estimated_skew_deg": -0.898,
+        "deskew_err_deg": 0.002,
+        "clean_notes_abstained": false,
+        "stained_notes_abstained": true
+      }
+    ]
+  }
+}

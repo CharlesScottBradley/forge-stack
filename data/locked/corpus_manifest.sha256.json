@@ -1,0 +1,82 @@
+{
+  "data/raw/devcom-supi/sUPI Mechanicals/19200_13122513_asm_v3-3.stp": {
+    "bytes": 1062789,
+    "sha256": "500522cdf251d8c29b65d7e0cd30a8e7d788f22f73e91493966a5469b0319a51"
+  },
+  "data/raw/devcom-supi/sUPI Mechanicals/19200_13122513_v3-3.pdf": {
+    "bytes": 143706,
+    "sha256": "730edb79e59c17ff92c2728d0d2d9ea3dd7c82b9280e11eb272d8d067ce1224d"
+  },
+  "data/raw/devcom-supi/sUPI Mechanicals/19200_13122514_v3-3.pdf": {
+    "bytes": 212805,
+    "sha256": "2607c5b3e7080836a86327daabebd1e0b5342d0c671f63e046e6f37806a6b320"
+  },
+  "data/raw/devcom-supi/sUPI Mechanicals/19200_13122514_v3-3.stp": {
+    "bytes": 482356,
+    "sha256": "ef9f1b9973359dff016b2a83e25aa1c4b88b4f33efc71a870a54735506ead99c"
+  },
+  "data/raw/devcom-supi/sUPI Mechanicals/19200_13122515_v3-3.pdf": {
+    "bytes": 156354,
+    "sha256": "dcc3b4f8a8315bcdbe8333b3a68a70ebbbb4b652cdfa2ccf65826b96206868fb"
+  },
+  "data/raw/devcom-supi/sUPI Mechanicals/19200_13122515_v3-3.stp": {
+    "bytes": 74910,
+    "sha256": "1c8412db33648b10d18327d265d5ec77d28920cec91ea76e8af2dbdd615ec772"
+  },
+  "data/raw/devcom-supi/sUPI Mechanicals/19200_13122516_v3-3.pdf": {
+    "bytes": 147976,
+    "sha256": "ff07e981431b8f27d4030b9c6cbd0073dcdd8746e8671d7a7dae45a90f4c20f3"
+  },
+  "data/raw/devcom-supi/sUPI Mechanicals/19200_13122516_v3-3.stp": {
+    "bytes": 35440,
+    "sha256": "f2b0d1749557932eb269b57cbcf678935b8c6085a1c69d417e4f58dd650b12ad"
+  },
+  "data/raw/devcom-supi/sUPI Mechanicals/19200_13122517_v3-3.pdf": {
+    "bytes": 162545,
+    "sha256": "1273a5f4b090826a2fad639fc0001b60b29a386f217ac69f6154071084d54cf3"
+  },
+  "data/raw/devcom-supi/sUPI Mechanicals/19200_13122517_v3-3.stp": {
+    "bytes": 83500,
+    "sha256": "0111c697a889b564d6cd720ae6de16b70d78be34a245440c85512cd0a8aec8eb"
+  },
+  "data/raw/devcom-supi/sUPI Mechanicals/19200_13122518_v3-3.pdf": {
+    "bytes": 208664,
+    "sha256": "c527b7607ba54513f332890285e392d5ee2cd9fc628e92184022981cbfd6ff63"
+  },
+  "data/raw/devcom-supi/sUPI Mechanicals/19200_13122518_v3-3.stp": {
+    "bytes": 353574,
+    "sha256": "0b0a0c9625115e182a40ecc81499a64084f52901ae8572f9b94fa0f405ab6f3b"
+  },
+  "data/raw/nist-cad-pmi/CTC-FTC-PMI-Results.csv": {
+    "bytes": 50376,
+    "sha256": "2251a3e037a6a1ce42e63c4eec8e76d15d3c0d408b8a353d6ad0b4c14a2aa446"
+  },
+  "data/raw/nist-cad-pmi/CTC-FTC-Test-Cases.csv": {
+    "bytes": 18393,
+    "sha256": "01941dbd43f369ec32b13245c56c4842d93b41535d9858965a4c39e691699087"
+  },
+  "data/raw/nist-mbe-pmi/as1-oc-214/as1-oc-214.stp": {
+    "bytes": 441968,
+    "sha256": "038be659c54b16c9f3da8d7b2da7b63e3fd8879d3abe5b7826108336a7c0bae9"
+  },
+  "data/raw/nist-mbe-pmi/nist_ctc-01.pdf": {
+    "bytes": 55077,
+    "sha256": "5f71e173eff4381afb5dc79d9ff44d213f436a59519bd2142746f378f7d70e93"
+  },
+  "data/raw/nist-mbe-pmi/nist_ctc-02.pdf": {
+    "bytes": 210564,
+    "sha256": "e9aabbf22d9f05b6d3ee40288b10ff99837af203033afbd80a3bcc5754159672"
+  },
+  "data/raw/nist-mbe-pmi/nist_ctc-03.pdf": {
+    "bytes": 94974,
+    "sha256": "675698e729f756659fa99f04ceb065bc3f1445e1219f16841a2877b2499f5491"
+  },
+  "data/raw/nist-mbe-pmi/nist_ctc-04.pdf": {
+    "bytes": 60260,
+    "sha256": "20cadec4d310beb86df89cda103149184c0612e3004dd3eec8d88ce354ea536a"
+  },
+  "data/raw/nist-mbe-pmi/nist_ctc-05.pdf": {
+    "bytes": 88700,
+    "sha256": "82eeafd5167ab590d6e1dc6ecce65aaecff322ecc6069ee6616accda941cee8f"
+  }
+}
