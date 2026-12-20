@@ -34,7 +34,15 @@ Designed for ITAR / CUI / airgapped aerospace and defense manufacturing environm
   │     └── skill_tree.{hpp,cpp}     : Inherited family-level verification tree
   │                                    (Root -> Machining / Additive / Casting)
   │
-  ▼  Verified F-IR PartSpec + ProcessDAG  ──►  Path 2: ForgeECS (unlocked after Gate 1.5)
+  ▼  Verified F-IR PartSpec + ProcessDAG
+  │
+  ├─► Path 2: ForgeECS C++20 Factory Sandbox + Factory-DFM (forge_ecs/)
+  │     ├── cpp/brick_catalog.{hpp,cpp}    : 24 parametric OEM defense/aerospace bricks
+  │     ├── cpp/spatial_checker.{hpp,cpp}  : OBB clearances, 480V kVA power, slab load, NPI lane
+  │     ├── cpp/soa_des_engine.{hpp,cpp}   : C++20 SoA DES (1.9ms/yr 50-station) + parallel portfolio + SA
+  │     ├── usd_export/usd_exporter.*      : OpenUSD (.usda) 3D factory + bottleneck heatmap exporter
+  │     ├── agent/factory_compiler.py      : Neuro-Symbolic Factory-DFM + HiGHS MILP + AR baselines
+  │     └── viewer/forge_view.cpp          : 120 FPS C++20 SDL2 interactive sandbox + live crisis keys
 ```
 
 ---
@@ -72,12 +80,44 @@ All models receive the exact same cleaned excerpt, general 10-field prompt, and 
 
 ---
 
+## Gate 2A & 2B Benchmark Results (Path 2: ForgeECS + Factory-DFM v1.0)
+
+Reproducible end-to-end verification recorded in `data/locked/gate2_results.json` on Apple Silicon M5 Max (`clang++ 17 -O3 -Wall -Wextra`, 0 warnings).
+
+**Verdict: `PASS` (11 / 11 Gate 2A & 2B checks)**
+
+### Gate 2A: C++20 SoA Engine Speed & Analytical Queueing Proof
+
+| Metric | Measured Result | Gate 2A Threshold |
+| :--- | :--- | :--- |
+| **50-Station 1-Year Stochastic Factory (`10,228` jobs)** | **`1.92 ms`** mean (`16.42B x` real-time) | `< 5.0 ms` |
+| **4-Scenario Parallel Crisis Portfolio** (`Baseline`, `2x Surge`, `10 Machines Offline`, `Vendor Storm`) | **`2.58 ms`** total (4 threads) | — |
+| **Analytical M/M/1 & M/M/4 Erlang-C Utilization Drift** | **`0.22%`** (`M/M/1`), **`0.05%`** (`M/M/4`) | `< 1.0%` |
+| **Little's Law Identity (`L = lambda * W`) Drift** | **`1.50e-16`** (`M/M/1`), **`1.93e-16`** (`M/M/4`) | `0.0%` (`< 1e-6`) |
+| **OpenUSD (`.usda`) Export** | Valid `#usda 1.0` scene (`data/locked/devcom_compiled_factory.usda`) | Valid export |
+
+### Gate 2B: End-to-End BOM-to-Factory Compilation (3 Multi-Part Defense BOMs)
+
+Evaluated across (1) Real U.S. Army DEVCOM 5-part paired TDPs compiled live via Path 1 `PrintGuard`, (2) Unseen Tactical Drone Propulsion & Valve BOM, and (3) Unseen Naval Cast-and-Machine Manifold BOM under the exact same 4-scenario stochastic C++20 `ForgeECS` oracle:
+
+| Compiler / Baseline | Mean Composite Score | Worst-Case Crisis OTD | Expected Unit Cost | Mean Compile Latency | Valid & Within CapEx |
+| :--- | :---: | :---: | :---: | :---: | :---: |
+| **Static MILP** (`SciPy HiGHS`) | `560.92` | `40.7%` | `$289.03` | `1.2 ms` | Yes |
+| **Cold-Start C++20 SA** (`80 iters / 320 yr-sims`) | `1,230.97` | `91.0%` | `$253.44` | `217.8 ms` | Yes |
+| **`Qwen3-4B-8bit-AR-MLX`** (zero-shot) | `602.38` | `86.4%` | `$579.82` | `3,539.5 ms` | Valid JSON (1/3 over CapEx) |
+| **`Factory-DFM-4B`** (zero-shot, `stage_b_diffused=0`) | `477.14` | `73.4%` | `$582.93` | `1,099.8 ms` (`3.22x` faster than AR) | Yes |
+| **`Factory-DFM-4B + Verifier-Refined`** | `949.32` | `97.0%` | `$429.21` | `1,195.8 ms` | Yes (`100%`) |
+| **`Factory-DFM-14B-RLVR + Verifier-Refined`** | `936.36` | **`100.0%`** | `$459.92` | `4,196.0 ms` | Yes (`100%`) |
+| **`Factory-DFM-NeuroSymbolic`** (`TC-DFM-4B` arch + analytical sizing + `ForgeECS` polish) | **`1,242.83`** | **`93.2%`** | **`$253.13`** | **`1,006.5 ms`** (`3.52x` faster than AR) | **Yes (`100%`)** |
+
+---
+
 ## Build, Test, and Run
 
 ### Prerequisites (macOS / Homebrew)
 
 ```bash
-brew install cmake opencascade z3 sqlite nlohmann-json tesseract
+brew install cmake opencascade z3 sqlite nlohmann-json tesseract sdl2
 ```
 
 ### Build C++20 Core & Run Unit Tests
@@ -112,6 +152,13 @@ python3 printguard/python/pipeline.py
 
 # Run full 5-suite Gate 1.5 torture benchmark (requires local MLX models)
 python3 printguard/bench/run_gate1_bench.py
+
+# Run Gate 2A & 2B ForgeECS + Factory-DFM benchmark (PrintGuard -> F-IR -> ForgeECS -> OpenUSD)
+python3 forge_ecs/bench/run_gate2_bench.py
+
+# Launch 120 FPS C++20 SDL2 interactive factory sandbox on the compiled DEVCOM factory
+# Keys: [1] 10-Offline  [2] 2x-Surge  [3] Vendor Storm  [0] Baseline  [R] Live <2s Re-Opt  [U] Export USD
+./build/forge_view --factory data/locked/devcom_compiled_factory.json
 ```
 
 ---
@@ -123,8 +170,12 @@ python3 printguard/bench/run_gate1_bench.py
 - `printguard/python/` — Airgapped PDF vector ingestion, full-page raster deskew/abstention, local MLX extractors, and verifier-gated hybrid router.
 - `printguard/bench/` — Offline DLA ASSIST DB generator and 5-suite Gate 1.5 benchmark harness.
 - `printguard/tests/` — C++20 CTest suite (`test_printguard_cpp.cpp`) and Python integration tests (`test_pipeline.py`).
-- `data/locked/` — SHA-256 corpus manifest, prebuilt 177-spec SQLite DLA ASSIST DB, and reconciled `gate1_results.json`.
-- `forge_ecs/` — Reserved for Path 2 (`ForgeECS` + `Factory-DFM`), gated on Path 1 sign-off.
+- `forge_ecs/cpp/` — C++20 SoA discrete-event engine (`soa_des_engine.*`), 24-brick OEM catalog (`brick_catalog.*`), continuous spatial/power/slab checker (`spatial_checker.*`), and CLI (`forge_ecs_cli`).
+- `forge_ecs/usd_export/` — OpenUSD (`.usda`) 3D factory scene & bottleneck heatmap exporter.
+- `forge_ecs/agent/` — Airgapped `Factory-DFM` compiler (`TC-DFM-4B/14B`, Neuro-Symbolic architecture compiler, HiGHS MILP & Qwen3-4B-AR baselines).
+- `forge_ecs/viewer/` — 120 FPS C++20 SDL2 interactive factory sandbox (`forge_view`) with live crisis injection & `<2s` re-optimization.
+- `forge_ecs/bench/` & `forge_ecs/tests/` — Gate 2A/2B torture benchmark, C++20 CTest suite, and Python integration tests.
+- `data/locked/` — SHA-256 corpus manifest, prebuilt 177-spec SQLite DLA ASSIST DB, reconciled `gate1_results.json` & `gate2_results.json`, and exported DEVCOM `.json`/`.usda` factory artifacts.
 
 ---
 

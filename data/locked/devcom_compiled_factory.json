@@ -1,0 +1,549 @@
+{
+  "factory": {
+    "bricks": [
+      {
+        "brick_class": "CMM_Cell",
+        "instance_id": "CMM_Cell_1",
+        "is_npi_fastline": false,
+        "is_rework_offramp": false,
+        "sku": "ZEISS_CONTURA_G2",
+        "x_m": 52.25,
+        "y_m": 10.25,
+        "yaw_deg": 0.0
+      },
+      {
+        "brick_class": "CMM_Cell",
+        "instance_id": "CMM_Cell_2",
+        "is_npi_fastline": false,
+        "is_rework_offramp": false,
+        "sku": "ZEISS_CONTURA_G2",
+        "x_m": 56.75,
+        "y_m": 10.25,
+        "yaw_deg": 0.0
+      },
+      {
+        "brick_class": "CMM_Cell",
+        "instance_id": "CMM_Cell_3",
+        "is_npi_fastline": false,
+        "is_rework_offramp": false,
+        "sku": "ZEISS_CONTURA_G2",
+        "x_m": 61.25,
+        "y_m": 10.25,
+        "yaw_deg": 0.0
+      },
+      {
+        "brick_class": "HMC_5Axis",
+        "instance_id": "HMC_5Axis_1",
+        "is_npi_fastline": false,
+        "is_rework_offramp": false,
+        "sku": "HAAS_UMC750",
+        "x_m": 10.7,
+        "y_m": 10.55,
+        "yaw_deg": 0.0
+      },
+      {
+        "brick_class": "HMC_5Axis",
+        "instance_id": "HMC_5Axis_2",
+        "is_npi_fastline": false,
+        "is_rework_offramp": false,
+        "sku": "HAAS_UMC750",
+        "x_m": 16.5,
+        "y_m": 10.55,
+        "yaw_deg": 0.0
+      },
+      {
+        "brick_class": "HMC_5Axis",
+        "instance_id": "HMC_5Axis_3",
+        "is_npi_fastline": false,
+        "is_rework_offramp": false,
+        "sku": "HAAS_UMC750",
+        "x_m": 22.3,
+        "y_m": 10.55,
+        "yaw_deg": 0.0
+      },
+      {
+        "brick_class": "HMC_5Axis",
+        "instance_id": "HMC_5Axis_4",
+        "is_npi_fastline": false,
+        "is_rework_offramp": false,
+        "sku": "HAAS_UMC750",
+        "x_m": 28.1,
+        "y_m": 10.55,
+        "yaw_deg": 0.0
+      },
+      {
+        "brick_class": "LPBF_Printer",
+        "instance_id": "LPBF_Printer_1",
+        "is_npi_fastline": false,
+        "is_rework_offramp": false,
+        "sku": "EOS_M290_LPBF",
+        "x_m": 5.25,
+        "y_m": 10.4,
+        "yaw_deg": 0.0
+      },
+      {
+        "brick_class": "Operator_Station",
+        "instance_id": "Operator_Station_1",
+        "is_npi_fastline": false,
+        "is_rework_offramp": false,
+        "sku": "FORGE_OP_BENCH_FIN",
+        "x_m": 39.0,
+        "y_m": 9.9,
+        "yaw_deg": 0.0
+      },
+      {
+        "brick_class": "Operator_Station",
+        "instance_id": "Operator_Station_2",
+        "is_npi_fastline": false,
+        "is_rework_offramp": false,
+        "sku": "FORGE_OP_BENCH_FIN",
+        "x_m": 43.4,
+        "y_m": 9.9,
+        "yaw_deg": 0.0
+      },
+      {
+        "brick_class": "Rework_OffRamp",
+        "instance_id": "Rework_OffRamp_1",
+        "is_npi_fastline": false,
+        "is_rework_offramp": true,
+        "sku": "FORGE_REWORK_OFFRAMP",
+        "x_m": 89.5,
+        "y_m": 10.6,
+        "yaw_deg": 0.0
+      },
+      {
+        "brick_class": "NPI_FastLine",
+        "instance_id": "NPI_FastLine_1",
+        "is_npi_fastline": true,
+        "is_rework_offramp": false,
+        "sku": "FORGE_NPI_FASTLINE",
+        "x_m": 6.3,
+        "y_m": 91.35,
+        "yaw_deg": 0.0
+      },
+      {
+        "brick_class": "Operator_Station",
+        "instance_id": "SA_0_14",
+        "is_npi_fastline": false,
+        "is_rework_offramp": false,
+        "sku": "FORGE_OP_BENCH_FIN",
+        "x_m": 47.8,
+        "y_m": 9.9,
+        "yaw_deg": 0.0
+      },
+      {
+        "brick_class": "HMC_5Axis",
+        "instance_id": "SA_1_15",
+        "is_npi_fastline": false,
+        "is_rework_offramp": false,
+        "sku": "HAAS_UMC750",
+        "x_m": 33.9,
+        "y_m": 10.55,
+        "yaw_deg": 0.0
+      },
+      {
+        "brick_class": "Power_Drop",
+        "instance_id": "PWR_500_1",
+        "is_npi_fastline": false,
+        "is_rework_offramp": false,
+        "sku": "EATON_480V_BUS_500KVA",
+        "x_m": 3.5,
+        "y_m": 2.45,
+        "yaw_deg": 0.0
+      }
+    ],
+    "factory_id": "DEVCOM_SUPI_5PART_REAL_TDP_NS_DFM4B",
+    "shell_x_m": 100.0,
+    "shell_y_m": 100.0,
+    "target_parts": [
+      {
+        "edges": [
+          {
+            "from_op": "OP10",
+            "to_op": "OP20"
+          },
+          {
+            "from_op": "OP20",
+            "to_op": "OP30"
+          },
+          {
+            "from_op": "OP30",
+            "to_op": "OP40"
+          }
+        ],
+        "nodes": [
+          {
+            "est_cycle_time_min": 141.08678496064968,
+            "est_setup_time_min": 35.0,
+            "governing_spec": "ASME_Y14.5_2009",
+            "nadcap_required": false,
+            "notes": "5-axis precision CNC machining",
+            "op_id": "OP10",
+            "process_type": "Machining5Axis",
+            "required_brick": "HMC_5Axis",
+            "sequence": 10,
+            "tightest_tol_mm": 0.1
+          },
+          {
+            "est_cycle_time_min": 8.0,
+            "est_setup_time_min": 5.0,
+            "governing_spec": "",
+            "nadcap_required": false,
+            "notes": "Edge break, deburr, ultrasonic wash",
+            "op_id": "OP20",
+            "process_type": "DeburrWash",
+            "required_brick": "Operator_Station",
+            "sequence": 20,
+            "tightest_tol_mm": 0.1
+          },
+          {
+            "est_cycle_time_min": 25.0,
+            "est_setup_time_min": 15.0,
+            "governing_spec": "MIL-A-8625",
+            "nadcap_required": true,
+            "notes": "Anodic Coatings for Aluminum and Aluminum Alloys",
+            "op_id": "OP30",
+            "process_type": "Anodize",
+            "required_brick": "Operator_Station",
+            "sequence": 30,
+            "tightest_tol_mm": 0.1
+          },
+          {
+            "est_cycle_time_min": 71.0,
+            "est_setup_time_min": 15.0,
+            "governing_spec": "AS9102",
+            "nadcap_required": false,
+            "notes": "Automated CMM metrology & First Article verification",
+            "op_id": "OP40",
+            "process_type": "CMM_Inspection",
+            "required_brick": "CMM_Cell",
+            "sequence": 40,
+            "tightest_tol_mm": 0.1
+          }
+        ],
+        "part_id": "13122514"
+      },
+      {
+        "edges": [
+          {
+            "from_op": "OP10",
+            "to_op": "OP20"
+          },
+          {
+            "from_op": "OP20",
+            "to_op": "OP30"
+          },
+          {
+            "from_op": "OP30",
+            "to_op": "OP40"
+          }
+        ],
+        "nodes": [
+          {
+            "est_cycle_time_min": 22.0,
+            "est_setup_time_min": 35.0,
+            "governing_spec": "ASME_Y14.5_2009",
+            "nadcap_required": false,
+            "notes": "5-axis precision CNC machining",
+            "op_id": "OP10",
+            "process_type": "Machining5Axis",
+            "required_brick": "HMC_5Axis",
+            "sequence": 10,
+            "tightest_tol_mm": 0.127
+          },
+          {
+            "est_cycle_time_min": 8.0,
+            "est_setup_time_min": 5.0,
+            "governing_spec": "",
+            "nadcap_required": false,
+            "notes": "Edge break, deburr, ultrasonic wash",
+            "op_id": "OP20",
+            "process_type": "DeburrWash",
+            "required_brick": "Operator_Station",
+            "sequence": 20,
+            "tightest_tol_mm": 0.127
+          },
+          {
+            "est_cycle_time_min": 25.0,
+            "est_setup_time_min": 15.0,
+            "governing_spec": "MIL-A-8625",
+            "nadcap_required": true,
+            "notes": "Anodic Coatings for Aluminum and Aluminum Alloys",
+            "op_id": "OP30",
+            "process_type": "Anodize",
+            "required_brick": "Operator_Station",
+            "sequence": 30,
+            "tightest_tol_mm": 0.127
+          },
+          {
+            "est_cycle_time_min": 10.0,
+            "est_setup_time_min": 15.0,
+            "governing_spec": "AS9102",
+            "nadcap_required": false,
+            "notes": "Automated CMM metrology & First Article verification",
+            "op_id": "OP40",
+            "process_type": "CMM_Inspection",
+            "required_brick": "CMM_Cell",
+            "sequence": 40,
+            "tightest_tol_mm": 0.127
+          }
+        ],
+        "part_id": "13122515"
+      },
+      {
+        "edges": [
+          {
+            "from_op": "OP10",
+            "to_op": "OP20"
+          },
+          {
+            "from_op": "OP20",
+            "to_op": "OP30"
+          }
+        ],
+        "nodes": [
+          {
+            "est_cycle_time_min": 36.0,
+            "est_setup_time_min": 20.0,
+            "governing_spec": "ASTM F3091",
+            "nadcap_required": false,
+            "notes": "Polymer PBF build + depowder",
+            "op_id": "OP10",
+            "process_type": "MetalAM_LPBF",
+            "required_brick": "LPBF_Printer",
+            "sequence": 10,
+            "tightest_tol_mm": 0.127
+          },
+          {
+            "est_cycle_time_min": 8.0,
+            "est_setup_time_min": 5.0,
+            "governing_spec": "",
+            "nadcap_required": false,
+            "notes": "Edge break, deburr, ultrasonic wash",
+            "op_id": "OP20",
+            "process_type": "DeburrWash",
+            "required_brick": "Operator_Station",
+            "sequence": 20,
+            "tightest_tol_mm": 0.127
+          },
+          {
+            "est_cycle_time_min": 10.0,
+            "est_setup_time_min": 15.0,
+            "governing_spec": "AS9102",
+            "nadcap_required": false,
+            "notes": "Automated CMM metrology & First Article verification",
+            "op_id": "OP30",
+            "process_type": "CMM_Inspection",
+            "required_brick": "CMM_Cell",
+            "sequence": 30,
+            "tightest_tol_mm": 0.127
+          }
+        ],
+        "part_id": "13122516"
+      },
+      {
+        "edges": [
+          {
+            "from_op": "OP10",
+            "to_op": "OP20"
+          },
+          {
+            "from_op": "OP20",
+            "to_op": "OP30"
+          },
+          {
+            "from_op": "OP30",
+            "to_op": "OP40"
+          }
+        ],
+        "nodes": [
+          {
+            "est_cycle_time_min": 36.32250116525946,
+            "est_setup_time_min": 35.0,
+            "governing_spec": "ASME_Y14.5_2009",
+            "nadcap_required": false,
+            "notes": "5-axis precision CNC machining",
+            "op_id": "OP10",
+            "process_type": "Machining5Axis",
+            "required_brick": "HMC_5Axis",
+            "sequence": 10,
+            "tightest_tol_mm": 0.1
+          },
+          {
+            "est_cycle_time_min": 8.0,
+            "est_setup_time_min": 5.0,
+            "governing_spec": "",
+            "nadcap_required": false,
+            "notes": "Edge break, deburr, ultrasonic wash",
+            "op_id": "OP20",
+            "process_type": "DeburrWash",
+            "required_brick": "Operator_Station",
+            "sequence": 20,
+            "tightest_tol_mm": 0.1
+          },
+          {
+            "est_cycle_time_min": 25.0,
+            "est_setup_time_min": 15.0,
+            "governing_spec": "MIL-A-8625",
+            "nadcap_required": true,
+            "notes": "Anodic Coatings for Aluminum and Aluminum Alloys",
+            "op_id": "OP30",
+            "process_type": "Anodize",
+            "required_brick": "Operator_Station",
+            "sequence": 30,
+            "tightest_tol_mm": 0.1
+          },
+          {
+            "est_cycle_time_min": 20.0,
+            "est_setup_time_min": 15.0,
+            "governing_spec": "AS9102",
+            "nadcap_required": false,
+            "notes": "Automated CMM metrology & First Article verification",
+            "op_id": "OP40",
+            "process_type": "CMM_Inspection",
+            "required_brick": "CMM_Cell",
+            "sequence": 40,
+            "tightest_tol_mm": 0.1
+          }
+        ],
+        "part_id": "13122517"
+      },
+      {
+        "edges": [
+          {
+            "from_op": "OP10",
+            "to_op": "OP20"
+          },
+          {
+            "from_op": "OP20",
+            "to_op": "OP30"
+          },
+          {
+            "from_op": "OP30",
+            "to_op": "OP40"
+          }
+        ],
+        "nodes": [
+          {
+            "est_cycle_time_min": 82.9081826303769,
+            "est_setup_time_min": 35.0,
+            "governing_spec": "ASME_Y14.5_2009",
+            "nadcap_required": false,
+            "notes": "5-axis precision CNC machining",
+            "op_id": "OP10",
+            "process_type": "Machining5Axis",
+            "required_brick": "HMC_5Axis",
+            "sequence": 10,
+            "tightest_tol_mm": 0.1
+          },
+          {
+            "est_cycle_time_min": 8.0,
+            "est_setup_time_min": 5.0,
+            "governing_spec": "",
+            "nadcap_required": false,
+            "notes": "Edge break, deburr, ultrasonic wash",
+            "op_id": "OP20",
+            "process_type": "DeburrWash",
+            "required_brick": "Operator_Station",
+            "sequence": 20,
+            "tightest_tol_mm": 0.1
+          },
+          {
+            "est_cycle_time_min": 25.0,
+            "est_setup_time_min": 15.0,
+            "governing_spec": "MIL-A-8625",
+            "nadcap_required": true,
+            "notes": "Anodic Coatings for Aluminum and Aluminum Alloys",
+            "op_id": "OP30",
+            "process_type": "Anodize",
+            "required_brick": "Operator_Station",
+            "sequence": 30,
+            "tightest_tol_mm": 0.1
+          },
+          {
+            "est_cycle_time_min": 43.0,
+            "est_setup_time_min": 15.0,
+            "governing_spec": "AS9102",
+            "nadcap_required": false,
+            "notes": "Automated CMM metrology & First Article verification",
+            "op_id": "OP40",
+            "process_type": "CMM_Inspection",
+            "required_brick": "CMM_Cell",
+            "sequence": 40,
+            "tightest_tol_mm": 0.1
+          }
+        ],
+        "part_id": "13122518"
+      }
+    ]
+  },
+  "demands": [
+    {
+      "part_id": "13122514",
+      "annual_qty": 3200,
+      "due_lead_hours": 96.0,
+      "raw_material_usd": 38.0,
+      "late_penalty_usd": 150.0,
+      "scrap_cost_usd": 160.0,
+      "base_rework_prob": 0.05,
+      "unrecoverable_scrap_prob": 0.008,
+      "is_npi": false
+    },
+    {
+      "part_id": "13122515",
+      "annual_qty": 3200,
+      "due_lead_hours": 96.0,
+      "raw_material_usd": 32.0,
+      "late_penalty_usd": 140.0,
+      "scrap_cost_usd": 140.0,
+      "base_rework_prob": 0.04,
+      "unrecoverable_scrap_prob": 0.007,
+      "is_npi": false
+    },
+    {
+      "part_id": "13122516",
+      "annual_qty": 2400,
+      "due_lead_hours": 120.0,
+      "raw_material_usd": 28.0,
+      "late_penalty_usd": 130.0,
+      "scrap_cost_usd": 120.0,
+      "base_rework_prob": 0.06,
+      "unrecoverable_scrap_prob": 0.01,
+      "is_npi": false
+    },
+    {
+      "part_id": "13122517",
+      "annual_qty": 3000,
+      "due_lead_hours": 96.0,
+      "raw_material_usd": 40.0,
+      "late_penalty_usd": 150.0,
+      "scrap_cost_usd": 165.0,
+      "base_rework_prob": 0.05,
+      "unrecoverable_scrap_prob": 0.008,
+      "is_npi": false
+    },
+    {
+      "part_id": "13122518",
+      "annual_qty": 2800,
+      "due_lead_hours": 96.0,
+      "raw_material_usd": 35.0,
+      "late_penalty_usd": 145.0,
+      "scrap_cost_usd": 150.0,
+      "base_rework_prob": 0.04,
+      "unrecoverable_scrap_prob": 0.008,
+      "is_npi": false
+    },
+    {
+      "part_id": "13122514",
+      "annual_qty": 450,
+      "due_lead_hours": 36.0,
+      "raw_material_usd": 52.0,
+      "late_penalty_usd": 280.0,
+      "scrap_cost_usd": 210.0,
+      "base_rework_prob": 0.07,
+      "unrecoverable_scrap_prob": 0.01,
+      "is_npi": true
+    }
+  ],
+  "shifts": 3
+}

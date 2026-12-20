@@ -208,6 +208,56 @@ inline std::string to_string(BrickClass bc) {
     return "HMC_5Axis";
 }
 
+inline ProcessType process_type_from_string(const std::string& s) {
+    if (s == "RawStock") return ProcessType::RawStock;
+    if (s == "SandCasting") return ProcessType::SandCasting;
+    if (s == "InvestmentCasting") return ProcessType::InvestmentCasting;
+    if (s == "Forging") return ProcessType::Forging;
+    if (s == "Machining3Axis") return ProcessType::Machining3Axis;
+    if (s == "Machining5Axis") return ProcessType::Machining5Axis;
+    if (s == "TurnMill") return ProcessType::TurnMill;
+    if (s == "MetalAM_LPBF") return ProcessType::MetalAM_LPBF;
+    if (s == "MetalAM_DED") return ProcessType::MetalAM_DED;
+    if (s == "SheetMetal") return ProcessType::SheetMetal;
+    if (s == "Welding") return ProcessType::Welding;
+    if (s == "HeatTreat") return ProcessType::HeatTreat;
+    if (s == "Anodize") return ProcessType::Anodize;
+    if (s == "Passivation") return ProcessType::Passivation;
+    if (s == "ChromateConversion") return ProcessType::ChromateConversion;
+    if (s == "ShotPeen") return ProcessType::ShotPeen;
+    if (s == "Plating") return ProcessType::Plating;
+    if (s == "NDT_Penetrant") return ProcessType::NDT_Penetrant;
+    if (s == "NDT_Radiography") return ProcessType::NDT_Radiography;
+    if (s == "NDT_CT") return ProcessType::NDT_CT;
+    if (s == "NDT_Ultrasonic") return ProcessType::NDT_Ultrasonic;
+    if (s == "CMM_Inspection") return ProcessType::CMM_Inspection;
+    if (s == "Assembly") return ProcessType::Assembly;
+    if (s == "DeburrWash") return ProcessType::DeburrWash;
+    return ProcessType::Machining5Axis;
+}
+
+inline BrickClass brick_class_from_string(const std::string& s) {
+    if (s == "VMC_3Axis") return BrickClass::VMC_3Axis;
+    if (s == "HMC_5Axis") return BrickClass::HMC_5Axis;
+    if (s == "TurnMill_Cell") return BrickClass::TurnMill_Cell;
+    if (s == "Fanuc_S") return BrickClass::Fanuc_S;
+    if (s == "Fanuc_M") return BrickClass::Fanuc_M;
+    if (s == "Fanuc_L") return BrickClass::Fanuc_L;
+    if (s == "CMM_Cell") return BrickClass::CMM_Cell;
+    if (s == "CT_Scanner") return BrickClass::CT_Scanner;
+    if (s == "Weld_Cell") return BrickClass::Weld_Cell;
+    if (s == "LPBF_Printer") return BrickClass::LPBF_Printer;
+    if (s == "DED_Cell") return BrickClass::DED_Cell;
+    if (s == "SandCast_Furnace") return BrickClass::SandCast_Furnace;
+    if (s == "HeatTreat_Oven") return BrickClass::HeatTreat_Oven;
+    if (s == "Rework_OffRamp") return BrickClass::Rework_OffRamp;
+    if (s == "NPI_FastLine") return BrickClass::NPI_FastLine;
+    if (s == "Power_Drop") return BrickClass::Power_Drop;
+    if (s == "Operator_Station") return BrickClass::Operator_Station;
+    if (s == "Buffer_Rack") return BrickClass::Buffer_Rack;
+    return BrickClass::HMC_5Axis;
+}
+
 inline json to_json_bbox(const BBox2D& b) {
     return json{{"page", b.page}, {"x0", b.x0}, {"y0", b.y0}, {"x1", b.x1}, {"y1", b.y1}, {"valid", b.valid}};
 }
@@ -388,6 +438,113 @@ inline json verify_report_to_json(const VerifyReport& r) {
         {"diagnostics", diags},
         {"process_dag", {{"part_id", r.process_dag.part_id}, {"nodes", pnodes}, {"edges", pedges}}}
     };
+}
+
+inline json process_dag_to_json(const ProcessDAG& dag) {
+    json pnodes = json::array();
+    for (const auto& n : dag.nodes) {
+        pnodes.push_back(json{
+            {"op_id", n.op_id},
+            {"sequence", n.sequence},
+            {"process_type", to_string(n.process_type)},
+            {"required_brick", to_string(n.required_brick)},
+            {"tightest_tol_mm", n.tightest_tol_mm},
+            {"est_cycle_time_min", n.est_cycle_time_min},
+            {"est_setup_time_min", n.est_setup_time_min},
+            {"nadcap_required", n.nadcap_required},
+            {"governing_spec", n.governing_spec},
+            {"notes", n.notes}
+        });
+    }
+    json pedges = json::array();
+    for (const auto& e : dag.edges) {
+        pedges.push_back(json{{"from_op", e.from_op}, {"to_op", e.to_op}});
+    }
+    return json{{"part_id", dag.part_id}, {"nodes", pnodes}, {"edges", pedges}};
+}
+
+inline ProcessDAG process_dag_from_json(const json& j) {
+    ProcessDAG dag;
+    dag.part_id = j.value("part_id", "");
+    if (j.contains("nodes") && j["nodes"].is_array()) {
+        for (const auto& nj : j["nodes"]) {
+            ProcessNode n;
+            n.op_id = nj.value("op_id", "");
+            n.sequence = nj.value("sequence", 0);
+            n.process_type = process_type_from_string(nj.value("process_type", "Machining5Axis"));
+            n.required_brick = brick_class_from_string(nj.value("required_brick", "HMC_5Axis"));
+            n.tightest_tol_mm = nj.value("tightest_tol_mm", 0.05);
+            n.est_cycle_time_min = nj.value("est_cycle_time_min", 15.0);
+            n.est_setup_time_min = nj.value("est_setup_time_min", 10.0);
+            n.nadcap_required = nj.value("nadcap_required", false);
+            n.governing_spec = nj.value("governing_spec", "");
+            n.notes = nj.value("notes", "");
+            dag.nodes.push_back(std::move(n));
+        }
+    }
+    if (j.contains("edges") && j["edges"].is_array()) {
+        for (const auto& ej : j["edges"]) {
+            ProcessEdge e;
+            e.from_op = ej.value("from_op", "");
+            e.to_op = ej.value("to_op", "");
+            dag.edges.push_back(std::move(e));
+        }
+    }
+    return dag;
+}
+
+inline json placed_brick_to_json(const PlacedBrick& b) {
+    return json{
+        {"instance_id", b.instance_id},
+        {"sku", b.sku},
+        {"brick_class", to_string(b.brick_class)},
+        {"x_m", b.x_m},
+        {"y_m", b.y_m},
+        {"yaw_deg", b.yaw_deg},
+        {"is_npi_fastline", b.is_npi_fastline},
+        {"is_rework_offramp", b.is_rework_offramp}
+    };
+}
+
+inline PlacedBrick placed_brick_from_json(const json& j) {
+    PlacedBrick b;
+    b.instance_id = j.value("instance_id", "");
+    b.sku = j.value("sku", "");
+    b.brick_class = brick_class_from_string(j.value("brick_class", "HMC_5Axis"));
+    b.x_m = j.value("x_m", 0.0);
+    b.y_m = j.value("y_m", 0.0);
+    b.yaw_deg = j.value("yaw_deg", 0.0);
+    b.is_npi_fastline = j.value("is_npi_fastline", false);
+    b.is_rework_offramp = j.value("is_rework_offramp", false);
+    return b;
+}
+
+inline json factory_graph_to_json(const FactoryGraph& fg) {
+    json bricks = json::array();
+    for (const auto& b : fg.bricks) bricks.push_back(placed_brick_to_json(b));
+    json parts = json::array();
+    for (const auto& p : fg.target_parts) parts.push_back(process_dag_to_json(p));
+    return json{
+        {"factory_id", fg.factory_id},
+        {"shell_x_m", fg.shell_x_m},
+        {"shell_y_m", fg.shell_y_m},
+        {"bricks", bricks},
+        {"target_parts", parts}
+    };
+}
+
+inline FactoryGraph factory_graph_from_json(const json& j) {
+    FactoryGraph fg;
+    fg.factory_id = j.value("factory_id", "FORGE_PLANT_01");
+    fg.shell_x_m = j.value("shell_x_m", 100.0);
+    fg.shell_y_m = j.value("shell_y_m", 100.0);
+    if (j.contains("bricks") && j["bricks"].is_array()) {
+        for (const auto& bj : j["bricks"]) fg.bricks.push_back(placed_brick_from_json(bj));
+    }
+    if (j.contains("target_parts") && j["target_parts"].is_array()) {
+        for (const auto& pj : j["target_parts"]) fg.target_parts.push_back(process_dag_from_json(pj));
+    }
+    return fg;
 }
 
 } // namespace fir
