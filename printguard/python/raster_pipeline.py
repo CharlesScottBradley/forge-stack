@@ -64,7 +64,7 @@ def deskew_drawing_image(img: np.ndarray) -> Tuple[np.ndarray, float]:
     lines = cv2.HoughLinesP(edges, 1, np.pi / 1800.0, threshold=180, minLineLength=img.shape[1] // 6, maxLineGap=25)
     angles: List[float] = []
     if lines is not None:
-        for l in lines[:, 0, :]:
+        for l in lines.reshape(-1, 4):
             x1, y1, x2, y2 = l
             dx, dy = x2 - x1, y2 - y1
             if abs(dx) > abs(dy) * 5:

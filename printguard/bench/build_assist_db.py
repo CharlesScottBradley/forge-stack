@@ -2,10 +2,12 @@
 """Build hardened offline signed DLA ASSIST / SAE AMS / ASTM / AWS / NAS / NAVSEA specification graph (150+ specs)."""
 
 import hashlib
+import json
 import os
 import sqlite3
 
 DB_PATH = os.path.join(os.path.dirname(__file__), "../../data/locked/assist_specs.db")
+PUBLIC_INDEX_PATH = os.path.join(os.path.dirname(__file__), "../../data/locked/public_dod_specs_index.json")
 
 # (canonical_code, title, status, superseded_by, category, allowed_materials, process_type, nadcap_required, notes)
 SPECS = [
@@ -223,12 +225,40 @@ def main() -> None:
         );
         """
     )
-    cur.executemany("INSERT INTO specs VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)", SPECS)
+    cur.executemany("INSERT OR REPLACE INTO specs VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)", SPECS)
+
+    added_public = 0
+    if os.path.exists(PUBLIC_INDEX_PATH):
+        with open(PUBLIC_INDEX_PATH, encoding="utf-8") as f:
+            pub = json.load(f)
+        rows = []
+        for r in pub.get("specs", []):
+            rows.append((
+                str(r["canonical_code"]).strip().upper(),
+                str(r["title"]).strip(),
+                str(r["status"]).strip().upper(),
+                str(r.get("superseded_by", "")).strip(),
+                str(r.get("category", "standard")).strip(),
+                str(r.get("allowed_materials", "all")).strip(),
+                str(r.get("process_type", "")).strip(),
+                int(r.get("nadcap_required", 0)),
+                str(r.get("notes", "")).strip(),
+            ))
+        cur.executemany("INSERT OR IGNORE INTO specs VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)", rows)
+        added_public = cur.rowcount
+
+    cur.execute("CREATE INDEX idx_specs_upper ON specs(UPPER(canonical_code));")
+    total_rows = cur.execute("SELECT COUNT(*) FROM specs").fetchone()[0]
+    sup_rows = cur.execute("SELECT COUNT(*) FROM specs WHERE status='SUPERSEDED'").fetchone()[0]
+    can_rows = cur.execute("SELECT COUNT(*) FROM specs WHERE status='CANCELED'").fetchone()[0]
     conn.commit()
     conn.close()
 
     h = hashlib.sha256(open(DB_PATH, "rb").read()).hexdigest()
-    print(f"Built {DB_PATH} with {len(SPECS)} verified defense/aerospace specs (sha256={h[:16]}...)")
+    print(
+        f"Built {DB_PATH} with {total_rows} verified defense/aerospace specs "
+        f"(curated={len(SPECS)}, public_dod_added={added_public}, superseded={sup_rows}, canceled={can_rows}, sha256={h[:16]}...)"
+    )
 
 
 if __name__ == "__main__":

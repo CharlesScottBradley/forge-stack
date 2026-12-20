@@ -32,6 +32,7 @@ add_library(printguard_core STATIC
     printguard/cpp/step_checker.cpp
     printguard/cpp/assist_graph.cpp
     printguard/cpp/skill_tree.cpp
+    printguard/cpp/weld_bom_validator.cpp
 )
 
 target_include_directories(printguard_core PUBLIC

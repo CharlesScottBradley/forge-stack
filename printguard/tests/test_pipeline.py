@@ -1,8 +1,15 @@
 """Pytest integration suite for hardened PrintGuard Path 1 (vector PDFs, full-page degraded rasters, C++20 CLI)."""
 
 import glob
+import json
 import os
+import sqlite3
+import subprocess
 import sys
+import tempfile
+
+import cv2
+import numpy as np
 
 REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "../.."))
 sys.path.insert(0, os.path.join(REPO_ROOT, "printguard/python"))
@@ -11,6 +18,9 @@ from pdf_ingest import extract_vector_pdf_to_fir, ocr_crop_with_abstention, rend
 from pipeline import ASSIST_DB, verify_pdf_and_step
 from raster_pipeline import degrade_full_page_scan, ingest_full_page_raster, render_pdf_page_to_gray
 from tc_dfm_extractor import check_extraction_consistency
+from vlm_gdt_extractor import _check_tile_occlusion, _parse_json_block
+
+PRINTGUARD_BIN = os.path.join(REPO_ROOT, "build/printguard_cli")
 
 MECH_DIR = os.path.join(REPO_ROOT, "data/raw/devcom-supi/sUPI Mechanicals")
 NIST_DIR = os.path.join(REPO_ROOT, "data/raw/nist-mbe-pmi")
@@ -86,3 +96,94 @@ def test_hybrid_consistency_gate():
     assert any("finish_anodize_conflict" in r for r in reasons)
     assert any("alloy_family_conflict" in r for r in reasons)
     assert any("assist_material_conflict" in r for r in reasons)
+
+
+def test_assist_db_scale_and_integrity():
+    conn = sqlite3.connect(ASSIST_DB)
+    try:
+        assert conn.execute("PRAGMA integrity_check").fetchone()[0] == "ok"
+        total = conn.execute("SELECT COUNT(*) FROM specs").fetchone()[0]
+        assert total >= 1000, f"Expected >= 1,000 specs in ASSIST DB, found {total}"
+        row = conn.execute(
+            "SELECT status, superseded_by FROM specs WHERE UPPER(canonical_code) = 'MIL-A-8625'"
+        ).fetchone()
+        assert row is not None
+        assert row[0] == "SUPERSEDED"
+        assert "MIL-PRF-8625" in row[1]
+    finally:
+        conn.close()
+
+
+def test_ap242_semantic_pmi_cli_inspection():
+    stp = os.path.join(NIST_DIR, "nist_pmi_step/NIST-PMI-STEP-Files/nist_ctc_01_asme1_ap242-e1.stp")
+    assert os.path.exists(stp)
+    out = subprocess.check_output([PRINTGUARD_BIN, "--inspect-step", stp], text=True)
+    data = json.loads(out)
+    assert data["loaded"] is True
+    pmi = data["pmi"]
+    assert pmi["schema_name"] == "AP242"
+    assert len(pmi["semantic_gdt"]) >= 6
+    assert set(["A", "B", "C"]).issubset(set(pmi["embedded_datum_labels"]))
+
+
+def test_weld_and_bom_cli_verification():
+    spec = {
+        "part_id": "TRAP-WELD-BOM",
+        "title": "TEST BRACKET",
+        "material_alloy": "7075-T6",
+        "material_family": "aluminum",
+        "material_spec": "AMS 4078",
+        "process_family": "CNC_MACHINING",
+        "unit_system": "MM",
+        "defined_datums": ["A"],
+        "weld_callouts": [
+            {
+                "id": "W1",
+                "weld_type": "Fillet",
+                "process": "GTAW",
+                "size_mm": 3.0,
+                "filler_alloy": "ER308L",
+                "governing_spec": "",
+                "source_text": "3MM FILLET WELD GTAW ER308L",
+            }
+        ],
+        "bom_items": [
+            {"find_no": 1, "part_number": "TRAP-WELD-BOM", "nomenclature": "BASE", "material": "304 STAINLESS", "quantity": 1},
+            {"find_no": 1, "part_number": "13122515", "nomenclature": "COVER", "material": "7075-T6", "quantity": 2},
+        ],
+    }
+    with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as tf:
+        json.dump(spec, tf)
+        path = tf.name
+    try:
+        out = subprocess.check_output(
+            [PRINTGUARD_BIN, "--part-json", path, "--assist-db", ASSIST_DB],
+            text=True,
+        )
+        rep = json.loads(out)
+        rules = {d["rule_id"] for d in rep["diagnostics"]}
+        assert "WELD_001" in rules
+        assert "WELD_002" in rules
+        assert "BOM_001" in rules
+        assert "BOM_002" in rules
+        assert rep["weld_violations"] >= 2
+        assert rep["bom_violations"] >= 2
+    finally:
+        os.unlink(path)
+
+
+def test_vlm_tile_occlusion_and_json_parser():
+    clean = np.full((300, 300), 255, dtype=np.uint8)
+    cv2.putText(clean, "DATUM A 0.05", (20, 150), cv2.FONT_HERSHEY_SIMPLEX, 0.9, 0, 2)
+    occluded, reasons = _check_tile_occlusion(clean)
+    assert occluded is False and reasons == []
+
+    stained = clean.copy()
+    cv2.circle(stained, (150, 150), 90, 20, -1)
+    occluded_s, reasons_s = _check_tile_occlusion(stained)
+    assert occluded_s is True
+    assert any("solid_ink_blot" in r for r in reasons_s)
+
+    parsed, ok = _parse_json_block('<think>checking</think>\n```json\n{"defined_datums": ["A", "B"]}\n```')
+    assert ok is True
+    assert parsed["defined_datums"] == ["A", "B"]

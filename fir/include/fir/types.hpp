@@ -210,6 +210,34 @@ struct DimensionChain {
     std::string closing_dim_id;
 };
 
+struct WeldCallout {
+    std::string id;
+    std::string weld_type;      // Fillet, Groove, Butt, Plug, Spot, Flare
+    std::string process;        // GTAW, GMAW, EBW, LBW, FSW, Unknown
+    double size_mm = 0.0;
+    bool all_around = false;
+    bool field_weld = false;
+    std::string filler_alloy;   // e.g. ER4043, ER308L, ERTi-5
+    std::string governing_spec; // e.g. AWS D17.1, NAVSEA S9074
+    std::string source_text;
+    double confidence = 1.0;
+    SlotStatus status = SlotStatus::Verified;
+    BBox2D crop;
+};
+
+struct BomItem {
+    int find_no = 0;
+    std::string part_number;
+    std::string cage_code;
+    std::string nomenclature;
+    std::string material;
+    int quantity = 1;
+    std::string source_text;
+    double confidence = 1.0;
+    SlotStatus status = SlotStatus::Verified;
+    BBox2D crop;
+};
+
 struct PartSpec {
     std::string part_id;
     std::string revision;
@@ -225,6 +253,8 @@ struct PartSpec {
     std::vector<DimensionChain> dimension_chains;
     std::vector<GdtFrame> gdt_frames;
     std::vector<MilSpecCallout> mil_specs;
+    std::vector<WeldCallout> weld_callouts;
+    std::vector<BomItem> bom_items;
     std::vector<std::string> notes;
     std::vector<std::string> m_states;
 };
@@ -270,7 +300,10 @@ struct VerifyReport {
     bool passed = true;
     int y145_violations = 0;
     int step_drifts = 0;
+    int pmi_drifts = 0;
     int spec_violations = 0;
+    int weld_violations = 0;
+    int bom_violations = 0;
     int skill_tree_violations = 0;
     int abstained_slots = 0;
     double verify_ms = 0.0;

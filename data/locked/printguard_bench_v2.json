@@ -1,0 +1,2050 @@
+{
+  "bench_version": "2.0",
+  "all_checks_passed": true,
+  "checks": {
+    "deterministic_precision_ge_99": true,
+    "deterministic_recall_ge_99": true,
+    "assist_db_ge_1000_specs": true,
+    "crop_silent_hallucination_0pct": true,
+    "full_page_deskew_and_stain_abstention": true,
+    "vlm_stroked_nist_ctc_all_5_nonzero": true,
+    "vlm_printguard_reduces_silent_errors": true,
+    "vlm_devcom_bom_ge_4_of_5": true,
+    "vlm_stained_tile_abstained": true,
+    "nist_ap242_all_17_loaded": true
+  },
+  "total_bench_sec": 148.34,
+  "suite1_deterministic_cpp": {
+    "total_cases": 124,
+    "assist_db_spec_count": 1969,
+    "tp": 90,
+    "fp": 0,
+    "tn": 34,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "mean_cpp_verify_ms": 27.77,
+    "failures": []
+  },
+  "suite2_abstention_crop": {
+    "total_crops": 40,
+    "legible_exact": 18,
+    "legible_abstained": 2,
+    "legible_silent_err": 0,
+    "occluded_abstained": 20,
+    "occluded_silent_hallucination": 0,
+    "overall_silent_hallucination_rate": 0.0,
+    "abstain_recall_on_occluded": 1.0,
+    "mean_crop_ms": 44.52,
+    "total_emitted": 18
+  },
+  "suite2_abstention_fullpage": {
+    "total_pages_evaluated": 10,
+    "clean_pages": 5,
+    "stained_pages": 5,
+    "max_deskew_error_deg": 0.008,
+    "mean_deskew_error_deg": 0.005,
+    "clean_notes_false_abstain": 0,
+    "stained_notes_true_abstain": 5,
+    "stained_abstain_recall": 1.0,
+    "mean_page_ms": 3713.26,
+    "details": [
+      {
+        "pdf": "19200_13122514_v3-3.pdf",
+        "applied_skew_deg": 1.3,
+        "estimated_skew_deg": -1.292,
+        "deskew_err_deg": 0.008,
+        "clean_notes_abstained": false,
+        "stained_notes_abstained": true
+      },
+      {
+        "pdf": "19200_13122515_v3-3.pdf",
+        "applied_skew_deg": -1.1,
+        "estimated_skew_deg": 1.105,
+        "deskew_err_deg": 0.005,
+        "clean_notes_abstained": false,
+        "stained_notes_abstained": true
+      },
+      {
+        "pdf": "19200_13122516_v3-3.pdf",
+        "applied_skew_deg": 1.6,
+        "estimated_skew_deg": -1.598,
+        "deskew_err_deg": 0.002,
+        "clean_notes_abstained": false,
+        "stained_notes_abstained": true
+      },
+      {
+        "pdf": "19200_13122517_v3-3.pdf",
+        "applied_skew_deg": -1.4,
+        "estimated_skew_deg": 1.397,
+        "deskew_err_deg": 0.003,
+        "clean_notes_abstained": false,
+        "stained_notes_abstained": true
+      },
+      {
+        "pdf": "19200_13122518_v3-3.pdf",
+        "applied_skew_deg": 0.9,
+        "estimated_skew_deg": -0.905,
+        "deskew_err_deg": 0.005,
+        "clean_notes_abstained": false,
+        "stained_notes_abstained": true
+      }
+    ]
+  },
+  "suite3_local_vlm_vs_printguard": {
+    "model_id": "mlx-community/Qwen3-VL-8B-Instruct-4bit",
+    "offline_mode": true,
+    "model_load_ms": 503.44,
+    "nist_ctc_docs_evaluated": 5,
+    "nist_ctc_nonzero_extraction_docs": 5,
+    "ap242_datum_recall": 0.7419,
+    "raw_vlm_total_slots": 60,
+    "raw_vlm_silent_errors_detected_by_printguard": 26,
+    "raw_vlm_silent_error_rate": 0.4333,
+    "post_printguard_silent_error_rate": 0.0,
+    "silent_errors_quarantined_gdt": 23,
+    "silent_errors_quarantined_dims": 3,
+    "mean_vlm_page_ms": 14714.89,
+    "mean_cpp_verify_ms": 269.93,
+    "devcom_13122513_bom_recall": "5/5",
+    "devcom_13122513_bom_extracted": [
+      "13122514",
+      "13122515",
+      "13122516",
+      "13122517",
+      "13122518"
+    ],
+    "stained_nist_ctc01_abstained_tiles": [
+      "top_left"
+    ],
+    "nist_ctc_details": [
+      {
+        "part_id": "NIST_CTC_01",
+        "ap242_datums": [
+          "A",
+          "B",
+          "C"
+        ],
+        "vlm_datums": [
+          "A",
+          "B",
+          "C"
+        ],
+        "ap242_semantic_gdt_count": 6,
+        "raw_vlm_gdt_extracted": 3,
+        "raw_vlm_dims_extracted": 7,
+        "printguard_caught_gdt_hallucinations": 1,
+        "printguard_caught_dim_hallucinations": 1,
+        "verified_gdt_surviving": 2,
+        "verified_dims_surviving": 6,
+        "vlm_latency_ms": 14222.75,
+        "cpp_verify_ms": 48.6,
+        "caught_rule_ids": [
+          "PMI_003",
+          "STEP_004"
+        ],
+        "raw_gdt_frames": [
+          {
+            "id": "VLM_FCF_1",
+            "characteristic": "Flatness",
+            "tolerance_val": 0.2,
+            "unit": "MM",
+            "diameter_zone": false,
+            "material_condition": "RFS",
+            "datums": [],
+            "target_feature_type": "Plane",
+            "source_text": "0.2",
+            "confidence": 0.85,
+            "status": "Inferred",
+            "crop": {
+              "page": 1,
+              "x0": 0.0,
+              "y0": 0.0,
+              "x1": 1306.0,
+              "y1": 1009.0,
+              "valid": true
+            }
+          },
+          {
+            "id": "VLM_FCF_2",
+            "characteristic": "Position",
+            "tolerance_val": 0.75,
+            "unit": "MM",
+            "diameter_zone": true,
+            "material_condition": "RFS",
+            "datums": [
+              {
+                "label": "A",
+                "modifier": "RFS"
+              },
+              {
+                "label": "B",
+                "modifier": "RFS"
+              },
+              {
+                "label": "C",
+                "modifier": "RFS"
+              }
+            ],
+            "target_feature_type": "CylinderHole",
+            "source_text": "\u00d8 0.75 A B C",
+            "confidence": 0.85,
+            "status": "Inferred",
+            "crop": {
+              "page": 1,
+              "x0": 1113.0,
+              "y0": 0.0,
+              "x1": 2420.0,
+              "y1": 1009.0,
+              "valid": true
+            }
+          },
+          {
+            "id": "VLM_FCF_3",
+            "characteristic": "ProfileOfLine",
+            "tolerance_val": 0.5,
+            "unit": "MM",
+            "diameter_zone": false,
+            "material_condition": "RFS",
+            "datums": [
+              {
+                "label": "A",
+                "modifier": "RFS"
+              }
+            ],
+            "target_feature_type": "Plane",
+            "source_text": "0.5 A",
+            "confidence": 0.85,
+            "status": "Inferred",
+            "crop": {
+              "page": 1,
+              "x0": 1113.0,
+              "y0": 0.0,
+              "x1": 2420.0,
+              "y1": 1009.0,
+              "valid": true
+            }
+          }
+        ]
+      },
+      {
+        "part_id": "NIST_CTC_02",
+        "ap242_datums": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F",
+          "G",
+          "H",
+          "J",
+          "K"
+        ],
+        "vlm_datums": [
+          "A",
+          "B",
+          "C"
+        ],
+        "ap242_semantic_gdt_count": 21,
+        "raw_vlm_gdt_extracted": 2,
+        "raw_vlm_dims_extracted": 1,
+        "printguard_caught_gdt_hallucinations": 2,
+        "printguard_caught_dim_hallucinations": 1,
+        "verified_gdt_surviving": 0,
+        "verified_dims_surviving": 0,
+        "vlm_latency_ms": 7065.42,
+        "cpp_verify_ms": 592.11,
+        "caught_rule_ids": [
+          "PMI_002",
+          "PMI_003",
+          "STEP_002"
+        ],
+        "raw_gdt_frames": [
+          {
+            "id": "VLM_FCF_1",
+            "characteristic": "Position",
+            "tolerance_val": 1.5,
+            "unit": "INCH",
+            "diameter_zone": true,
+            "material_condition": "RFS",
+            "datums": [
+              {
+                "label": "A",
+                "modifier": "RFS"
+              },
+              {
+                "label": "B",
+                "modifier": "RFS"
+              },
+              {
+                "label": "C",
+                "modifier": "RFS"
+              }
+            ],
+            "target_feature_type": "CylinderHole",
+            "source_text": "\u00d81.5M A B C",
+            "confidence": 0.85,
+            "status": "Inferred",
+            "crop": {
+              "page": 1,
+              "x0": 0.0,
+              "y0": 860.0,
+              "x1": 1306.0,
+              "y1": 1870.0,
+              "valid": true
+            }
+          },
+          {
+            "id": "VLM_FCF_2",
+            "characteristic": "Position",
+            "tolerance_val": 0.25,
+            "unit": "MM",
+            "diameter_zone": true,
+            "material_condition": "RFS",
+            "datums": [
+              {
+                "label": "A",
+                "modifier": "RFS"
+              },
+              {
+                "label": "B",
+                "modifier": "RFS"
+              },
+              {
+                "label": "C",
+                "modifier": "RFS"
+              }
+            ],
+            "target_feature_type": "CylinderHole",
+            "source_text": "2X \u00d852 \u00b10.15",
+            "confidence": 0.85,
+            "status": "Inferred",
+            "crop": {
+              "page": 1,
+              "x0": 1113.0,
+              "y0": 860.0,
+              "x1": 2420.0,
+              "y1": 1870.0,
+              "valid": true
+            }
+          }
+        ]
+      },
+      {
+        "part_id": "NIST_CTC_03",
+        "ap242_datums": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F"
+        ],
+        "vlm_datums": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F"
+        ],
+        "ap242_semantic_gdt_count": 13,
+        "raw_vlm_gdt_extracted": 12,
+        "raw_vlm_dims_extracted": 8,
+        "printguard_caught_gdt_hallucinations": 6,
+        "printguard_caught_dim_hallucinations": 0,
+        "verified_gdt_surviving": 6,
+        "verified_dims_surviving": 8,
+        "vlm_latency_ms": 21863.25,
+        "cpp_verify_ms": 57.48,
+        "caught_rule_ids": [
+          "PMI_002",
+          "PMI_003"
+        ],
+        "raw_gdt_frames": [
+          {
+            "id": "VLM_FCF_1",
+            "characteristic": "Position",
+            "tolerance_val": 0.05,
+            "unit": "INCH",
+            "diameter_zone": true,
+            "material_condition": "RFS",
+            "datums": [
+              {
+                "label": "A",
+                "modifier": "RFS"
+              },
+              {
+                "label": "B",
+                "modifier": "RFS"
+              },
+              {
+                "label": "C",
+                "modifier": "RFS"
+              }
+            ],
+            "target_feature_type": "CylinderHole",
+            "source_text": "2X \u00d8.438 \u00b1.005",
+            "confidence": 0.85,
+            "status": "Inferred",
+            "crop": {
+              "page": 1,
+              "x0": 0.0,
+              "y0": 0.0,
+              "x1": 1306.0,
+              "y1": 1009.0,
+              "valid": true
+            }
+          },
+          {
+            "id": "VLM_FCF_2",
+            "characteristic": "Position",
+            "tolerance_val": 0.05,
+            "unit": "INCH",
+            "diameter_zone": true,
+            "material_condition": "RFS",
+            "datums": [
+              {
+                "label": "D",
+                "modifier": "RFS"
+              },
+              {
+                "label": "B",
+                "modifier": "RFS"
+              }
+            ],
+            "target_feature_type": "CylinderHole",
+            "source_text": "4X \u00d8.625 \u00b1.005",
+            "confidence": 0.85,
+            "status": "Inferred",
+            "crop": {
+              "page": 1,
+              "x0": 0.0,
+              "y0": 0.0,
+              "x1": 1306.0,
+              "y1": 1009.0,
+              "valid": true
+            }
+          },
+          {
+            "id": "VLM_FCF_3",
+            "characteristic": "Position",
+            "tolerance_val": 0.06,
+            "unit": "INCH",
+            "diameter_zone": true,
+            "material_condition": "RFS",
+            "datums": [
+              {
+                "label": "D",
+                "modifier": "RFS"
+              }
+            ],
+            "target_feature_type": "CylinderHole",
+            "source_text": "\u00d82.00",
+            "confidence": 0.85,
+            "status": "Inferred",
+            "crop": {
+              "page": 1,
+              "x0": 0.0,
+              "y0": 0.0,
+              "x1": 1306.0,
+              "y1": 1009.0,
+              "valid": true
+            }
+          },
+          {
+            "id": "VLM_FCF_4",
+            "characteristic": "Position",
+            "tolerance_val": 0.06,
+            "unit": "INCH",
+            "diameter_zone": true,
+            "material_condition": "RFS",
+            "datums": [
+              {
+                "label": "D",
+                "modifier": "RFS"
+              },
+              {
+                "label": "B",
+                "modifier": "RFS"
+              },
+              {
+                "label": "C",
+                "modifier": "RFS"
+              }
+            ],
+            "target_feature_type": "CylinderHole",
+            "source_text": "\u00d80.06 D B C",
+            "confidence": 0.85,
+            "status": "Inferred",
+            "crop": {
+              "page": 1,
+              "x0": 1113.0,
+              "y0": 0.0,
+              "x1": 2420.0,
+              "y1": 1009.0,
+              "valid": true
+            }
+          },
+          {
+            "id": "VLM_FCF_5",
+            "characteristic": "Position",
+            "tolerance_val": 0.01,
+            "unit": "INCH",
+            "diameter_zone": true,
+            "material_condition": "RFS",
+            "datums": [
+              {
+                "label": "A",
+                "modifier": "RFS"
+              }
+            ],
+            "target_feature_type": "CylinderHole",
+            "source_text": "0.01 A",
+            "confidence": 0.85,
+            "status": "Inferred",
+            "crop": {
+              "page": 1,
+              "x0": 1113.0,
+              "y0": 0.0,
+              "x1": 2420.0,
+              "y1": 1009.0,
+              "valid": true
+            }
+          },
+          {
+            "id": "VLM_FCF_6",
+            "characteristic": "Position",
+            "tolerance_val": 0.05,
+            "unit": "INCH",
+            "diameter_zone": true,
+            "material_condition": "MMC",
+            "datums": [
+              {
+                "label": "D",
+                "modifier": "RFS"
+              },
+              {
+                "label": "B",
+                "modifier": "RFS"
+              },
+              {
+                "label": "C",
+                "modifier": "RFS"
+              }
+            ],
+            "target_feature_type": "CylinderHole",
+            "source_text": "\u00d8.05(M) D B C",
+            "confidence": 0.85,
+            "status": "Inferred",
+            "crop": {
+              "page": 1,
+              "x0": 0.0,
+              "y0": 860.0,
+              "x1": 1306.0,
+              "y1": 1870.0,
+              "valid": true
+            }
+          },
+          {
+            "id": "VLM_FCF_7",
+            "characteristic": "Perpendicularity",
+            "tolerance_val": 0.01,
+            "unit": "INCH",
+            "diameter_zone": false,
+            "material_condition": "RFS",
+            "datums": [
+              {
+                "label": "E",
+                "modifier": "RFS"
+              }
+            ],
+            "target_feature_type": "Plane",
+            "source_text": "\u22a5 \u00d8.01 E",
+            "confidence": 0.85,
+            "status": "Inferred",
+            "crop": {
+              "page": 1,
+              "x0": 0.0,
+              "y0": 860.0,
+              "x1": 1306.0,
+              "y1": 1870.0,
+              "valid": true
+            }
+          },
+          {
+            "id": "VLM_FCF_8",
+            "characteristic": "Angularity",
+            "tolerance_val": 0.06,
+            "unit": "INCH",
+            "diameter_zone": false,
+            "material_condition": "RFS",
+            "datums": [
+              {
+                "label": "A",
+                "modifier": "RFS"
+              },
+              {
+                "label": "B",
+                "modifier": "RFS"
+              },
+              {
+                "label": "C",
+                "modifier": "RFS"
+              }
+            ],
+            "target_feature_type": "Plane",
+            "source_text": "\u2220 .06 A B C",
+            "confidence": 0.85,
+            "status": "Inferred",
+            "crop": {
+              "page": 1,
+              "x0": 0.0,
+              "y0": 860.0,
+              "x1": 1306.0,
+              "y1": 1870.0,
+              "valid": true
+            }
+          },
+          {
+            "id": "VLM_FCF_9",
+            "characteristic": "Flatness",
+            "tolerance_val": 0.04,
+            "unit": "INCH",
+            "diameter_zone": false,
+            "material_condition": "RFS",
+            "datums": [],
+            "target_feature_type": "Plane",
+            "source_text": "\u2220 .04",
+            "confidence": 0.85,
+            "status": "Inferred",
+            "crop": {
+              "page": 1,
+              "x0": 0.0,
+              "y0": 860.0,
+              "x1": 1306.0,
+              "y1": 1870.0,
+              "valid": true
+            }
+          },
+          {
+            "id": "VLM_FCF_10",
+            "characteristic": "ProfileOfLine",
+            "tolerance_val": 0.005,
+            "unit": "INCH",
+            "diameter_zone": false,
+            "material_condition": "RFS",
+            "datums": [],
+            "target_feature_type": "Plane",
+            "source_text": "\u00d8 .005 / .25 X .25",
+            "confidence": 0.85,
+            "status": "Inferred",
+            "crop": {
+              "page": 1,
+              "x0": 0.0,
+              "y0": 860.0,
+              "x1": 1306.0,
+              "y1": 1870.0,
+              "valid": true
+            }
+          },
+          {
+            "id": "VLM_FCF_11",
+            "characteristic": "Position",
+            "tolerance_val": 0.02,
+            "unit": "INCH",
+            "diameter_zone": true,
+            "material_condition": "RFS",
+            "datums": [
+              {
+                "label": "A",
+                "modifier": "RFS"
+              },
+              {
+                "label": "B",
+                "modifier": "RFS"
+              }
+            ],
+            "target_feature_type": "CylinderHole",
+            "source_text": "\u00d8.02 A B",
+            "confidence": 0.85,
+            "status": "Inferred",
+            "crop": {
+              "page": 1,
+              "x0": 1113.0,
+              "y0": 860.0,
+              "x1": 2420.0,
+              "y1": 1870.0,
+              "valid": true
+            }
+          },
+          {
+            "id": "VLM_FCF_12",
+            "characteristic": "Position",
+            "tolerance_val": 0.08,
+            "unit": "INCH",
+            "diameter_zone": true,
+            "material_condition": "RFS",
+            "datums": [
+              {
+                "label": "D",
+                "modifier": "RFS"
+              },
+              {
+                "label": "B",
+                "modifier": "RFS"
+              },
+              {
+                "label": "C",
+                "modifier": "RFS"
+              }
+            ],
+            "target_feature_type": "CylinderHole",
+            "source_text": "\u00d8.08 D B C",
+            "confidence": 0.85,
+            "status": "Inferred",
+            "crop": {
+              "page": 1,
+              "x0": 1113.0,
+              "y0": 860.0,
+              "x1": 2420.0,
+              "y1": 1870.0,
+              "valid": true
+            }
+          }
+        ]
+      },
+      {
+        "part_id": "NIST_CTC_04",
+        "ap242_datums": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F",
+          "G",
+          "H"
+        ],
+        "vlm_datums": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "G",
+          "H"
+        ],
+        "ap242_semantic_gdt_count": 7,
+        "raw_vlm_gdt_extracted": 7,
+        "raw_vlm_dims_extracted": 7,
+        "printguard_caught_gdt_hallucinations": 6,
+        "printguard_caught_dim_hallucinations": 1,
+        "verified_gdt_surviving": 1,
+        "verified_dims_surviving": 6,
+        "vlm_latency_ms": 15924.77,
+        "cpp_verify_ms": 500.97,
+        "caught_rule_ids": [
+          "PMI_002",
+          "PMI_003",
+          "STEP_002"
+        ],
+        "raw_gdt_frames": [
+          {
+            "id": "VLM_FCF_1",
+            "characteristic": "ProfileOfSurface",
+            "tolerance_val": 0.2,
+            "unit": "INCH",
+            "diameter_zone": false,
+            "material_condition": "RFS",
+            "datums": [
+              {
+                "label": "D",
+                "modifier": "RFS"
+              },
+              {
+                "label": "G",
+                "modifier": "RFS"
+              },
+              {
+                "label": "H",
+                "modifier": "RFS"
+              }
+            ],
+            "target_feature_type": "Plane",
+            "source_text": "2 D G H 0.2 D",
+            "confidence": 0.85,
+            "status": "Inferred",
+            "crop": {
+              "page": 1,
+              "x0": 0.0,
+              "y0": 0.0,
+              "x1": 1306.0,
+              "y1": 1009.0,
+              "valid": true
+            }
+          },
+          {
+            "id": "VLM_FCF_2",
+            "characteristic": "Position",
+            "tolerance_val": 0.3,
+            "unit": "MM",
+            "diameter_zone": true,
+            "material_condition": "RFS",
+            "datums": [
+              {
+                "label": "D",
+                "modifier": "RFS"
+              },
+              {
+                "label": "E",
+                "modifier": "RFS"
+              }
+            ],
+            "target_feature_type": "CylinderHole",
+            "source_text": "\u00d803 DE",
+            "confidence": 0.85,
+            "status": "Inferred",
+            "crop": {
+              "page": 1,
+              "x0": 1113.0,
+              "y0": 0.0,
+              "x1": 2420.0,
+              "y1": 1009.0,
+              "valid": true
+            }
+          },
+          {
+            "id": "VLM_FCF_3",
+            "characteristic": "Position",
+            "tolerance_val": 0.5,
+            "unit": "MM",
+            "diameter_zone": true,
+            "material_condition": "RFS",
+            "datums": [
+              {
+                "label": "D",
+                "modifier": "RFS"
+              },
+              {
+                "label": "E",
+                "modifier": "RFS"
+              }
+            ],
+            "target_feature_type": "CylinderHole",
+            "source_text": "\u00d81.5 DE",
+            "confidence": 0.85,
+            "status": "Inferred",
+            "crop": {
+              "page": 1,
+              "x0": 1113.0,
+              "y0": 0.0,
+              "x1": 2420.0,
+              "y1": 1009.0,
+              "valid": true
+            }
+          },
+          {
+            "id": "VLM_FCF_4",
+            "characteristic": "Position",
+            "tolerance_val": 0.25,
+            "unit": "MM",
+            "diameter_zone": true,
+            "material_condition": "RFS",
+            "datums": [
+              {
+                "label": "A",
+                "modifier": "RFS"
+              },
+              {
+                "label": "B",
+                "modifier": "RFS"
+              },
+              {
+                "label": "C",
+                "modifier": "RFS"
+              }
+            ],
+            "target_feature_type": "CylinderHole",
+            "source_text": "\u00d80.75 P 50 A B C",
+            "confidence": 0.85,
+            "status": "Inferred",
+            "crop": {
+              "page": 1,
+              "x0": 1113.0,
+              "y0": 0.0,
+              "x1": 2420.0,
+              "y1": 1009.0,
+              "valid": true
+            }
+          },
+          {
+            "id": "VLM_FCF_5",
+            "characteristic": "Circularity",
+            "tolerance_val": 0.35,
+            "unit": "MM",
+            "diameter_zone": false,
+            "material_condition": "RFS",
+            "datums": [],
+            "target_feature_type": "Plane",
+            "source_text": "\u00d80.35 A B C",
+            "confidence": 0.85,
+            "status": "Inferred",
+            "crop": {
+              "page": 1,
+              "x0": 0.0,
+              "y0": 860.0,
+              "x1": 1306.0,
+              "y1": 1870.0,
+              "valid": true
+            }
+          },
+          {
+            "id": "VLM_FCF_6",
+            "characteristic": "Angularity",
+            "tolerance_val": 0.5,
+            "unit": "MM",
+            "diameter_zone": false,
+            "material_condition": "RFS",
+            "datums": [
+              {
+                "label": "A",
+                "modifier": "RFS"
+              },
+              {
+                "label": "B",
+                "modifier": "RFS"
+              },
+              {
+                "label": "C",
+                "modifier": "RFS"
+              }
+            ],
+            "target_feature_type": "Plane",
+            "source_text": "0.5 A B C",
+            "confidence": 0.85,
+            "status": "Inferred",
+            "crop": {
+              "page": 1,
+              "x0": 0.0,
+              "y0": 860.0,
+              "x1": 1306.0,
+              "y1": 1870.0,
+              "valid": true
+            }
+          },
+          {
+            "id": "VLM_FCF_7",
+            "characteristic": "Perpendicularity",
+            "tolerance_val": 0.3,
+            "unit": "MM",
+            "diameter_zone": false,
+            "material_condition": "RFS",
+            "datums": [
+              {
+                "label": "A",
+                "modifier": "RFS"
+              }
+            ],
+            "target_feature_type": "Plane",
+            "source_text": "30X \u221a\u00d820 \u00b10.3 X 90\u00b0 \u00b11\u00b0",
+            "confidence": 0.85,
+            "status": "Inferred",
+            "crop": {
+              "page": 1,
+              "x0": 1113.0,
+              "y0": 860.0,
+              "x1": 2420.0,
+              "y1": 1870.0,
+              "valid": true
+            }
+          }
+        ]
+      },
+      {
+        "part_id": "NIST_CTC_05",
+        "ap242_datums": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "vlm_datums": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "ap242_semantic_gdt_count": 10,
+        "raw_vlm_gdt_extracted": 10,
+        "raw_vlm_dims_extracted": 3,
+        "printguard_caught_gdt_hallucinations": 8,
+        "printguard_caught_dim_hallucinations": 0,
+        "verified_gdt_surviving": 2,
+        "verified_dims_surviving": 3,
+        "vlm_latency_ms": 14498.25,
+        "cpp_verify_ms": 150.47,
+        "caught_rule_ids": [
+          "PMI_002",
+          "PMI_003",
+          "Y145_001"
+        ],
+        "raw_gdt_frames": [
+          {
+            "id": "VLM_FCF_1",
+            "characteristic": "Angularity",
+            "tolerance_val": 0.025,
+            "unit": "INCH",
+            "diameter_zone": false,
+            "material_condition": "RFS",
+            "datums": [
+              {
+                "label": "A",
+                "modifier": "RFS"
+              },
+              {
+                "label": "B",
+                "modifier": "RFS"
+              }
+            ],
+            "target_feature_type": "Plane",
+            "source_text": ".025 A-B",
+            "confidence": 0.85,
+            "status": "Inferred",
+            "crop": {
+              "page": 1,
+              "x0": 0.0,
+              "y0": 0.0,
+              "x1": 1306.0,
+              "y1": 1009.0,
+              "valid": true
+            }
+          },
+          {
+            "id": "VLM_FCF_2",
+            "characteristic": "Perpendicularity",
+            "tolerance_val": 0.01,
+            "unit": "INCH",
+            "diameter_zone": false,
+            "material_condition": "RFS",
+            "datums": [
+              {
+                "label": "D",
+                "modifier": "RFS"
+              }
+            ],
+            "target_feature_type": "Plane",
+            "source_text": ".010 D",
+            "confidence": 0.85,
+            "status": "Inferred",
+            "crop": {
+              "page": 1,
+              "x0": 0.0,
+              "y0": 0.0,
+              "x1": 1306.0,
+              "y1": 1009.0,
+              "valid": true
+            }
+          },
+          {
+            "id": "VLM_FCF_3",
+            "characteristic": "Circularity",
+            "tolerance_val": 0.03,
+            "unit": "INCH",
+            "diameter_zone": false,
+            "material_condition": "RFS",
+            "datums": [],
+            "target_feature_type": "Plane",
+            "source_text": "\u25ce .030 A",
+            "confidence": 0.85,
+            "status": "Inferred",
+            "crop": {
+              "page": 1,
+              "x0": 1113.0,
+              "y0": 0.0,
+              "x1": 2420.0,
+              "y1": 1009.0,
+              "valid": true
+            }
+          },
+          {
+            "id": "VLM_FCF_4",
+            "characteristic": "Circularity",
+            "tolerance_val": 0.025,
+            "unit": "INCH",
+            "diameter_zone": false,
+            "material_condition": "RFS",
+            "datums": [],
+            "target_feature_type": "Plane",
+            "source_text": ".025 A-B",
+            "confidence": 0.85,
+            "status": "Inferred",
+            "crop": {
+              "page": 1,
+              "x0": 1113.0,
+              "y0": 0.0,
+              "x1": 2420.0,
+              "y1": 1009.0,
+              "valid": true
+            }
+          },
+          {
+            "id": "VLM_FCF_5",
+            "characteristic": "Circularity",
+            "tolerance_val": 0.002,
+            "unit": "INCH",
+            "diameter_zone": false,
+            "material_condition": "RFS",
+            "datums": [],
+            "target_feature_type": "Plane",
+            "source_text": "\u25cb .002",
+            "confidence": 0.85,
+            "status": "Inferred",
+            "crop": {
+              "page": 1,
+              "x0": 0.0,
+              "y0": 860.0,
+              "x1": 1306.0,
+              "y1": 1870.0,
+              "valid": true
+            }
+          },
+          {
+            "id": "VLM_FCF_6",
+            "characteristic": "Flatness",
+            "tolerance_val": 0.005,
+            "unit": "INCH",
+            "diameter_zone": false,
+            "material_condition": "RFS",
+            "datums": [],
+            "target_feature_type": "Plane",
+            "source_text": "\u2014 .005",
+            "confidence": 0.85,
+            "status": "Inferred",
+            "crop": {
+              "page": 1,
+              "x0": 0.0,
+              "y0": 860.0,
+              "x1": 1306.0,
+              "y1": 1870.0,
+              "valid": true
+            }
+          },
+          {
+            "id": "VLM_FCF_7",
+            "characteristic": "Angularity",
+            "tolerance_val": 0.035,
+            "unit": "INCH",
+            "diameter_zone": false,
+            "material_condition": "RFS",
+            "datums": [
+              {
+                "label": "A",
+                "modifier": "RFS"
+              },
+              {
+                "label": "B",
+                "modifier": "RFS"
+              }
+            ],
+            "target_feature_type": "Plane",
+            "source_text": "\u2220 .035 A-B",
+            "confidence": 0.85,
+            "status": "Inferred",
+            "crop": {
+              "page": 1,
+              "x0": 0.0,
+              "y0": 860.0,
+              "x1": 1306.0,
+              "y1": 1870.0,
+              "valid": true
+            }
+          },
+          {
+            "id": "VLM_FCF_8",
+            "characteristic": "Perpendicularity",
+            "tolerance_val": 0.025,
+            "unit": "INCH",
+            "diameter_zone": false,
+            "material_condition": "RFS",
+            "datums": [
+              {
+                "label": "A",
+                "modifier": "RFS"
+              },
+              {
+                "label": "B",
+                "modifier": "RFS"
+              }
+            ],
+            "target_feature_type": "Plane",
+            "source_text": "\u22a5 .025 A-B",
+            "confidence": 0.85,
+            "status": "Inferred",
+            "crop": {
+              "page": 1,
+              "x0": 1113.0,
+              "y0": 860.0,
+              "x1": 2420.0,
+              "y1": 1870.0,
+              "valid": true
+            }
+          },
+          {
+            "id": "VLM_FCF_9",
+            "characteristic": "Flatness",
+            "tolerance_val": 0.01,
+            "unit": "INCH",
+            "diameter_zone": false,
+            "material_condition": "RFS",
+            "datums": [
+              {
+                "label": "C",
+                "modifier": "RFS"
+              }
+            ],
+            "target_feature_type": "Plane",
+            "source_text": "\u23e7 .010 C",
+            "confidence": 0.85,
+            "status": "Inferred",
+            "crop": {
+              "page": 1,
+              "x0": 1113.0,
+              "y0": 860.0,
+              "x1": 2420.0,
+              "y1": 1870.0,
+              "valid": true
+            }
+          },
+          {
+            "id": "VLM_FCF_10",
+            "characteristic": "Position",
+            "tolerance_val": 0.035,
+            "unit": "INCH",
+            "diameter_zone": true,
+            "material_condition": "RFS",
+            "datums": [
+              {
+                "label": "A",
+                "modifier": "RFS"
+              },
+              {
+                "label": "B",
+                "modifier": "RFS"
+              }
+            ],
+            "target_feature_type": "CylinderHole",
+            "source_text": "\u23a7 .035 A-B",
+            "confidence": 0.85,
+            "status": "Inferred",
+            "crop": {
+              "page": 1,
+              "x0": 1113.0,
+              "y0": 860.0,
+              "x1": 2420.0,
+              "y1": 1870.0,
+              "valid": true
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "suite4_local_structured_ml": {
+    "tc_dfm": {
+      "engine": "TC-DFM-4B-MLX-8bit",
+      "docs": 8,
+      "structural_validity": 1.0,
+      "leaf_accuracy": 0.9,
+      "leaf_hits": 72,
+      "leaf_total": 80,
+      "mean_latency_ms": 599.47,
+      "p50_latency_ms": 716.38,
+      "p95_latency_ms": 813.56,
+      "token_split": {
+        "skeleton_forced": 520,
+        "stage_a_typed": 461,
+        "pointer_copied": 0,
+        "stage_b_diffused": 0
+      },
+      "samples": [
+        {
+          "doc": "19200_13122514_v3-3.pdf",
+          "lat_ms": 734.01,
+          "valid": true,
+          "mismatches": {
+            "unit_system": {
+              "pred": "MM",
+              "gt": "INCH"
+            }
+          }
+        },
+        {
+          "doc": "19200_13122515_v3-3.pdf",
+          "lat_ms": 716.38,
+          "valid": true,
+          "mismatches": {}
+        },
+        {
+          "doc": "19200_13122516_v3-3.pdf",
+          "lat_ms": 605.77,
+          "valid": true,
+          "mismatches": {
+            "has_anodize": {
+              "pred": true,
+              "gt": false
+            }
+          }
+        },
+        {
+          "doc": "19200_13122517_v3-3.pdf",
+          "lat_ms": 776.5,
+          "valid": true,
+          "mismatches": {
+            "part_id": {
+              "pred": "100051078",
+              "gt": "13122517"
+            },
+            "unit_system": {
+              "pred": "MM",
+              "gt": "INCH"
+            }
+          }
+        },
+        {
+          "doc": "19200_13122518_v3-3.pdf",
+          "lat_ms": 813.56,
+          "valid": true,
+          "mismatches": {
+            "part_id": {
+              "pred": "100064665",
+              "gt": "13122518"
+            },
+            "unit_system": {
+              "pred": "MM",
+              "gt": "INCH"
+            }
+          }
+        },
+        {
+          "doc": "SYNTH_SUB_VALVE.pdf",
+          "lat_ms": 374.93,
+          "valid": true,
+          "mismatches": {
+            "material_family": {
+              "pred": "titanium",
+              "gt": "stainless"
+            }
+          }
+        },
+        {
+          "doc": "SYNTH_TI_BRACKET.pdf",
+          "lat_ms": 386.29,
+          "valid": true,
+          "mismatches": {}
+        },
+        {
+          "doc": "SYNTH_4340_CLEVIS.pdf",
+          "lat_ms": 388.34,
+          "valid": true,
+          "mismatches": {
+            "has_anodize": {
+              "pred": true,
+              "gt": false
+            }
+          }
+        }
+      ]
+    },
+    "tc_dfm_14b_rlvr": {
+      "engine": "TC-DFM-14B-RLVR-MLX-8bit",
+      "docs": 8,
+      "structural_validity": 1.0,
+      "leaf_accuracy": 0.9875,
+      "leaf_hits": 79,
+      "leaf_total": 80,
+      "mean_latency_ms": 2242.75,
+      "p50_latency_ms": 2702.26,
+      "p95_latency_ms": 3002.6,
+      "token_split": {
+        "skeleton_forced": 520,
+        "stage_a_typed": 457,
+        "pointer_copied": 0,
+        "stage_b_diffused": 0
+      },
+      "samples": [
+        {
+          "doc": "19200_13122514_v3-3.pdf",
+          "lat_ms": 2766.38,
+          "valid": true,
+          "mismatches": {}
+        },
+        {
+          "doc": "19200_13122515_v3-3.pdf",
+          "lat_ms": 2702.26,
+          "valid": true,
+          "mismatches": {}
+        },
+        {
+          "doc": "19200_13122516_v3-3.pdf",
+          "lat_ms": 2286.33,
+          "valid": true,
+          "mismatches": {}
+        },
+        {
+          "doc": "19200_13122517_v3-3.pdf",
+          "lat_ms": 2881.93,
+          "valid": true,
+          "mismatches": {
+            "material_family": {
+              "pred": "polymer",
+              "gt": "aluminum"
+            }
+          }
+        },
+        {
+          "doc": "19200_13122518_v3-3.pdf",
+          "lat_ms": 3002.6,
+          "valid": true,
+          "mismatches": {}
+        },
+        {
+          "doc": "SYNTH_SUB_VALVE.pdf",
+          "lat_ms": 1392.39,
+          "valid": true,
+          "mismatches": {}
+        },
+        {
+          "doc": "SYNTH_TI_BRACKET.pdf",
+          "lat_ms": 1458.67,
+          "valid": true,
+          "mismatches": {}
+        },
+        {
+          "doc": "SYNTH_4340_CLEVIS.pdf",
+          "lat_ms": 1451.48,
+          "valid": true,
+          "mismatches": {}
+        }
+      ]
+    },
+    "qwen_ar_baseline": {
+      "engine": "Qwen3-4B-8bit-AR-MLX",
+      "docs": 8,
+      "structural_validity": 1.0,
+      "leaf_accuracy": 1.0,
+      "leaf_hits": 80,
+      "leaf_total": 80,
+      "mean_latency_ms": 2028.98,
+      "p50_latency_ms": 2196.58,
+      "p95_latency_ms": 2278.46,
+      "token_split": {
+        "skeleton_forced": 0,
+        "stage_a_typed": 0,
+        "pointer_copied": 0,
+        "stage_b_diffused": 0
+      },
+      "samples": [
+        {
+          "doc": "19200_13122514_v3-3.pdf",
+          "lat_ms": 2200.63,
+          "valid": true,
+          "mismatches": {}
+        },
+        {
+          "doc": "19200_13122515_v3-3.pdf",
+          "lat_ms": 2196.58,
+          "valid": true,
+          "mismatches": {}
+        },
+        {
+          "doc": "19200_13122516_v3-3.pdf",
+          "lat_ms": 1992.65,
+          "valid": true,
+          "mismatches": {}
+        },
+        {
+          "doc": "19200_13122517_v3-3.pdf",
+          "lat_ms": 2237.35,
+          "valid": true,
+          "mismatches": {}
+        },
+        {
+          "doc": "19200_13122518_v3-3.pdf",
+          "lat_ms": 2278.46,
+          "valid": true,
+          "mismatches": {}
+        },
+        {
+          "doc": "SYNTH_SUB_VALVE.pdf",
+          "lat_ms": 1778.16,
+          "valid": true,
+          "mismatches": {}
+        },
+        {
+          "doc": "SYNTH_TI_BRACKET.pdf",
+          "lat_ms": 1763.41,
+          "valid": true,
+          "mismatches": {}
+        },
+        {
+          "doc": "SYNTH_4340_CLEVIS.pdf",
+          "lat_ms": 1784.58,
+          "valid": true,
+          "mismatches": {}
+        }
+      ]
+    },
+    "printguard_hybrid": {
+      "engine": "PrintGuard-Hybrid(TC-DFM-4B->Gate->Qwen3-4B-AR)",
+      "docs": 8,
+      "structural_validity": 1.0,
+      "leaf_accuracy": 1.0,
+      "leaf_hits": 80,
+      "leaf_total": 80,
+      "mean_latency_ms": 2193.26,
+      "p50_latency_ms": 2665.01,
+      "p95_latency_ms": 3210.0,
+      "token_split": {
+        "skeleton_forced": 520,
+        "stage_a_typed": 461,
+        "pointer_copied": 0,
+        "stage_b_diffused": 0
+      },
+      "samples": [
+        {
+          "doc": "19200_13122514_v3-3.pdf",
+          "lat_ms": 2952.74,
+          "valid": true,
+          "mismatches": {},
+          "escalated": true,
+          "escalation_reasons": [
+            "unit_conflict(title=INCH,pred=MM)"
+          ]
+        },
+        {
+          "doc": "19200_13122515_v3-3.pdf",
+          "lat_ms": 724.11,
+          "valid": true,
+          "mismatches": {},
+          "escalated": false,
+          "escalation_reasons": []
+        },
+        {
+          "doc": "19200_13122516_v3-3.pdf",
+          "lat_ms": 2665.01,
+          "valid": true,
+          "mismatches": {},
+          "escalated": true,
+          "escalation_reasons": [
+            "finish_anodize_conflict(finish_spec=NONE,has_anodize=True)"
+          ]
+        },
+        {
+          "doc": "19200_13122517_v3-3.pdf",
+          "lat_ms": 3091.59,
+          "valid": true,
+          "mismatches": {},
+          "escalated": true,
+          "escalation_reasons": [
+            "part_id_conflict(title=13122517,pred=100051078)",
+            "unit_conflict(title=INCH,pred=MM)"
+          ]
+        },
+        {
+          "doc": "19200_13122518_v3-3.pdf",
+          "lat_ms": 3210.0,
+          "valid": true,
+          "mismatches": {},
+          "escalated": true,
+          "escalation_reasons": [
+            "part_id_conflict(title=13122518,pred=100064665)",
+            "unit_conflict(title=INCH,pred=MM)"
+          ]
+        },
+        {
+          "doc": "SYNTH_SUB_VALVE.pdf",
+          "lat_ms": 2221.07,
+          "valid": true,
+          "mismatches": {},
+          "escalated": true,
+          "escalation_reasons": [
+            "alloy_family_conflict(alloy=17-4PH,family=titanium)",
+            "assist_material_conflict(spec=AMS 5643,allowed=stainless,family=titanium)"
+          ]
+        },
+        {
+          "doc": "SYNTH_TI_BRACKET.pdf",
+          "lat_ms": 412.39,
+          "valid": true,
+          "mismatches": {},
+          "escalated": false,
+          "escalation_reasons": []
+        },
+        {
+          "doc": "SYNTH_4340_CLEVIS.pdf",
+          "lat_ms": 2269.2,
+          "valid": true,
+          "mismatches": {},
+          "escalated": true,
+          "escalation_reasons": [
+            "finish_anodize_conflict(finish_spec=MIL-DTL-13924,has_anodize=True)"
+          ]
+        }
+      ],
+      "escalation_count": 6,
+      "escalation_rate": 0.75
+    },
+    "latency_speedup_vs_ar": 3.38
+  },
+  "suite5_public_corpus_audit": {
+    "devcom_parts_audited": 5,
+    "devcom_total_real_defects_caught": 7,
+    "devcom_details": [
+      {
+        "drawing": "19200_13122514_v3-3.pdf",
+        "part_id": "13122514",
+        "step_drifts": 0,
+        "cpp_verify_ms": 155.33,
+        "real_defects_caught": [
+          {
+            "rule_id": "SPEC_001",
+            "code": "SPEC_SUPERSEDED_OR_CANCELED",
+            "severity": "Error",
+            "message": "Specification 'MIL-A-8625' (Anodic Coatings for Aluminum and Aluminum Alloys) is SUPERSEDED \u2014 superseded by 'MIL-PRF-8625'.",
+            "crop": {
+              "page": 1,
+              "valid": true,
+              "x0": 89.64,
+              "x1": 739.88,
+              "y0": 253.95,
+              "y1": 274.84
+            }
+          },
+          {
+            "rule_id": "SPEC_004",
+            "code": "SPEC_PROCESS_FINISH_CONTRADICTION",
+            "severity": "Error",
+            "message": "Drawing notes specify both Polymer Powder Bed Fusion and Aluminum Hard Anodize (MIL-A-8625/MIL-PRF-8625) without conditional applicability.",
+            "crop": {
+              "page": 1,
+              "valid": false,
+              "x0": 0.0,
+              "x1": 0.0,
+              "y0": 0.0,
+              "y1": 0.0
+            }
+          }
+        ]
+      },
+      {
+        "drawing": "19200_13122515_v3-3.pdf",
+        "part_id": "13122515",
+        "step_drifts": 0,
+        "cpp_verify_ms": 18.82,
+        "real_defects_caught": [
+          {
+            "rule_id": "SPEC_001",
+            "code": "SPEC_SUPERSEDED_OR_CANCELED",
+            "severity": "Error",
+            "message": "Specification 'MIL-A-8625' (Anodic Coatings for Aluminum and Aluminum Alloys) is SUPERSEDED \u2014 superseded by 'MIL-PRF-8625'.",
+            "crop": {
+              "page": 1,
+              "valid": true,
+              "x0": 89.97,
+              "x1": 740.21,
+              "y0": 251.36,
+              "y1": 272.26
+            }
+          }
+        ]
+      },
+      {
+        "drawing": "19200_13122516_v3-3.pdf",
+        "part_id": "13122516",
+        "step_drifts": 0,
+        "cpp_verify_ms": 10.49,
+        "real_defects_caught": [
+          {
+            "rule_id": "Y145_004",
+            "code": "Y145_UNDEFINED_DATUM",
+            "severity": "Error",
+            "message": "GD&T frame 'FCF_1' references datum 'C' which is not defined on the drawing.",
+            "crop": {
+              "page": 1,
+              "valid": true,
+              "x0": 224.57,
+              "x1": 346.03,
+              "y0": 283.06,
+              "y1": 317.07
+            }
+          }
+        ]
+      },
+      {
+        "drawing": "19200_13122517_v3-3.pdf",
+        "part_id": "13122517",
+        "step_drifts": 0,
+        "cpp_verify_ms": 21.9,
+        "real_defects_caught": [
+          {
+            "rule_id": "SPEC_001",
+            "code": "SPEC_SUPERSEDED_OR_CANCELED",
+            "severity": "Error",
+            "message": "Specification 'MIL-A-8625' (Anodic Coatings for Aluminum and Aluminum Alloys) is SUPERSEDED \u2014 superseded by 'MIL-PRF-8625'.",
+            "crop": {
+              "page": 1,
+              "valid": true,
+              "x0": 82.1,
+              "x1": 732.35,
+              "y0": 232.71,
+              "y1": 253.6
+            }
+          },
+          {
+            "rule_id": "SPEC_004",
+            "code": "SPEC_PROCESS_FINISH_CONTRADICTION",
+            "severity": "Error",
+            "message": "Drawing notes specify both Polymer Powder Bed Fusion and Aluminum Hard Anodize (MIL-A-8625/MIL-PRF-8625) without conditional applicability.",
+            "crop": {
+              "page": 1,
+              "valid": false,
+              "x0": 0.0,
+              "x1": 0.0,
+              "y0": 0.0,
+              "y1": 0.0
+            }
+          }
+        ]
+      },
+      {
+        "drawing": "19200_13122518_v3-3.pdf",
+        "part_id": "13122518",
+        "step_drifts": 0,
+        "cpp_verify_ms": 118.94,
+        "real_defects_caught": [
+          {
+            "rule_id": "SPEC_001",
+            "code": "SPEC_SUPERSEDED_OR_CANCELED",
+            "severity": "Error",
+            "message": "Specification 'MIL-A-8625' (Anodic Coatings for Aluminum and Aluminum Alloys) is SUPERSEDED \u2014 superseded by 'MIL-PRF-8625'.",
+            "crop": {
+              "page": 1,
+              "valid": true,
+              "x0": 86.33,
+              "x1": 736.58,
+              "y0": 234.82,
+              "y1": 255.72
+            }
+          }
+        ]
+      }
+    ],
+    "nist_ap242_models_inspected": 17,
+    "nist_ap242_loaded_ok": 17,
+    "nist_ap242_total_semantic_gdt_parsed": 354,
+    "nist_ap242_models": [
+      {
+        "file": "nist_ctc_01_asme1_ap242-e1.stp",
+        "loaded": true,
+        "schema": "AP242",
+        "parse_ms": 46.91,
+        "datums": [
+          "A",
+          "B",
+          "C"
+        ],
+        "semantic_gdt_count": 6,
+        "solid_count": 1,
+        "face_count": 117
+      },
+      {
+        "file": "nist_ctc_02_asme1_ap242-e2.stp",
+        "loaded": true,
+        "schema": "AP242",
+        "parse_ms": 591.99,
+        "datums": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F",
+          "G",
+          "H",
+          "J",
+          "K"
+        ],
+        "semantic_gdt_count": 21,
+        "solid_count": 1,
+        "face_count": 637
+      },
+      {
+        "file": "nist_ctc_03_asme1_ap242-e2.stp",
+        "loaded": true,
+        "schema": "AP242",
+        "parse_ms": 67.13,
+        "datums": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F"
+        ],
+        "semantic_gdt_count": 13,
+        "solid_count": 1,
+        "face_count": 120
+      },
+      {
+        "file": "nist_ctc_04_asme1_ap242-e1.stp",
+        "loaded": true,
+        "schema": "AP242",
+        "parse_ms": 463.79,
+        "datums": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F",
+          "G",
+          "H"
+        ],
+        "semantic_gdt_count": 7,
+        "solid_count": 1,
+        "face_count": 484
+      },
+      {
+        "file": "nist_ctc_05_asme1_ap242-e1.stp",
+        "loaded": true,
+        "schema": "AP242",
+        "parse_ms": 140.1,
+        "datums": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "semantic_gdt_count": 10,
+        "solid_count": 1,
+        "face_count": 156
+      },
+      {
+        "file": "nist_ftc_06_asme1_ap242-e2.stp",
+        "loaded": true,
+        "schema": "AP242",
+        "parse_ms": 200.81,
+        "datums": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F",
+          "G",
+          "H",
+          "J",
+          "K"
+        ],
+        "semantic_gdt_count": 28,
+        "solid_count": 1,
+        "face_count": 187
+      },
+      {
+        "file": "nist_ftc_07_asme1_ap242-e2.stp",
+        "loaded": true,
+        "schema": "AP242",
+        "parse_ms": 444.87,
+        "datums": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E"
+        ],
+        "semantic_gdt_count": 27,
+        "solid_count": 1,
+        "face_count": 306
+      },
+      {
+        "file": "nist_ftc_08_asme1_ap242-e1-tg.stp",
+        "loaded": true,
+        "schema": "AP242",
+        "parse_ms": 41.2,
+        "datums": [],
+        "semantic_gdt_count": 0,
+        "solid_count": 1,
+        "face_count": 273
+      },
+      {
+        "file": "nist_ftc_08_asme1_ap242-e2.stp",
+        "loaded": true,
+        "schema": "AP242",
+        "parse_ms": 269.58,
+        "datums": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F",
+          "G",
+          "H",
+          "J",
+          "K",
+          "L"
+        ],
+        "semantic_gdt_count": 33,
+        "solid_count": 1,
+        "face_count": 247
+      },
+      {
+        "file": "nist_ftc_09_asme1_ap242-e1.stp",
+        "loaded": true,
+        "schema": "AP242",
+        "parse_ms": 145.09,
+        "datums": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F",
+          "G",
+          "H"
+        ],
+        "semantic_gdt_count": 31,
+        "solid_count": 1,
+        "face_count": 163
+      },
+      {
+        "file": "nist_ftc_10_asme1_ap242-e2.stp",
+        "loaded": true,
+        "schema": "AP242",
+        "parse_ms": 559.74,
+        "datums": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F",
+          "G",
+          "H",
+          "J",
+          "K",
+          "L"
+        ],
+        "semantic_gdt_count": 38,
+        "solid_count": 1,
+        "face_count": 282
+      },
+      {
+        "file": "nist_ftc_11_asme1_ap242-e2.stp",
+        "loaded": true,
+        "schema": "AP242",
+        "parse_ms": 92.84,
+        "datums": [
+          "A",
+          "B"
+        ],
+        "semantic_gdt_count": 4,
+        "solid_count": 1,
+        "face_count": 42
+      },
+      {
+        "file": "nist_stc_06_asme1_ap242-e3.stp",
+        "loaded": true,
+        "schema": "AP242",
+        "parse_ms": 103.6,
+        "datums": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F"
+        ],
+        "semantic_gdt_count": 25,
+        "solid_count": 1,
+        "face_count": 144
+      },
+      {
+        "file": "nist_stc_07_asme1_ap242-e3.stp",
+        "loaded": true,
+        "schema": "AP242",
+        "parse_ms": 450.32,
+        "datums": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E"
+        ],
+        "semantic_gdt_count": 22,
+        "solid_count": 1,
+        "face_count": 306
+      },
+      {
+        "file": "nist_stc_08_asme1_ap242-e3.stp",
+        "loaded": true,
+        "schema": "AP242",
+        "parse_ms": 239.99,
+        "datums": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "G",
+          "H",
+          "J"
+        ],
+        "semantic_gdt_count": 30,
+        "solid_count": 1,
+        "face_count": 271
+      },
+      {
+        "file": "nist_stc_09_asme1_ap242-e3.stp",
+        "loaded": true,
+        "schema": "AP242",
+        "parse_ms": 154.68,
+        "datums": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F",
+          "G",
+          "H"
+        ],
+        "semantic_gdt_count": 27,
+        "solid_count": 1,
+        "face_count": 125
+      },
+      {
+        "file": "nist_stc_10_asme1_ap242-e2.stp",
+        "loaded": true,
+        "schema": "AP242",
+        "parse_ms": 528.37,
+        "datums": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F",
+          "G",
+          "H",
+          "J"
+        ],
+        "semantic_gdt_count": 32,
+        "solid_count": 1,
+        "face_count": 256
+      }
+    ]
+  }
+}

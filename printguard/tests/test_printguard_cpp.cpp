@@ -2,6 +2,7 @@
 #include "fir/json_io.hpp"
 #include "skill_tree.hpp"
 #include "step_checker.hpp"
+#include "weld_bom_validator.hpp"
 #include "y145_validator.hpp"
 
 #include <cstdlib>
@@ -243,7 +244,92 @@ void test_assist_and_skill_tree(const std::string& repo_root) {
     auto k_diags = tree.evaluate(p_cast, dag);
     REQUIRE(has_rule(k_diags, "PROMOTED_NAVSEA_TEST"));
 
-    std::cout << "[PASS] test_assist_and_skill_tree (177-spec ASSIST + SkillTree verified)\n";
+    std::cout << "[PASS] test_assist_and_skill_tree (ASSIST + SkillTree verified)\n";
+}
+
+void test_ap242_semantic_pmi_3way(const std::string& repo_root) {
+    printguard::StepChecker sc;
+    std::string ctc1 = repo_root + "/data/raw/nist-mbe-pmi/nist_pmi_step/NIST-PMI-STEP-Files/nist_ctc_01_asme1_ap242-e1.stp";
+    auto g = sc.inspect_step(ctc1);
+    REQUIRE(g.loaded);
+    REQUIRE(g.pmi.schema_name == "AP242");
+    REQUIRE(g.pmi.embedded_datum_labels.size() == 3);
+    REQUIRE(g.pmi.semantic_gdt.size() >= 6);
+
+    // Clean 3-way match against NIST CTC-01 AP242 PMI
+    auto p_ok = base_clean_part();
+    p_ok.unit_system = fir::UnitSystem::MM;
+    p_ok.defined_datums = {"A", "B", "C"};
+    p_ok.gdt_frames = {
+        {"F1", fir::GdtCharacteristic::Flatness, 0.2, fir::UnitSystem::MM, false, fir::MaterialCondition::RFS, {}, fir::FeatureType::Plane, "", false, 0.0, {}, "", 1.0, fir::SlotStatus::Verified, {}},
+        {"F2", fir::GdtCharacteristic::Perpendicularity, 1.5, fir::UnitSystem::MM, false, fir::MaterialCondition::RFS, {{"A", fir::MaterialCondition::RFS}}, fir::FeatureType::Plane, "", false, 0.0, {}, "", 1.0, fir::SlotStatus::Verified, {}},
+        {"F3", fir::GdtCharacteristic::Position, 0.75, fir::UnitSystem::MM, true, fir::MaterialCondition::RFS, {{"A", fir::MaterialCondition::RFS}, {"B", fir::MaterialCondition::RFS}, {"C", fir::MaterialCondition::RFS}}, fir::FeatureType::CylinderHole, "", false, 0.0, {}, "", 1.0, fir::SlotStatus::Verified, {}},
+    };
+    auto d_ok = sc.verify_against_step(p_ok, g);
+    REQUIRE(!has_rule(d_ok, "PMI_001"));
+    REQUIRE(!has_rule(d_ok, "PMI_002"));
+    REQUIRE(!has_rule(d_ok, "PMI_003"));
+
+    // PMI_001: 2D print introduces phantom Datum D absent from 3D AP242 PMI
+    auto p_d = p_ok;
+    p_d.defined_datums.push_back("D");
+    REQUIRE(has_rule(sc.verify_against_step(p_d, g), "PMI_001"));
+
+    // PMI_002: 2D Flatness 0.50mm conflicts with 3D AP242 Flatness 0.20mm
+    auto p_t = p_ok;
+    p_t.gdt_frames[0].tolerance_val = 0.50;
+    REQUIRE(has_rule(sc.verify_against_step(p_t, g), "PMI_002"));
+
+    // PMI_003: 2D Cylindricity frame missing from 3D AP242 PMI
+    auto p_c = p_ok;
+    p_c.gdt_frames.push_back({"F4", fir::GdtCharacteristic::Cylindricity, 0.1, fir::UnitSystem::MM, false, fir::MaterialCondition::RFS, {}, fir::FeatureType::CylinderHole, "", false, 0.0, {}, "", 1.0, fir::SlotStatus::Verified, {}});
+    REQUIRE(has_rule(sc.verify_against_step(p_c, g), "PMI_003"));
+
+    std::cout << "[PASS] test_ap242_semantic_pmi_3way (NIST CTC-01 AP242 PMI_001..PMI_003 verified)\n";
+}
+
+void test_weld_and_bom_validator() {
+    printguard::WeldBomValidator wb;
+
+    // Clean aluminum GTAW weld with AWS D17.1 & ER4043 filler + clean BOM
+    auto p_ok = base_clean_part();
+    p_ok.mil_specs.push_back({"W1", "AWS D17.1", "AWS D17.1", "Class A", "", "", 1.0, fir::SlotStatus::Verified, {}});
+    p_ok.weld_callouts.push_back({"WC1", "Fillet", "GTAW", 3.0, true, false, "ER4043", "AWS D17.1", "3MM ALL AROUND GTAW", 1.0, fir::SlotStatus::Verified, {}});
+    p_ok.bom_items.push_back({1, "TEST-001", "19200", "HOUSING", "6061-T6 ALUMINUM", 1, "", 1.0, fir::SlotStatus::Verified, {}});
+    REQUIRE(wb.validate(p_ok).empty());
+
+    // WELD_001: 7075-T6 hot-crack fusion weld trap
+    auto p_7075 = p_ok;
+    p_7075.material_alloy = "7075-T6";
+    REQUIRE(has_rule(wb.validate(p_7075), "WELD_001"));
+
+    // WELD_001: Stainless filler ER308L on 6061-T6 aluminum
+    auto p_fill = p_ok;
+    p_fill.weld_callouts[0].filler_alloy = "ER308L";
+    REQUIRE(has_rule(wb.validate(p_fill), "WELD_001"));
+
+    // WELD_002: Missing welding specification
+    auto p_nospec = p_ok;
+    p_nospec.mil_specs.clear();
+    p_nospec.weld_callouts[0].governing_spec = "";
+    REQUIRE(has_rule(wb.validate(p_nospec), "WELD_002"));
+
+    // WELD_003: Non-positive weld size
+    auto p_sz = p_ok;
+    p_sz.weld_callouts[0].size_mm = 0.0;
+    REQUIRE(has_rule(wb.validate(p_sz), "WELD_003"));
+
+    // BOM_001: Duplicate find number
+    auto p_dup = p_ok;
+    p_dup.bom_items.push_back({1, "SUB-002", "19200", "BRACKET", "6061-T6", 2, "", 1.0, fir::SlotStatus::Verified, {}});
+    REQUIRE(has_rule(wb.validate(p_dup), "BOM_001"));
+
+    // BOM_002: BOM material contradicts title-block material
+    auto p_mat = p_ok;
+    p_mat.bom_items[0].material = "316L STAINLESS STEEL";
+    REQUIRE(has_rule(wb.validate(p_mat), "BOM_002"));
+
+    std::cout << "[PASS] test_weld_and_bom_validator (WELD_001..003 & BOM_001..002 verified)\n";
 }
 
 } // namespace
@@ -253,6 +339,8 @@ int main(int argc, char** argv) {
     test_y145_and_z3_smt();
     test_occt_step_full_metrology(repo_root);
     test_assist_and_skill_tree(repo_root);
+    test_ap242_semantic_pmi_3way(repo_root);
+    test_weld_and_bom_validator();
     std::cout << "ALL C++20 PRINTGUARD UNIT TESTS PASSED (RELEASE-SAFE REQUIRE).\n";
     return 0;
 }

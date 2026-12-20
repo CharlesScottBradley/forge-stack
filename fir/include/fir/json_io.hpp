@@ -383,6 +383,40 @@ inline PartSpec part_spec_from_json(const json& j) {
             p.mil_specs.push_back(std::move(ms));
         }
     }
+    if (j.contains("weld_callouts") && j["weld_callouts"].is_array()) {
+        for (const auto& wj : j["weld_callouts"]) {
+            WeldCallout wc;
+            wc.id = wj.value("id", "");
+            wc.weld_type = wj.value("weld_type", "Fillet");
+            wc.process = wj.value("process", "Unknown");
+            wc.size_mm = wj.value("size_mm", 0.0);
+            wc.all_around = wj.value("all_around", false);
+            wc.field_weld = wj.value("field_weld", false);
+            wc.filler_alloy = wj.value("filler_alloy", "");
+            wc.governing_spec = wj.value("governing_spec", "");
+            wc.source_text = wj.value("source_text", "");
+            wc.confidence = wj.value("confidence", 1.0);
+            wc.status = status_from_string(wj.value("status", "Verified"));
+            if (wj.contains("crop")) wc.crop = bbox_from_json(wj["crop"]);
+            p.weld_callouts.push_back(std::move(wc));
+        }
+    }
+    if (j.contains("bom_items") && j["bom_items"].is_array()) {
+        for (const auto& bj : j["bom_items"]) {
+            BomItem bi;
+            bi.find_no = bj.value("find_no", 0);
+            bi.part_number = bj.value("part_number", "");
+            bi.cage_code = bj.value("cage_code", "");
+            bi.nomenclature = bj.value("nomenclature", "");
+            bi.material = bj.value("material", "");
+            bi.quantity = bj.value("quantity", 1);
+            bi.source_text = bj.value("source_text", "");
+            bi.confidence = bj.value("confidence", 1.0);
+            bi.status = status_from_string(bj.value("status", "Verified"));
+            if (bj.contains("crop")) bi.crop = bbox_from_json(bj["crop"]);
+            p.bom_items.push_back(std::move(bi));
+        }
+    }
     if (j.contains("notes") && j["notes"].is_array()) {
         for (const auto& n : j["notes"]) p.notes.push_back(n.get<std::string>());
     }
@@ -431,7 +465,10 @@ inline json verify_report_to_json(const VerifyReport& r) {
         {"passed", r.passed},
         {"y145_violations", r.y145_violations},
         {"step_drifts", r.step_drifts},
+        {"pmi_drifts", r.pmi_drifts},
         {"spec_violations", r.spec_violations},
+        {"weld_violations", r.weld_violations},
+        {"bom_violations", r.bom_violations},
         {"skill_tree_violations", r.skill_tree_violations},
         {"abstained_slots", r.abstained_slots},
         {"verify_ms", r.verify_ms},

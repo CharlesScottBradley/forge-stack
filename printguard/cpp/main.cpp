@@ -2,6 +2,7 @@
 #include "fir/json_io.hpp"
 #include "skill_tree.hpp"
 #include "step_checker.hpp"
+#include "weld_bom_validator.hpp"
 #include "y145_validator.hpp"
 
 #include <chrono>
@@ -46,6 +47,16 @@ int main(int argc, char** argv) {
         for (const auto& pd : g.planar_distances) {
             pdists.push_back(pd.distance_mm);
         }
+        nlohmann::json sem_gdt = nlohmann::json::array();
+        for (const auto& sg : g.pmi.semantic_gdt) {
+            sem_gdt.push_back({
+                {"name", sg.name},
+                {"characteristic", fir::to_string(sg.characteristic)},
+                {"tolerance_mm", sg.tolerance_mm},
+                {"material_condition", fir::to_string(sg.material_condition)},
+                {"datums", sg.datums}
+            });
+        }
         nlohmann::json out = {
             {"loaded", g.loaded},
             {"step_path", g.step_path},
@@ -64,10 +75,12 @@ int main(int argc, char** argv) {
             }},
             {"pmi", {
                 {"schema_name", g.pmi.schema_name},
+                {"unit_is_inch", g.pmi.unit_is_inch},
                 {"geometric_tolerance_entities", g.pmi.geometric_tolerance_entities},
                 {"datum_feature_entities", g.pmi.datum_feature_entities},
                 {"dimensional_size_entities", g.pmi.dimensional_size_entities},
-                {"embedded_datum_labels", g.pmi.embedded_datum_labels}
+                {"embedded_datum_labels", g.pmi.embedded_datum_labels},
+                {"semantic_gdt", sem_gdt}
             }},
             {"fillet_radii_mm", g.fillet_radii_mm},
             {"planar_distance_count", g.planar_distances.size()},
@@ -124,11 +137,18 @@ int main(int argc, char** argv) {
     }
     auto k_diags = tree.evaluate(part, report.process_dag);
 
+    // 5. AWS A2.4 Weld-Symbol & Parts-List / BOM Verification
+    printguard::WeldBomValidator wb_val;
+    auto wb_diags = wb_val.validate(part);
+
     auto append = [&](const std::vector<fir::VerifyDiagnostic>& src) {
         for (const auto& d : src) {
             if (d.category == "y145") report.y145_violations++;
             else if (d.category == "step_drift") report.step_drifts++;
+            else if (d.category == "pmi_drift") report.pmi_drifts++;
             else if (d.category == "assist_spec") report.spec_violations++;
+            else if (d.category == "weld") report.weld_violations++;
+            else if (d.category == "bom") report.bom_violations++;
             else if (d.category == "abstention") report.abstained_slots++;
             else if (d.category == "skill_tree" && (d.severity == fir::Severity::Error || d.severity == fir::Severity::Critical)) {
                 report.skill_tree_violations++;
@@ -143,6 +163,7 @@ int main(int argc, char** argv) {
     append(s_diags);
     append(a_diags);
     append(k_diags);
+    append(wb_diags);
 
     auto t1 = std::chrono::steady_clock::now();
     report.verify_ms = std::chrono::duration<double, std::milli>(t1 - t0).count();

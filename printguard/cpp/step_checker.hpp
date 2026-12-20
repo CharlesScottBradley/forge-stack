@@ -27,12 +27,22 @@ struct StepPlanarDistance {
     double nz = 0.0;
 };
 
+struct StepSemanticGdt {
+    std::string name;
+    fir::GdtCharacteristic characteristic = fir::GdtCharacteristic::Unknown;
+    double tolerance_mm = 0.0;
+    fir::MaterialCondition material_condition = fir::MaterialCondition::RFS;
+    std::vector<std::string> datums;
+};
+
 struct StepPmiSummary {
     std::string schema_name; // e.g., AP203, AP214, AP242
+    bool unit_is_inch = false;
     int geometric_tolerance_entities = 0;
     int datum_feature_entities = 0;
     int dimensional_size_entities = 0;
     std::vector<std::string> embedded_datum_labels;
+    std::vector<StepSemanticGdt> semantic_gdt;
 };
 
 struct StepGeometrySummary {
