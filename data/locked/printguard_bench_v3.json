@@ -1,0 +1,2876 @@
+{
+  "bench_version": "PrintGuard-Bench-v3",
+  "all_checks_passed": true,
+  "checks": {
+    "suite1_100pct_precision_recall_136_cases": true,
+    "suite1_assist_db_ge_1000": true,
+    "suite2_zero_crop_silent_errors": true,
+    "suite2_fullpage_stain_recall_100pct": true,
+    "suite3a_b1_ctc02_recall_lift": true,
+    "suite3a_b1_aggregate_ctc_lift": true,
+    "suite3a_zero_post_verifier_silent_errors": true,
+    "suite3a_devcom_bom_and_stain_abstention": true,
+    "suite3b_heldout_ftc_all_6_extracted_zero_post_errors": true,
+    "suite3c_b2_airgap_and_backend_parity": true,
+    "suite5_real_devcom_ap242_and_as1_assembly": true
+  },
+  "total_bench_sec": 746.86,
+  "b1_v2_vs_v3_delta": {
+    "v2_ctc_datum_recall": 0.7419,
+    "v3_ctc_datum_recall": 1.0,
+    "v2_ctc_raw_slots": 60,
+    "v3_ctc_raw_slots": 117,
+    "v2_ctc02_datums_matched": 3,
+    "v3_ctc02_datums_matched": 10,
+    "v2_ctc02_raw_gdt": 2,
+    "v3_ctc02_raw_gdt": 33,
+    "v2_ctc02_verified_gdt": 0,
+    "v3_ctc02_verified_gdt": 6
+  },
+  "suite1_deterministic_cpp": {
+    "total_cases": 136,
+    "v3_new_cases": 12,
+    "assist_db_spec_count": 1969,
+    "tp": 99,
+    "fp": 0,
+    "tn": 37,
+    "fn": 0,
+    "precision": 1.0,
+    "recall": 1.0,
+    "mean_cpp_verify_ms": 87.11,
+    "failures": []
+  },
+  "suite2_abstention_crop": {
+    "total_crops": 40,
+    "legible_exact": 18,
+    "legible_abstained": 2,
+    "legible_silent_err": 0,
+    "occluded_abstained": 20,
+    "occluded_silent_hallucination": 0,
+    "overall_silent_hallucination_rate": 0.0,
+    "abstain_recall_on_occluded": 1.0,
+    "mean_crop_ms": 47.37,
+    "total_emitted": 18
+  },
+  "suite2_abstention_fullpage": {
+    "total_pages_evaluated": 10,
+    "clean_pages": 5,
+    "stained_pages": 5,
+    "max_deskew_error_deg": 0.008,
+    "mean_deskew_error_deg": 0.005,
+    "clean_notes_false_abstain": 0,
+    "stained_notes_true_abstain": 5,
+    "stained_abstain_recall": 1.0,
+    "mean_page_ms": 4328.41,
+    "details": [
+      {
+        "pdf": "19200_13122514_v3-3.pdf",
+        "applied_skew_deg": 1.3,
+        "estimated_skew_deg": -1.292,
+        "deskew_err_deg": 0.008,
+        "clean_notes_abstained": false,
+        "stained_notes_abstained": true
+      },
+      {
+        "pdf": "19200_13122515_v3-3.pdf",
+        "applied_skew_deg": -1.1,
+        "estimated_skew_deg": 1.105,
+        "deskew_err_deg": 0.005,
+        "clean_notes_abstained": false,
+        "stained_notes_abstained": true
+      },
+      {
+        "pdf": "19200_13122516_v3-3.pdf",
+        "applied_skew_deg": 1.6,
+        "estimated_skew_deg": -1.598,
+        "deskew_err_deg": 0.002,
+        "clean_notes_abstained": false,
+        "stained_notes_abstained": true
+      },
+      {
+        "pdf": "19200_13122517_v3-3.pdf",
+        "applied_skew_deg": -1.4,
+        "estimated_skew_deg": 1.397,
+        "deskew_err_deg": 0.003,
+        "clean_notes_abstained": false,
+        "stained_notes_abstained": true
+      },
+      {
+        "pdf": "19200_13122518_v3-3.pdf",
+        "applied_skew_deg": 0.9,
+        "estimated_skew_deg": -0.905,
+        "deskew_err_deg": 0.005,
+        "clean_notes_abstained": false,
+        "stained_notes_abstained": true
+      }
+    ]
+  },
+  "suite3a_b1_nist_ctc_roi_vlm": {
+    "docs_evaluated": 5,
+    "nonzero_extraction_docs": 5,
+    "total_pages_processed": 8,
+    "total_rois_detected": 42,
+    "ap242_datum_hits": 31,
+    "ap242_datum_total": 31,
+    "ap242_datum_recall": 1.0,
+    "raw_vlm_gdt_total": 81,
+    "raw_vlm_dims_total": 36,
+    "raw_vlm_total_slots": 117,
+    "verified_gdt_surviving_total": 25,
+    "verified_dims_surviving_total": 27,
+    "raw_vlm_silent_errors_detected_by_printguard": 65,
+    "raw_vlm_silent_error_rate": 0.5556,
+    "post_printguard_silent_error_rate": 0.0,
+    "mean_vlm_doc_ms": 38761.85,
+    "mean_cpp_verify_ms": 286.18,
+    "details": [
+      {
+        "part_id": "NIST_CTC_01",
+        "unit_system": "MM",
+        "pages_processed": 1,
+        "rois_detected": 5,
+        "roi_detect_ms": 56.61,
+        "ap242_datums": [
+          "A",
+          "B",
+          "C"
+        ],
+        "vlm_datums": [
+          "A",
+          "B",
+          "C"
+        ],
+        "datum_hits": 3,
+        "ap242_semantic_gdt_count": 6,
+        "raw_vlm_gdt_extracted": 5,
+        "raw_vlm_dims_extracted": 7,
+        "printguard_caught_gdt_hallucinations": 3,
+        "printguard_caught_dim_hallucinations": 3,
+        "verified_gdt_surviving": 2,
+        "verified_dims_surviving": 4,
+        "vlm_latency_ms": 20432.86,
+        "cpp_verify_ms": 55.36,
+        "caught_rule_ids": [
+          "PMI_003",
+          "STEP_002",
+          "STEP_004",
+          "Y145_002"
+        ],
+        "detected_rois": [
+          {
+            "page": 1,
+            "kind": "fcf_cluster",
+            "nx0": 0.73303,
+            "ny0": 0.71804,
+            "nx1": 0.81545,
+            "ny1": 0.77961,
+            "angle_deg": 29.05,
+            "compartments": 5,
+            "ml_score": 0.4057
+          },
+          {
+            "page": 1,
+            "kind": "fcf_cluster",
+            "nx0": 0.52121,
+            "ny0": 0.24235,
+            "nx1": 0.60364,
+            "ny1": 0.30392,
+            "angle_deg": 29.05,
+            "compartments": 5,
+            "ml_score": 0.1367
+          },
+          {
+            "page": 1,
+            "kind": "fcf_cluster",
+            "nx0": 0.18152,
+            "ny0": 0.20627,
+            "nx1": 0.21697,
+            "ny1": 0.24941,
+            "angle_deg": 29.81,
+            "compartments": 2,
+            "ml_score": 0.9331
+          },
+          {
+            "page": 1,
+            "kind": "fcf_cluster",
+            "nx0": 0.90515,
+            "ny0": 0.60392,
+            "nx1": 0.93273,
+            "ny1": 0.64118,
+            "angle_deg": 30.29,
+            "compartments": 2,
+            "ml_score": 0.8571
+          },
+          {
+            "page": 1,
+            "kind": "datum_box",
+            "nx0": 0.26394,
+            "ny0": 0.21961,
+            "nx1": 0.27455,
+            "ny1": 0.24431,
+            "angle_deg": -30.47,
+            "compartments": 1,
+            "ml_score": 0.6528
+          }
+        ]
+      },
+      {
+        "part_id": "NIST_CTC_02",
+        "unit_system": "MM",
+        "pages_processed": 3,
+        "rois_detected": 15,
+        "roi_detect_ms": 169.54,
+        "ap242_datums": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F",
+          "G",
+          "H",
+          "J",
+          "K"
+        ],
+        "vlm_datums": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F",
+          "G",
+          "H",
+          "J",
+          "K",
+          "L"
+        ],
+        "datum_hits": 10,
+        "ap242_semantic_gdt_count": 21,
+        "raw_vlm_gdt_extracted": 33,
+        "raw_vlm_dims_extracted": 8,
+        "printguard_caught_gdt_hallucinations": 27,
+        "printguard_caught_dim_hallucinations": 5,
+        "verified_gdt_surviving": 6,
+        "verified_dims_surviving": 3,
+        "vlm_latency_ms": 67941.0,
+        "cpp_verify_ms": 699.41,
+        "caught_rule_ids": [
+          "PMI_001",
+          "PMI_003",
+          "STEP_002",
+          "STEP_003",
+          "STEP_004",
+          "Y145_001",
+          "Y145_002",
+          "Y145_003"
+        ],
+        "detected_rois": [
+          {
+            "page": 1,
+            "kind": "fcf_cluster",
+            "nx0": 0.6997,
+            "ny0": 0.75686,
+            "nx1": 0.85303,
+            "ny1": 0.87569,
+            "angle_deg": 29.86,
+            "compartments": 11,
+            "ml_score": 0.4432
+          },
+          {
+            "page": 1,
+            "kind": "fcf_cluster",
+            "nx0": 0.38333,
+            "ny0": 0.61098,
+            "nx1": 0.48515,
+            "ny1": 0.70706,
+            "angle_deg": 29.88,
+            "compartments": 6,
+            "ml_score": 0.1068
+          },
+          {
+            "page": 2,
+            "kind": "fcf_cluster",
+            "nx0": 0.75758,
+            "ny0": 0.52549,
+            "nx1": 0.85848,
+            "ny1": 0.67765,
+            "angle_deg": 29.9,
+            "compartments": 9,
+            "ml_score": 0.9767
+          },
+          {
+            "page": 2,
+            "kind": "fcf_cluster",
+            "nx0": 0.34273,
+            "ny0": 0.16471,
+            "nx1": 0.38333,
+            "ny1": 0.21451,
+            "angle_deg": 30.34,
+            "compartments": 3,
+            "ml_score": 0.9865
+          },
+          {
+            "page": 2,
+            "kind": "fcf_cluster",
+            "nx0": 0.61788,
+            "ny0": 0.18392,
+            "nx1": 0.65848,
+            "ny1": 0.23412,
+            "angle_deg": -30.34,
+            "compartments": 3,
+            "ml_score": 0.8685
+          },
+          {
+            "page": 2,
+            "kind": "fcf_cluster",
+            "nx0": 0.59242,
+            "ny0": 0.78784,
+            "nx1": 0.66394,
+            "ny1": 0.86196,
+            "angle_deg": -30.53,
+            "compartments": 3,
+            "ml_score": 0.6465
+          },
+          {
+            "page": 2,
+            "kind": "datum_box",
+            "nx0": 0.23,
+            "ny0": 0.58549,
+            "nx1": 0.26424,
+            "ny1": 0.6102,
+            "angle_deg": -27.3,
+            "compartments": 1,
+            "ml_score": 0.6037
+          },
+          {
+            "page": 3,
+            "kind": "fcf_cluster",
+            "nx0": 0.78273,
+            "ny0": 0.10314,
+            "nx1": 0.91,
+            "ny1": 0.29451,
+            "angle_deg": -29.9,
+            "compartments": 15,
+            "ml_score": 0.5102
+          },
+          {
+            "page": 3,
+            "kind": "fcf_cluster",
+            "nx0": 0.28515,
+            "ny0": 0.38314,
+            "nx1": 0.36848,
+            "ny1": 0.60275,
+            "angle_deg": -30.19,
+            "compartments": 9,
+            "ml_score": 0.5206
+          },
+          {
+            "page": 3,
+            "kind": "fcf_cluster",
+            "nx0": 0.63121,
+            "ny0": 0.63059,
+            "nx1": 0.68,
+            "ny1": 0.71686,
+            "angle_deg": -30.16,
+            "compartments": 6,
+            "ml_score": 0.6966
+          },
+          {
+            "page": 3,
+            "kind": "fcf_cluster",
+            "nx0": 0.63394,
+            "ny0": 0.10667,
+            "nx1": 0.72545,
+            "ny1": 0.19451,
+            "angle_deg": -29.91,
+            "compartments": 5,
+            "ml_score": 0.2284
+          },
+          {
+            "page": 3,
+            "kind": "fcf_cluster",
+            "nx0": 0.62788,
+            "ny0": 0.35294,
+            "nx1": 0.70939,
+            "ny1": 0.43333,
+            "angle_deg": -30.07,
+            "compartments": 4,
+            "ml_score": 0.2642
+          },
+          {
+            "page": 3,
+            "kind": "fcf_cluster",
+            "nx0": 0.75848,
+            "ny0": 0.71569,
+            "nx1": 0.82667,
+            "ny1": 0.81137,
+            "angle_deg": -29.9,
+            "compartments": 4,
+            "ml_score": 0.1865
+          },
+          {
+            "page": 3,
+            "kind": "fcf_cluster",
+            "nx0": 0.78545,
+            "ny0": 0.54314,
+            "nx1": 0.83273,
+            "ny1": 0.63176,
+            "angle_deg": 30.12,
+            "compartments": 3,
+            "ml_score": 0.102
+          },
+          {
+            "page": 3,
+            "kind": "fcf_cluster",
+            "nx0": 0.8197,
+            "ny0": 0.32588,
+            "nx1": 0.85939,
+            "ny1": 0.4,
+            "angle_deg": 30.0,
+            "compartments": 3,
+            "ml_score": 0.0517
+          }
+        ]
+      },
+      {
+        "part_id": "NIST_CTC_03",
+        "unit_system": "INCH",
+        "pages_processed": 1,
+        "rois_detected": 7,
+        "roi_detect_ms": 70.73,
+        "ap242_datums": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F"
+        ],
+        "vlm_datums": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F"
+        ],
+        "datum_hits": 6,
+        "ap242_semantic_gdt_count": 13,
+        "raw_vlm_gdt_extracted": 19,
+        "raw_vlm_dims_extracted": 8,
+        "printguard_caught_gdt_hallucinations": 8,
+        "printguard_caught_dim_hallucinations": 0,
+        "verified_gdt_surviving": 11,
+        "verified_dims_surviving": 8,
+        "vlm_latency_ms": 43694.32,
+        "cpp_verify_ms": 51.12,
+        "caught_rule_ids": [
+          "PMI_003"
+        ],
+        "detected_rois": [
+          {
+            "page": 1,
+            "kind": "fcf_cluster",
+            "nx0": 0.18667,
+            "ny0": 0.39569,
+            "nx1": 0.30576,
+            "ny1": 0.56275,
+            "angle_deg": 29.87,
+            "compartments": 13,
+            "ml_score": 0.7932
+          },
+          {
+            "page": 1,
+            "kind": "fcf_cluster",
+            "nx0": 0.59455,
+            "ny0": 0.80314,
+            "nx1": 0.71424,
+            "ny1": 0.88824,
+            "angle_deg": 30.14,
+            "compartments": 12,
+            "ml_score": 0.114
+          },
+          {
+            "page": 1,
+            "kind": "fcf_cluster",
+            "nx0": 0.30333,
+            "ny0": 0.72275,
+            "nx1": 0.42545,
+            "ny1": 0.89294,
+            "angle_deg": 29.58,
+            "compartments": 9,
+            "ml_score": 0.5528
+          },
+          {
+            "page": 1,
+            "kind": "fcf_cluster",
+            "nx0": 0.48788,
+            "ny0": 0.26431,
+            "nx1": 0.56515,
+            "ny1": 0.34039,
+            "angle_deg": 30.0,
+            "compartments": 6,
+            "ml_score": 0.5722
+          },
+          {
+            "page": 1,
+            "kind": "fcf_cluster",
+            "nx0": 0.21576,
+            "ny0": 0.09608,
+            "nx1": 0.32545,
+            "ny1": 0.19608,
+            "angle_deg": 29.88,
+            "compartments": 5,
+            "ml_score": 0.478
+          },
+          {
+            "page": 1,
+            "kind": "fcf_cluster",
+            "nx0": 0.77636,
+            "ny0": 0.70745,
+            "nx1": 0.84667,
+            "ny1": 0.76745,
+            "angle_deg": 29.74,
+            "compartments": 3,
+            "ml_score": 0.9568
+          },
+          {
+            "page": 1,
+            "kind": "fcf_cluster",
+            "nx0": 0.78152,
+            "ny0": 0.40471,
+            "nx1": 0.84939,
+            "ny1": 0.44392,
+            "angle_deg": -29.25,
+            "compartments": 3,
+            "ml_score": 0.34
+          }
+        ]
+      },
+      {
+        "part_id": "NIST_CTC_04",
+        "unit_system": "MM",
+        "pages_processed": 1,
+        "rois_detected": 8,
+        "roi_detect_ms": 43.34,
+        "ap242_datums": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F",
+          "G",
+          "H"
+        ],
+        "vlm_datums": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F",
+          "G",
+          "H"
+        ],
+        "datum_hits": 8,
+        "ap242_semantic_gdt_count": 7,
+        "raw_vlm_gdt_extracted": 10,
+        "raw_vlm_dims_extracted": 7,
+        "printguard_caught_gdt_hallucinations": 6,
+        "printguard_caught_dim_hallucinations": 1,
+        "verified_gdt_surviving": 4,
+        "verified_dims_surviving": 6,
+        "vlm_latency_ms": 24614.76,
+        "cpp_verify_ms": 479.13,
+        "caught_rule_ids": [
+          "PMI_003",
+          "STEP_002",
+          "Y145_002"
+        ],
+        "detected_rois": [
+          {
+            "page": 1,
+            "kind": "fcf_cluster",
+            "nx0": 0.57455,
+            "ny0": 0.26118,
+            "nx1": 0.66424,
+            "ny1": 0.33686,
+            "angle_deg": -28.5,
+            "compartments": 8,
+            "ml_score": 0.0822
+          },
+          {
+            "page": 1,
+            "kind": "fcf_cluster",
+            "nx0": 0.24485,
+            "ny0": 0.15255,
+            "nx1": 0.31091,
+            "ny1": 0.22667,
+            "angle_deg": 30.22,
+            "compartments": 7,
+            "ml_score": 0.1198
+          },
+          {
+            "page": 1,
+            "kind": "fcf_cluster",
+            "nx0": 0.14939,
+            "ny0": 0.53412,
+            "nx1": 0.19636,
+            "ny1": 0.56941,
+            "angle_deg": -28.48,
+            "compartments": 3,
+            "ml_score": 0.5322
+          },
+          {
+            "page": 1,
+            "kind": "datum_box",
+            "nx0": 0.38394,
+            "ny0": 0.22118,
+            "nx1": 0.40667,
+            "ny1": 0.23843,
+            "angle_deg": 30.07,
+            "compartments": 1,
+            "ml_score": 0.9659
+          },
+          {
+            "page": 1,
+            "kind": "datum_box",
+            "nx0": 0.33879,
+            "ny0": 0.74353,
+            "nx1": 0.36394,
+            "ny1": 0.76235,
+            "angle_deg": -27.76,
+            "compartments": 1,
+            "ml_score": 0.9567
+          },
+          {
+            "page": 1,
+            "kind": "datum_box",
+            "nx0": 0.10182,
+            "ny0": 0.58471,
+            "nx1": 0.12848,
+            "ny1": 0.6051,
+            "angle_deg": 29.43,
+            "compartments": 1,
+            "ml_score": 0.7648
+          },
+          {
+            "page": 1,
+            "kind": "datum_box",
+            "nx0": 0.74606,
+            "ny0": 0.80824,
+            "nx1": 0.75727,
+            "ny1": 0.83412,
+            "angle_deg": 30.26,
+            "compartments": 1,
+            "ml_score": 0.544
+          },
+          {
+            "page": 1,
+            "kind": "datum_box",
+            "nx0": 0.44727,
+            "ny0": 0.8302,
+            "nx1": 0.46909,
+            "ny1": 0.84627,
+            "angle_deg": 27.9,
+            "compartments": 1,
+            "ml_score": 0.5339
+          }
+        ]
+      },
+      {
+        "part_id": "NIST_CTC_05",
+        "unit_system": "INCH",
+        "pages_processed": 2,
+        "rois_detected": 7,
+        "roi_detect_ms": 65.71,
+        "ap242_datums": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "vlm_datums": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "datum_hits": 4,
+        "ap242_semantic_gdt_count": 10,
+        "raw_vlm_gdt_extracted": 14,
+        "raw_vlm_dims_extracted": 6,
+        "printguard_caught_gdt_hallucinations": 12,
+        "printguard_caught_dim_hallucinations": 0,
+        "verified_gdt_surviving": 2,
+        "verified_dims_surviving": 6,
+        "vlm_latency_ms": 37126.32,
+        "cpp_verify_ms": 145.89,
+        "caught_rule_ids": [
+          "PMI_002",
+          "PMI_003",
+          "Y145_001",
+          "Y145_002",
+          "Y145_004"
+        ],
+        "detected_rois": [
+          {
+            "page": 1,
+            "kind": "fcf_cluster",
+            "nx0": 0.77091,
+            "ny0": 0.74392,
+            "nx1": 0.82424,
+            "ny1": 0.81843,
+            "angle_deg": 30.03,
+            "compartments": 4,
+            "ml_score": 0.1266
+          },
+          {
+            "page": 1,
+            "kind": "fcf_cluster",
+            "nx0": 0.32121,
+            "ny0": 0.36392,
+            "nx1": 0.3797,
+            "ny1": 0.40784,
+            "angle_deg": -28.85,
+            "compartments": 3,
+            "ml_score": 0.2165
+          },
+          {
+            "page": 1,
+            "kind": "fcf_cluster",
+            "nx0": 0.39394,
+            "ny0": 0.7451,
+            "nx1": 0.42818,
+            "ny1": 0.78627,
+            "angle_deg": 29.96,
+            "compartments": 2,
+            "ml_score": 0.8233
+          },
+          {
+            "page": 1,
+            "kind": "datum_box",
+            "nx0": 0.34061,
+            "ny0": 0.61922,
+            "nx1": 0.35061,
+            "ny1": 0.64235,
+            "angle_deg": -30.7,
+            "compartments": 1,
+            "ml_score": 0.8479
+          },
+          {
+            "page": 2,
+            "kind": "fcf_cluster",
+            "nx0": 0.28242,
+            "ny0": 0.48196,
+            "nx1": 0.34939,
+            "ny1": 0.57804,
+            "angle_deg": -30.31,
+            "compartments": 4,
+            "ml_score": 0.4938
+          },
+          {
+            "page": 2,
+            "kind": "fcf_cluster",
+            "nx0": 0.28848,
+            "ny0": 0.39882,
+            "nx1": 0.31848,
+            "ny1": 0.43647,
+            "angle_deg": -29.46,
+            "compartments": 2,
+            "ml_score": 0.9852
+          },
+          {
+            "page": 2,
+            "kind": "datum_box",
+            "nx0": 0.74515,
+            "ny0": 0.21255,
+            "nx1": 0.75515,
+            "ny1": 0.23529,
+            "angle_deg": -29.36,
+            "compartments": 1,
+            "ml_score": 0.7855
+          }
+        ]
+      }
+    ],
+    "devcom_13122513_bom_recall": "5/5",
+    "stained_nist_ctc01_abstained_tiles": [
+      "top_left"
+    ],
+    "synthetic_roi_classifier_val": {
+      "val_accuracy": 0.9417,
+      "val_precision": 0.9526,
+      "val_recall": 0.9378,
+      "n_train": 1440,
+      "n_val": 360
+    }
+  },
+  "suite3b_b1_heldout_nist_ftc_roi_vlm": {
+    "docs_evaluated": 6,
+    "nonzero_extraction_docs": 6,
+    "total_pages_processed": 22,
+    "total_rois_detected": 90,
+    "ap242_datum_hits": 35,
+    "ap242_datum_total": 47,
+    "ap242_datum_recall": 0.7447,
+    "raw_vlm_gdt_total": 130,
+    "raw_vlm_dims_total": 111,
+    "raw_vlm_total_slots": 241,
+    "verified_gdt_surviving_total": 46,
+    "verified_dims_surviving_total": 58,
+    "raw_vlm_silent_errors_detected_by_printguard": 137,
+    "raw_vlm_silent_error_rate": 0.5685,
+    "post_printguard_silent_error_rate": 0.0,
+    "mean_vlm_doc_ms": 73745.3,
+    "mean_cpp_verify_ms": 299.1,
+    "details": [
+      {
+        "part_id": "NIST_FTC_06",
+        "unit_system": "INCH",
+        "pages_processed": 3,
+        "rois_detected": 14,
+        "roi_detect_ms": 153.14,
+        "ap242_datums": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F",
+          "G",
+          "H",
+          "J",
+          "K"
+        ],
+        "vlm_datums": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F",
+          "G",
+          "H",
+          "J",
+          "K"
+        ],
+        "datum_hits": 10,
+        "ap242_semantic_gdt_count": 28,
+        "raw_vlm_gdt_extracted": 32,
+        "raw_vlm_dims_extracted": 25,
+        "printguard_caught_gdt_hallucinations": 18,
+        "printguard_caught_dim_hallucinations": 11,
+        "verified_gdt_surviving": 14,
+        "verified_dims_surviving": 14,
+        "vlm_latency_ms": 99421.88,
+        "cpp_verify_ms": 216.69,
+        "caught_rule_ids": [
+          "PMI_002",
+          "PMI_003",
+          "STEP_002",
+          "STEP_004",
+          "STEP_005",
+          "Y145_001",
+          "Y145_002"
+        ],
+        "detected_rois": [
+          {
+            "page": 1,
+            "kind": "fcf_cluster",
+            "nx0": 0.17152,
+            "ny0": 0.50039,
+            "nx1": 0.33848,
+            "ny1": 0.70863,
+            "angle_deg": -29.77,
+            "compartments": 15,
+            "ml_score": 0.8874
+          },
+          {
+            "page": 1,
+            "kind": "fcf_cluster",
+            "nx0": 0.69636,
+            "ny0": 0.23961,
+            "nx1": 0.84,
+            "ny1": 0.43176,
+            "angle_deg": -29.81,
+            "compartments": 14,
+            "ml_score": 0.1253
+          },
+          {
+            "page": 1,
+            "kind": "fcf_cluster",
+            "nx0": 0.48485,
+            "ny0": 0.7651,
+            "nx1": 0.5803,
+            "ny1": 0.85765,
+            "angle_deg": -29.66,
+            "compartments": 6,
+            "ml_score": 0.3249
+          },
+          {
+            "page": 1,
+            "kind": "fcf_cluster",
+            "nx0": 0.39152,
+            "ny0": 0.76902,
+            "nx1": 0.43182,
+            "ny1": 0.8549,
+            "angle_deg": -29.74,
+            "compartments": 3,
+            "ml_score": 0.4373
+          },
+          {
+            "page": 1,
+            "kind": "datum_box",
+            "nx0": 0.22,
+            "ny0": 0.7349,
+            "nx1": 0.25061,
+            "ny1": 0.75765,
+            "angle_deg": 28.52,
+            "compartments": 1,
+            "ml_score": 0.7942
+          },
+          {
+            "page": 2,
+            "kind": "fcf_cluster",
+            "nx0": 0.59576,
+            "ny0": 0.12314,
+            "nx1": 0.67818,
+            "ny1": 0.3,
+            "angle_deg": 30.07,
+            "compartments": 14,
+            "ml_score": 0.3131
+          },
+          {
+            "page": 2,
+            "kind": "fcf_cluster",
+            "nx0": 0.14939,
+            "ny0": 0.38157,
+            "nx1": 0.23152,
+            "ny1": 0.53882,
+            "angle_deg": -30.07,
+            "compartments": 7,
+            "ml_score": 0.0534
+          },
+          {
+            "page": 2,
+            "kind": "fcf_cluster",
+            "nx0": 0.63545,
+            "ny0": 0.64863,
+            "nx1": 0.71242,
+            "ny1": 0.71176,
+            "angle_deg": 29.61,
+            "compartments": 4,
+            "ml_score": 0.1552
+          },
+          {
+            "page": 3,
+            "kind": "fcf_cluster",
+            "nx0": 0.7403,
+            "ny0": 0.34118,
+            "nx1": 0.85606,
+            "ny1": 0.37765,
+            "angle_deg": 0.0,
+            "compartments": 7,
+            "ml_score": 0.9671
+          },
+          {
+            "page": 3,
+            "kind": "fcf_cluster",
+            "nx0": 0.17909,
+            "ny0": 0.35098,
+            "nx1": 0.29485,
+            "ny1": 0.38745,
+            "angle_deg": 0.0,
+            "compartments": 7,
+            "ml_score": 0.9649
+          },
+          {
+            "page": 3,
+            "kind": "fcf_cluster",
+            "nx0": 0.25545,
+            "ny0": 0.22078,
+            "nx1": 0.37545,
+            "ny1": 0.24235,
+            "angle_deg": 0.0,
+            "compartments": 6,
+            "ml_score": 0.9591
+          },
+          {
+            "page": 3,
+            "kind": "fcf_cluster",
+            "nx0": 0.65576,
+            "ny0": 0.22078,
+            "nx1": 0.77848,
+            "ny1": 0.24235,
+            "angle_deg": 0.0,
+            "compartments": 6,
+            "ml_score": 0.9588
+          },
+          {
+            "page": 3,
+            "kind": "fcf_cluster",
+            "nx0": 0.17061,
+            "ny0": 0.57804,
+            "nx1": 0.28727,
+            "ny1": 0.59961,
+            "angle_deg": 0.0,
+            "compartments": 5,
+            "ml_score": 0.5524
+          },
+          {
+            "page": 3,
+            "kind": "fcf_cluster",
+            "nx0": 0.74576,
+            "ny0": 0.57804,
+            "nx1": 0.86091,
+            "ny1": 0.59961,
+            "angle_deg": 0.0,
+            "compartments": 4,
+            "ml_score": 0.6378
+          }
+        ]
+      },
+      {
+        "part_id": "NIST_FTC_07",
+        "unit_system": "INCH",
+        "pages_processed": 4,
+        "rois_detected": 15,
+        "roi_detect_ms": 214.36,
+        "ap242_datums": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E"
+        ],
+        "vlm_datums": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E"
+        ],
+        "datum_hits": 5,
+        "ap242_semantic_gdt_count": 27,
+        "raw_vlm_gdt_extracted": 22,
+        "raw_vlm_dims_extracted": 18,
+        "printguard_caught_gdt_hallucinations": 11,
+        "printguard_caught_dim_hallucinations": 8,
+        "verified_gdt_surviving": 11,
+        "verified_dims_surviving": 10,
+        "vlm_latency_ms": 72152.94,
+        "cpp_verify_ms": 457.34,
+        "caught_rule_ids": [
+          "PMI_003",
+          "STEP_001",
+          "STEP_002",
+          "STEP_004",
+          "STEP_005",
+          "Y145_001",
+          "Y145_008"
+        ],
+        "detected_rois": [
+          {
+            "page": 1,
+            "kind": "fcf_cluster",
+            "nx0": 0.54576,
+            "ny0": 0.13255,
+            "nx1": 0.75727,
+            "ny1": 0.35216,
+            "angle_deg": -29.9,
+            "compartments": 10,
+            "ml_score": 0.3925
+          },
+          {
+            "page": 1,
+            "kind": "fcf_cluster",
+            "nx0": 0.06333,
+            "ny0": 0.4451,
+            "nx1": 0.15818,
+            "ny1": 0.46902,
+            "angle_deg": 0.0,
+            "compartments": 6,
+            "ml_score": 0.2206
+          },
+          {
+            "page": 1,
+            "kind": "fcf_cluster",
+            "nx0": 0.8097,
+            "ny0": 0.37412,
+            "nx1": 0.93818,
+            "ny1": 0.47412,
+            "angle_deg": -29.79,
+            "compartments": 4,
+            "ml_score": 0.8514
+          },
+          {
+            "page": 1,
+            "kind": "fcf_cluster",
+            "nx0": 0.4197,
+            "ny0": 0.28039,
+            "nx1": 0.48758,
+            "ny1": 0.33137,
+            "angle_deg": 29.62,
+            "compartments": 3,
+            "ml_score": 0.0421
+          },
+          {
+            "page": 1,
+            "kind": "datum_box",
+            "nx0": 0.47697,
+            "ny0": 0.21529,
+            "nx1": 0.51,
+            "ny1": 0.24,
+            "angle_deg": 29.15,
+            "compartments": 1,
+            "ml_score": 0.8407
+          },
+          {
+            "page": 2,
+            "kind": "fcf_cluster",
+            "nx0": 0.56667,
+            "ny0": 0.09294,
+            "nx1": 0.73576,
+            "ny1": 0.34196,
+            "angle_deg": -30.0,
+            "compartments": 17,
+            "ml_score": 0.0609
+          },
+          {
+            "page": 2,
+            "kind": "fcf_cluster",
+            "nx0": 0.25636,
+            "ny0": 0.13059,
+            "nx1": 0.37182,
+            "ny1": 0.26627,
+            "angle_deg": 29.83,
+            "compartments": 12,
+            "ml_score": 0.0762
+          },
+          {
+            "page": 2,
+            "kind": "fcf_cluster",
+            "nx0": 0.34333,
+            "ny0": 0.78549,
+            "nx1": 0.42848,
+            "ny1": 0.8749,
+            "angle_deg": 30.59,
+            "compartments": 8,
+            "ml_score": 0.0415
+          },
+          {
+            "page": 2,
+            "kind": "fcf_cluster",
+            "nx0": 0.71424,
+            "ny0": 0.75216,
+            "nx1": 0.84636,
+            "ny1": 0.87529,
+            "angle_deg": -29.95,
+            "compartments": 6,
+            "ml_score": 0.9058
+          },
+          {
+            "page": 2,
+            "kind": "datum_box",
+            "nx0": 0.63758,
+            "ny0": 0.90784,
+            "nx1": 0.64667,
+            "ny1": 0.92275,
+            "angle_deg": 14.53,
+            "compartments": 1,
+            "ml_score": 0.7778
+          },
+          {
+            "page": 3,
+            "kind": "fcf_cluster",
+            "nx0": 0.06606,
+            "ny0": 0.18588,
+            "nx1": 0.24879,
+            "ny1": 0.34941,
+            "angle_deg": 30.76,
+            "compartments": 7,
+            "ml_score": 0.4515
+          },
+          {
+            "page": 3,
+            "kind": "fcf_cluster",
+            "nx0": 0.67515,
+            "ny0": 0.14431,
+            "nx1": 0.75879,
+            "ny1": 0.26039,
+            "angle_deg": -29.83,
+            "compartments": 6,
+            "ml_score": 0.7409
+          },
+          {
+            "page": 3,
+            "kind": "fcf_cluster",
+            "nx0": 0.79606,
+            "ny0": 0.23569,
+            "nx1": 0.8797,
+            "ny1": 0.35216,
+            "angle_deg": -29.83,
+            "compartments": 6,
+            "ml_score": 0.086
+          },
+          {
+            "page": 3,
+            "kind": "datum_box",
+            "nx0": 0.77545,
+            "ny0": 0.38627,
+            "nx1": 0.78848,
+            "ny1": 0.41843,
+            "angle_deg": -29.74,
+            "compartments": 1,
+            "ml_score": 0.6456
+          },
+          {
+            "page": 4,
+            "kind": "fcf_cluster",
+            "nx0": 0.45424,
+            "ny0": 0.21333,
+            "nx1": 0.6003,
+            "ny1": 0.43333,
+            "angle_deg": -29.81,
+            "compartments": 13,
+            "ml_score": 0.091
+          }
+        ]
+      },
+      {
+        "part_id": "NIST_FTC_08",
+        "unit_system": "INCH",
+        "pages_processed": 4,
+        "rois_detected": 19,
+        "roi_detect_ms": 165.36,
+        "ap242_datums": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F",
+          "G",
+          "H",
+          "J",
+          "K",
+          "L"
+        ],
+        "vlm_datums": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "G"
+        ],
+        "datum_hits": 5,
+        "ap242_semantic_gdt_count": 33,
+        "raw_vlm_gdt_extracted": 22,
+        "raw_vlm_dims_extracted": 11,
+        "printguard_caught_gdt_hallucinations": 17,
+        "printguard_caught_dim_hallucinations": 6,
+        "verified_gdt_surviving": 5,
+        "verified_dims_surviving": 5,
+        "vlm_latency_ms": 62714.5,
+        "cpp_verify_ms": 277.66,
+        "caught_rule_ids": [
+          "PMI_003",
+          "STEP_001",
+          "STEP_002",
+          "Y145_002",
+          "Y145_003",
+          "Y145_008"
+        ],
+        "detected_rois": [
+          {
+            "page": 1,
+            "kind": "fcf_cluster",
+            "nx0": 0.07152,
+            "ny0": 0.39725,
+            "nx1": 0.16606,
+            "ny1": 0.42078,
+            "angle_deg": 0.0,
+            "compartments": 6,
+            "ml_score": 0.1459
+          },
+          {
+            "page": 1,
+            "kind": "fcf_cluster",
+            "nx0": 0.72939,
+            "ny0": 0.26157,
+            "nx1": 0.78212,
+            "ny1": 0.37137,
+            "angle_deg": -30.0,
+            "compartments": 5,
+            "ml_score": 0.0433
+          },
+          {
+            "page": 1,
+            "kind": "fcf_cluster",
+            "nx0": 0.69576,
+            "ny0": 0.16039,
+            "nx1": 0.75576,
+            "ny1": 0.20549,
+            "angle_deg": 29.6,
+            "compartments": 3,
+            "ml_score": 0.43
+          },
+          {
+            "page": 1,
+            "kind": "fcf_cluster",
+            "nx0": 0.32242,
+            "ny0": 0.57725,
+            "nx1": 0.36636,
+            "ny1": 0.6102,
+            "angle_deg": 29.33,
+            "compartments": 2,
+            "ml_score": 0.9687
+          },
+          {
+            "page": 1,
+            "kind": "datum_box",
+            "nx0": 0.57242,
+            "ny0": 0.77333,
+            "nx1": 0.60061,
+            "ny1": 0.79451,
+            "angle_deg": 29.05,
+            "compartments": 1,
+            "ml_score": 0.9967
+          },
+          {
+            "page": 1,
+            "kind": "datum_box",
+            "nx0": 0.55848,
+            "ny0": 0.82941,
+            "nx1": 0.58394,
+            "ny1": 0.84863,
+            "angle_deg": -29.43,
+            "compartments": 1,
+            "ml_score": 0.5363
+          },
+          {
+            "page": 1,
+            "kind": "datum_box",
+            "nx0": 0.62121,
+            "ny0": 0.23922,
+            "nx1": 0.65061,
+            "ny1": 0.26118,
+            "angle_deg": 28.52,
+            "compartments": 1,
+            "ml_score": 0.5274
+          },
+          {
+            "page": 1,
+            "kind": "datum_box",
+            "nx0": 0.30939,
+            "ny0": 0.64392,
+            "nx1": 0.33576,
+            "ny1": 0.66353,
+            "angle_deg": -29.74,
+            "compartments": 1,
+            "ml_score": 0.4797
+          },
+          {
+            "page": 2,
+            "kind": "fcf_cluster",
+            "nx0": 0.76121,
+            "ny0": 0.26588,
+            "nx1": 0.89061,
+            "ny1": 0.44627,
+            "angle_deg": -29.9,
+            "compartments": 15,
+            "ml_score": 0.262
+          },
+          {
+            "page": 2,
+            "kind": "fcf_cluster",
+            "nx0": 0.44879,
+            "ny0": 0.11922,
+            "nx1": 0.64667,
+            "ny1": 0.21765,
+            "angle_deg": -29.9,
+            "compartments": 12,
+            "ml_score": 0.23
+          },
+          {
+            "page": 2,
+            "kind": "datum_box",
+            "nx0": 0.42152,
+            "ny0": 0.43804,
+            "nx1": 0.44636,
+            "ny1": 0.45647,
+            "angle_deg": -28.93,
+            "compartments": 1,
+            "ml_score": 0.7112
+          },
+          {
+            "page": 2,
+            "kind": "datum_box",
+            "nx0": 0.64758,
+            "ny0": 0.27137,
+            "nx1": 0.67182,
+            "ny1": 0.28941,
+            "angle_deg": -28.39,
+            "compartments": 1,
+            "ml_score": 0.532
+          },
+          {
+            "page": 3,
+            "kind": "fcf_cluster",
+            "nx0": 0.37758,
+            "ny0": 0.78118,
+            "nx1": 0.47758,
+            "ny1": 0.85608,
+            "angle_deg": -29.68,
+            "compartments": 5,
+            "ml_score": 0.482
+          },
+          {
+            "page": 4,
+            "kind": "fcf_cluster",
+            "nx0": 0.11758,
+            "ny0": 0.28588,
+            "nx1": 0.25667,
+            "ny1": 0.37137,
+            "angle_deg": 29.36,
+            "compartments": 8,
+            "ml_score": 0.1541
+          },
+          {
+            "page": 4,
+            "kind": "fcf_cluster",
+            "nx0": 0.38273,
+            "ny0": 0.75059,
+            "nx1": 0.49697,
+            "ny1": 0.83882,
+            "angle_deg": 29.6,
+            "compartments": 8,
+            "ml_score": 0.0501
+          },
+          {
+            "page": 4,
+            "kind": "fcf_cluster",
+            "nx0": 0.71788,
+            "ny0": 0.73176,
+            "nx1": 0.80606,
+            "ny1": 0.79804,
+            "angle_deg": 28.76,
+            "compartments": 7,
+            "ml_score": 0.9514
+          },
+          {
+            "page": 4,
+            "kind": "fcf_cluster",
+            "nx0": 0.13394,
+            "ny0": 0.54471,
+            "nx1": 0.20091,
+            "ny1": 0.59529,
+            "angle_deg": 28.93,
+            "compartments": 6,
+            "ml_score": 0.1448
+          },
+          {
+            "page": 4,
+            "kind": "datum_box",
+            "nx0": 0.24273,
+            "ny0": 0.19922,
+            "nx1": 0.31212,
+            "ny1": 0.25098,
+            "angle_deg": 29.86,
+            "compartments": 2,
+            "ml_score": 0.5109
+          },
+          {
+            "page": 4,
+            "kind": "datum_box",
+            "nx0": 0.06273,
+            "ny0": 0.55059,
+            "nx1": 0.08606,
+            "ny1": 0.56863,
+            "angle_deg": -30.58,
+            "compartments": 1,
+            "ml_score": 0.8729
+          }
+        ]
+      },
+      {
+        "part_id": "NIST_FTC_09",
+        "unit_system": "INCH",
+        "pages_processed": 4,
+        "rois_detected": 16,
+        "roi_detect_ms": 225.15,
+        "ap242_datums": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F",
+          "G",
+          "H"
+        ],
+        "vlm_datums": [
+          "A",
+          "B",
+          "C",
+          "F",
+          "G",
+          "H"
+        ],
+        "datum_hits": 6,
+        "ap242_semantic_gdt_count": 31,
+        "raw_vlm_gdt_extracted": 24,
+        "raw_vlm_dims_extracted": 28,
+        "printguard_caught_gdt_hallucinations": 18,
+        "printguard_caught_dim_hallucinations": 17,
+        "verified_gdt_surviving": 6,
+        "verified_dims_surviving": 11,
+        "vlm_latency_ms": 82888.22,
+        "cpp_verify_ms": 156.86,
+        "caught_rule_ids": [
+          "PMI_002",
+          "PMI_003",
+          "STEP_001",
+          "STEP_002",
+          "STEP_004",
+          "Y145_002",
+          "Y145_003"
+        ],
+        "detected_rois": [
+          {
+            "page": 1,
+            "kind": "fcf_cluster",
+            "nx0": 0.47848,
+            "ny0": 0.68196,
+            "nx1": 0.61818,
+            "ny1": 0.85176,
+            "angle_deg": -29.82,
+            "compartments": 8,
+            "ml_score": 0.8127
+          },
+          {
+            "page": 1,
+            "kind": "fcf_cluster",
+            "nx0": 0.29091,
+            "ny0": 0.48941,
+            "nx1": 0.40909,
+            "ny1": 0.67373,
+            "angle_deg": -29.74,
+            "compartments": 8,
+            "ml_score": 0.4231
+          },
+          {
+            "page": 1,
+            "kind": "fcf_cluster",
+            "nx0": 0.64242,
+            "ny0": 0.23804,
+            "nx1": 0.75091,
+            "ny1": 0.34078,
+            "angle_deg": -29.7,
+            "compartments": 6,
+            "ml_score": 0.1011
+          },
+          {
+            "page": 1,
+            "kind": "fcf_cluster",
+            "nx0": 0.54576,
+            "ny0": 0.25961,
+            "nx1": 0.59939,
+            "ny1": 0.31059,
+            "angle_deg": -29.0,
+            "compartments": 4,
+            "ml_score": 0.0673
+          },
+          {
+            "page": 1,
+            "kind": "fcf_cluster",
+            "nx0": 0.57394,
+            "ny0": 0.41529,
+            "nx1": 0.67667,
+            "ny1": 0.49137,
+            "angle_deg": 14.04,
+            "compartments": 3,
+            "ml_score": 0.1472
+          },
+          {
+            "page": 2,
+            "kind": "fcf_cluster",
+            "nx0": 0.39667,
+            "ny0": 0.18275,
+            "nx1": 0.50545,
+            "ny1": 0.2651,
+            "angle_deg": -29.43,
+            "compartments": 5,
+            "ml_score": 0.2145
+          },
+          {
+            "page": 2,
+            "kind": "fcf_cluster",
+            "nx0": 0.10697,
+            "ny0": 0.47216,
+            "nx1": 0.21394,
+            "ny1": 0.55647,
+            "angle_deg": -28.61,
+            "compartments": 5,
+            "ml_score": 0.0406
+          },
+          {
+            "page": 2,
+            "kind": "fcf_cluster",
+            "nx0": 0.53394,
+            "ny0": 0.18118,
+            "nx1": 0.63818,
+            "ny1": 0.25922,
+            "angle_deg": -28.61,
+            "compartments": 4,
+            "ml_score": 0.2541
+          },
+          {
+            "page": 3,
+            "kind": "fcf_cluster",
+            "nx0": 0.68424,
+            "ny0": 0.40039,
+            "nx1": 0.87606,
+            "ny1": 0.57686,
+            "angle_deg": -29.69,
+            "compartments": 15,
+            "ml_score": 0.5518
+          },
+          {
+            "page": 3,
+            "kind": "fcf_cluster",
+            "nx0": 0.48,
+            "ny0": 0.21333,
+            "nx1": 0.69303,
+            "ny1": 0.41608,
+            "angle_deg": -29.36,
+            "compartments": 15,
+            "ml_score": 0.3088
+          },
+          {
+            "page": 3,
+            "kind": "fcf_cluster",
+            "nx0": 0.37455,
+            "ny0": 0.65843,
+            "nx1": 0.49727,
+            "ny1": 0.7502,
+            "angle_deg": 29.23,
+            "compartments": 5,
+            "ml_score": 0.0439
+          },
+          {
+            "page": 3,
+            "kind": "datum_box",
+            "nx0": 0.90333,
+            "ny0": 0.12118,
+            "nx1": 0.91121,
+            "ny1": 0.13451,
+            "angle_deg": 14.62,
+            "compartments": 1,
+            "ml_score": 0.9396
+          },
+          {
+            "page": 4,
+            "kind": "fcf_cluster",
+            "nx0": 0.63455,
+            "ny0": 0.60941,
+            "nx1": 0.84667,
+            "ny1": 0.78118,
+            "angle_deg": 29.17,
+            "compartments": 13,
+            "ml_score": 0.7258
+          },
+          {
+            "page": 4,
+            "kind": "fcf_cluster",
+            "nx0": 0.34606,
+            "ny0": 0.73843,
+            "nx1": 0.42364,
+            "ny1": 0.79608,
+            "angle_deg": -29.33,
+            "compartments": 3,
+            "ml_score": 0.0496
+          },
+          {
+            "page": 4,
+            "kind": "fcf_cluster",
+            "nx0": 0.24121,
+            "ny0": 0.42706,
+            "nx1": 0.28,
+            "ny1": 0.45569,
+            "angle_deg": 29.44,
+            "compartments": 2,
+            "ml_score": 0.2559
+          },
+          {
+            "page": 4,
+            "kind": "datum_box",
+            "nx0": 0.28061,
+            "ny0": 0.68941,
+            "nx1": 0.31091,
+            "ny1": 0.71216,
+            "angle_deg": -29.6,
+            "compartments": 1,
+            "ml_score": 0.8983
+          }
+        ]
+      },
+      {
+        "part_id": "NIST_FTC_10",
+        "unit_system": "MM",
+        "pages_processed": 5,
+        "rois_detected": 19,
+        "roi_detect_ms": 221.16,
+        "ap242_datums": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F",
+          "G",
+          "H",
+          "J",
+          "K",
+          "L"
+        ],
+        "vlm_datums": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F",
+          "G",
+          "M"
+        ],
+        "datum_hits": 7,
+        "ap242_semantic_gdt_count": 38,
+        "raw_vlm_gdt_extracted": 27,
+        "raw_vlm_dims_extracted": 23,
+        "printguard_caught_gdt_hallucinations": 19,
+        "printguard_caught_dim_hallucinations": 8,
+        "verified_gdt_surviving": 8,
+        "verified_dims_surviving": 15,
+        "vlm_latency_ms": 98961.9,
+        "cpp_verify_ms": 589.19,
+        "caught_rule_ids": [
+          "PMI_001",
+          "PMI_002",
+          "PMI_003",
+          "STEP_002",
+          "STEP_004",
+          "Y145_001",
+          "Y145_002",
+          "Y145_004",
+          "Y145_008"
+        ],
+        "detected_rois": [
+          {
+            "page": 1,
+            "kind": "fcf_cluster",
+            "nx0": 0.47606,
+            "ny0": 0.15647,
+            "nx1": 0.73121,
+            "ny1": 0.34784,
+            "angle_deg": -30.07,
+            "compartments": 15,
+            "ml_score": 0.2175
+          },
+          {
+            "page": 1,
+            "kind": "fcf_cluster",
+            "nx0": 0.07121,
+            "ny0": 0.61176,
+            "nx1": 0.16576,
+            "ny1": 0.63529,
+            "angle_deg": 0.0,
+            "compartments": 6,
+            "ml_score": 0.2993
+          },
+          {
+            "page": 1,
+            "kind": "datum_box",
+            "nx0": 0.93848,
+            "ny0": 0.94588,
+            "nx1": 0.94636,
+            "ny1": 0.95922,
+            "angle_deg": 14.62,
+            "compartments": 1,
+            "ml_score": 0.8137
+          },
+          {
+            "page": 2,
+            "kind": "fcf_cluster",
+            "nx0": 0.11333,
+            "ny0": 0.38157,
+            "nx1": 0.20424,
+            "ny1": 0.52275,
+            "angle_deg": 29.82,
+            "compartments": 12,
+            "ml_score": 0.1231
+          },
+          {
+            "page": 2,
+            "kind": "fcf_cluster",
+            "nx0": 0.73424,
+            "ny0": 0.34039,
+            "nx1": 0.89,
+            "ny1": 0.53765,
+            "angle_deg": -29.74,
+            "compartments": 10,
+            "ml_score": 0.1928
+          },
+          {
+            "page": 2,
+            "kind": "fcf_cluster",
+            "nx0": 0.52091,
+            "ny0": 0.76549,
+            "nx1": 0.58939,
+            "ny1": 0.86078,
+            "angle_deg": 29.84,
+            "compartments": 9,
+            "ml_score": 0.1592
+          },
+          {
+            "page": 2,
+            "kind": "fcf_cluster",
+            "nx0": 0.68788,
+            "ny0": 0.22549,
+            "nx1": 0.76333,
+            "ny1": 0.3651,
+            "angle_deg": -29.8,
+            "compartments": 7,
+            "ml_score": 0.1403
+          },
+          {
+            "page": 2,
+            "kind": "fcf_cluster",
+            "nx0": 0.57182,
+            "ny0": 0.18941,
+            "nx1": 0.67182,
+            "ny1": 0.30392,
+            "angle_deg": -29.98,
+            "compartments": 7,
+            "ml_score": 0.0413
+          },
+          {
+            "page": 2,
+            "kind": "datum_box",
+            "nx0": 0.93848,
+            "ny0": 0.94588,
+            "nx1": 0.94636,
+            "ny1": 0.95922,
+            "angle_deg": 14.62,
+            "compartments": 1,
+            "ml_score": 0.8137
+          },
+          {
+            "page": 3,
+            "kind": "fcf_cluster",
+            "nx0": 0.39606,
+            "ny0": 0.69373,
+            "nx1": 0.53121,
+            "ny1": 0.80353,
+            "angle_deg": -29.05,
+            "compartments": 10,
+            "ml_score": 0.4114
+          },
+          {
+            "page": 3,
+            "kind": "fcf_cluster",
+            "nx0": 0.51364,
+            "ny0": 0.61804,
+            "nx1": 0.63212,
+            "ny1": 0.71922,
+            "angle_deg": -29.6,
+            "compartments": 9,
+            "ml_score": 0.0674
+          },
+          {
+            "page": 3,
+            "kind": "fcf_cluster",
+            "nx0": 0.61455,
+            "ny0": 0.56941,
+            "nx1": 0.72909,
+            "ny1": 0.64431,
+            "angle_deg": -29.6,
+            "compartments": 8,
+            "ml_score": 0.1973
+          },
+          {
+            "page": 3,
+            "kind": "fcf_cluster",
+            "nx0": 0.15,
+            "ny0": 0.4549,
+            "nx1": 0.23818,
+            "ny1": 0.54235,
+            "angle_deg": 30.27,
+            "compartments": 6,
+            "ml_score": 0.76
+          },
+          {
+            "page": 3,
+            "kind": "fcf_cluster",
+            "nx0": 0.27394,
+            "ny0": 0.59765,
+            "nx1": 0.32394,
+            "ny1": 0.67725,
+            "angle_deg": -29.94,
+            "compartments": 6,
+            "ml_score": 0.0533
+          },
+          {
+            "page": 3,
+            "kind": "datum_box",
+            "nx0": 0.93848,
+            "ny0": 0.94588,
+            "nx1": 0.94636,
+            "ny1": 0.95922,
+            "angle_deg": 14.62,
+            "compartments": 1,
+            "ml_score": 0.8137
+          },
+          {
+            "page": 4,
+            "kind": "fcf_cluster",
+            "nx0": 0.67212,
+            "ny0": 0.42667,
+            "nx1": 0.83364,
+            "ny1": 0.54157,
+            "angle_deg": 0.0,
+            "compartments": 15,
+            "ml_score": 0.9987
+          },
+          {
+            "page": 4,
+            "kind": "fcf_cluster",
+            "nx0": 0.17939,
+            "ny0": 0.51255,
+            "nx1": 0.29606,
+            "ny1": 0.58471,
+            "angle_deg": 0.0,
+            "compartments": 8,
+            "ml_score": 0.7532
+          },
+          {
+            "page": 4,
+            "kind": "datum_box",
+            "nx0": 0.93848,
+            "ny0": 0.94588,
+            "nx1": 0.94636,
+            "ny1": 0.95922,
+            "angle_deg": 14.62,
+            "compartments": 1,
+            "ml_score": 0.8137
+          },
+          {
+            "page": 5,
+            "kind": "datum_box",
+            "nx0": 0.93848,
+            "ny0": 0.94588,
+            "nx1": 0.94636,
+            "ny1": 0.95922,
+            "angle_deg": 14.62,
+            "compartments": 1,
+            "ml_score": 0.8137
+          }
+        ]
+      },
+      {
+        "part_id": "NIST_FTC_11",
+        "unit_system": "MM",
+        "pages_processed": 2,
+        "rois_detected": 7,
+        "roi_detect_ms": 63.86,
+        "ap242_datums": [
+          "A",
+          "B"
+        ],
+        "vlm_datums": [
+          "A",
+          "B"
+        ],
+        "datum_hits": 2,
+        "ap242_semantic_gdt_count": 4,
+        "raw_vlm_gdt_extracted": 3,
+        "raw_vlm_dims_extracted": 6,
+        "printguard_caught_gdt_hallucinations": 1,
+        "printguard_caught_dim_hallucinations": 3,
+        "verified_gdt_surviving": 2,
+        "verified_dims_surviving": 3,
+        "vlm_latency_ms": 26332.37,
+        "cpp_verify_ms": 96.88,
+        "caught_rule_ids": [
+          "PMI_003",
+          "STEP_002",
+          "STEP_005"
+        ],
+        "detected_rois": [
+          {
+            "page": 1,
+            "kind": "fcf_cluster",
+            "nx0": 0.52242,
+            "ny0": 0.31843,
+            "nx1": 0.57818,
+            "ny1": 0.38196,
+            "angle_deg": -29.84,
+            "compartments": 3,
+            "ml_score": 0.2387
+          },
+          {
+            "page": 1,
+            "kind": "datum_box",
+            "nx0": 0.64576,
+            "ny0": 0.23569,
+            "nx1": 0.65758,
+            "ny1": 0.26471,
+            "angle_deg": -30.07,
+            "compartments": 1,
+            "ml_score": 0.9169
+          },
+          {
+            "page": 1,
+            "kind": "datum_box",
+            "nx0": 0.93848,
+            "ny0": 0.94588,
+            "nx1": 0.94636,
+            "ny1": 0.95922,
+            "angle_deg": 14.62,
+            "compartments": 1,
+            "ml_score": 0.8137
+          },
+          {
+            "page": 1,
+            "kind": "datum_box",
+            "nx0": 0.72394,
+            "ny0": 0.37294,
+            "nx1": 0.73333,
+            "ny1": 0.39412,
+            "angle_deg": 34.16,
+            "compartments": 1,
+            "ml_score": 0.8099
+          },
+          {
+            "page": 2,
+            "kind": "fcf_cluster",
+            "nx0": 0.47424,
+            "ny0": 0.37176,
+            "nx1": 0.59364,
+            "ny1": 0.39765,
+            "angle_deg": 0.0,
+            "compartments": 4,
+            "ml_score": 0.9958
+          },
+          {
+            "page": 2,
+            "kind": "fcf_cluster",
+            "nx0": 0.41515,
+            "ny0": 0.55059,
+            "nx1": 0.4903,
+            "ny1": 0.63137,
+            "angle_deg": 0.0,
+            "compartments": 3,
+            "ml_score": 0.4362
+          },
+          {
+            "page": 2,
+            "kind": "datum_box",
+            "nx0": 0.93848,
+            "ny0": 0.94588,
+            "nx1": 0.94636,
+            "ny1": 0.95922,
+            "angle_deg": 14.62,
+            "compartments": 1,
+            "ml_score": 0.8137
+          }
+        ]
+      }
+    ]
+  },
+  "suite3c_b2_backend_parity": {
+    "cloud_endpoints_blocked": "4/4",
+    "lan_blocked_by_default": true,
+    "lan_allowed_with_flag": true,
+    "openai_compat_quarantined_hallucinations": 1,
+    "openai_compat_verified_surviving": 1,
+    "openai_compat_stain_zero_http_calls": true
+  },
+  "suite4_local_structured_ml": {
+    "tc_dfm": {
+      "engine": "TC-DFM-4B-MLX-8bit",
+      "docs": 8,
+      "structural_validity": 1.0,
+      "leaf_accuracy": 0.9,
+      "leaf_hits": 72,
+      "leaf_total": 80,
+      "mean_latency_ms": 599.47,
+      "p50_latency_ms": 716.38,
+      "p95_latency_ms": 813.56,
+      "token_split": {
+        "skeleton_forced": 520,
+        "stage_a_typed": 461,
+        "pointer_copied": 0,
+        "stage_b_diffused": 0
+      },
+      "samples": [
+        {
+          "doc": "19200_13122514_v3-3.pdf",
+          "lat_ms": 734.01,
+          "valid": true,
+          "mismatches": {
+            "unit_system": {
+              "pred": "MM",
+              "gt": "INCH"
+            }
+          }
+        },
+        {
+          "doc": "19200_13122515_v3-3.pdf",
+          "lat_ms": 716.38,
+          "valid": true,
+          "mismatches": {}
+        },
+        {
+          "doc": "19200_13122516_v3-3.pdf",
+          "lat_ms": 605.77,
+          "valid": true,
+          "mismatches": {
+            "has_anodize": {
+              "pred": true,
+              "gt": false
+            }
+          }
+        },
+        {
+          "doc": "19200_13122517_v3-3.pdf",
+          "lat_ms": 776.5,
+          "valid": true,
+          "mismatches": {
+            "part_id": {
+              "pred": "100051078",
+              "gt": "13122517"
+            },
+            "unit_system": {
+              "pred": "MM",
+              "gt": "INCH"
+            }
+          }
+        },
+        {
+          "doc": "19200_13122518_v3-3.pdf",
+          "lat_ms": 813.56,
+          "valid": true,
+          "mismatches": {
+            "part_id": {
+              "pred": "100064665",
+              "gt": "13122518"
+            },
+            "unit_system": {
+              "pred": "MM",
+              "gt": "INCH"
+            }
+          }
+        },
+        {
+          "doc": "SYNTH_SUB_VALVE.pdf",
+          "lat_ms": 374.93,
+          "valid": true,
+          "mismatches": {
+            "material_family": {
+              "pred": "titanium",
+              "gt": "stainless"
+            }
+          }
+        },
+        {
+          "doc": "SYNTH_TI_BRACKET.pdf",
+          "lat_ms": 386.29,
+          "valid": true,
+          "mismatches": {}
+        },
+        {
+          "doc": "SYNTH_4340_CLEVIS.pdf",
+          "lat_ms": 388.34,
+          "valid": true,
+          "mismatches": {
+            "has_anodize": {
+              "pred": true,
+              "gt": false
+            }
+          }
+        }
+      ]
+    },
+    "tc_dfm_14b_rlvr": {
+      "engine": "TC-DFM-14B-RLVR-MLX-8bit",
+      "docs": 8,
+      "structural_validity": 1.0,
+      "leaf_accuracy": 0.9875,
+      "leaf_hits": 79,
+      "leaf_total": 80,
+      "mean_latency_ms": 2242.75,
+      "p50_latency_ms": 2702.26,
+      "p95_latency_ms": 3002.6,
+      "token_split": {
+        "skeleton_forced": 520,
+        "stage_a_typed": 457,
+        "pointer_copied": 0,
+        "stage_b_diffused": 0
+      },
+      "samples": [
+        {
+          "doc": "19200_13122514_v3-3.pdf",
+          "lat_ms": 2766.38,
+          "valid": true,
+          "mismatches": {}
+        },
+        {
+          "doc": "19200_13122515_v3-3.pdf",
+          "lat_ms": 2702.26,
+          "valid": true,
+          "mismatches": {}
+        },
+        {
+          "doc": "19200_13122516_v3-3.pdf",
+          "lat_ms": 2286.33,
+          "valid": true,
+          "mismatches": {}
+        },
+        {
+          "doc": "19200_13122517_v3-3.pdf",
+          "lat_ms": 2881.93,
+          "valid": true,
+          "mismatches": {
+            "material_family": {
+              "pred": "polymer",
+              "gt": "aluminum"
+            }
+          }
+        },
+        {
+          "doc": "19200_13122518_v3-3.pdf",
+          "lat_ms": 3002.6,
+          "valid": true,
+          "mismatches": {}
+        },
+        {
+          "doc": "SYNTH_SUB_VALVE.pdf",
+          "lat_ms": 1392.39,
+          "valid": true,
+          "mismatches": {}
+        },
+        {
+          "doc": "SYNTH_TI_BRACKET.pdf",
+          "lat_ms": 1458.67,
+          "valid": true,
+          "mismatches": {}
+        },
+        {
+          "doc": "SYNTH_4340_CLEVIS.pdf",
+          "lat_ms": 1451.48,
+          "valid": true,
+          "mismatches": {}
+        }
+      ]
+    },
+    "qwen_ar_baseline": {
+      "engine": "Qwen3-4B-8bit-AR-MLX",
+      "docs": 8,
+      "structural_validity": 1.0,
+      "leaf_accuracy": 1.0,
+      "leaf_hits": 80,
+      "leaf_total": 80,
+      "mean_latency_ms": 2028.98,
+      "p50_latency_ms": 2196.58,
+      "p95_latency_ms": 2278.46,
+      "token_split": {
+        "skeleton_forced": 0,
+        "stage_a_typed": 0,
+        "pointer_copied": 0,
+        "stage_b_diffused": 0
+      },
+      "samples": [
+        {
+          "doc": "19200_13122514_v3-3.pdf",
+          "lat_ms": 2200.63,
+          "valid": true,
+          "mismatches": {}
+        },
+        {
+          "doc": "19200_13122515_v3-3.pdf",
+          "lat_ms": 2196.58,
+          "valid": true,
+          "mismatches": {}
+        },
+        {
+          "doc": "19200_13122516_v3-3.pdf",
+          "lat_ms": 1992.65,
+          "valid": true,
+          "mismatches": {}
+        },
+        {
+          "doc": "19200_13122517_v3-3.pdf",
+          "lat_ms": 2237.35,
+          "valid": true,
+          "mismatches": {}
+        },
+        {
+          "doc": "19200_13122518_v3-3.pdf",
+          "lat_ms": 2278.46,
+          "valid": true,
+          "mismatches": {}
+        },
+        {
+          "doc": "SYNTH_SUB_VALVE.pdf",
+          "lat_ms": 1778.16,
+          "valid": true,
+          "mismatches": {}
+        },
+        {
+          "doc": "SYNTH_TI_BRACKET.pdf",
+          "lat_ms": 1763.41,
+          "valid": true,
+          "mismatches": {}
+        },
+        {
+          "doc": "SYNTH_4340_CLEVIS.pdf",
+          "lat_ms": 1784.58,
+          "valid": true,
+          "mismatches": {}
+        }
+      ]
+    },
+    "printguard_hybrid": {
+      "engine": "PrintGuard-Hybrid(TC-DFM-4B->Gate->Qwen3-4B-AR)",
+      "docs": 8,
+      "structural_validity": 1.0,
+      "leaf_accuracy": 1.0,
+      "leaf_hits": 80,
+      "leaf_total": 80,
+      "mean_latency_ms": 2193.26,
+      "p50_latency_ms": 2665.01,
+      "p95_latency_ms": 3210.0,
+      "token_split": {
+        "skeleton_forced": 520,
+        "stage_a_typed": 461,
+        "pointer_copied": 0,
+        "stage_b_diffused": 0
+      },
+      "samples": [
+        {
+          "doc": "19200_13122514_v3-3.pdf",
+          "lat_ms": 2952.74,
+          "valid": true,
+          "mismatches": {},
+          "escalated": true,
+          "escalation_reasons": [
+            "unit_conflict(title=INCH,pred=MM)"
+          ]
+        },
+        {
+          "doc": "19200_13122515_v3-3.pdf",
+          "lat_ms": 724.11,
+          "valid": true,
+          "mismatches": {},
+          "escalated": false,
+          "escalation_reasons": []
+        },
+        {
+          "doc": "19200_13122516_v3-3.pdf",
+          "lat_ms": 2665.01,
+          "valid": true,
+          "mismatches": {},
+          "escalated": true,
+          "escalation_reasons": [
+            "finish_anodize_conflict(finish_spec=NONE,has_anodize=True)"
+          ]
+        },
+        {
+          "doc": "19200_13122517_v3-3.pdf",
+          "lat_ms": 3091.59,
+          "valid": true,
+          "mismatches": {},
+          "escalated": true,
+          "escalation_reasons": [
+            "part_id_conflict(title=13122517,pred=100051078)",
+            "unit_conflict(title=INCH,pred=MM)"
+          ]
+        },
+        {
+          "doc": "19200_13122518_v3-3.pdf",
+          "lat_ms": 3210.0,
+          "valid": true,
+          "mismatches": {},
+          "escalated": true,
+          "escalation_reasons": [
+            "part_id_conflict(title=13122518,pred=100064665)",
+            "unit_conflict(title=INCH,pred=MM)"
+          ]
+        },
+        {
+          "doc": "SYNTH_SUB_VALVE.pdf",
+          "lat_ms": 2221.07,
+          "valid": true,
+          "mismatches": {},
+          "escalated": true,
+          "escalation_reasons": [
+            "alloy_family_conflict(alloy=17-4PH,family=titanium)",
+            "assist_material_conflict(spec=AMS 5643,allowed=stainless,family=titanium)"
+          ]
+        },
+        {
+          "doc": "SYNTH_TI_BRACKET.pdf",
+          "lat_ms": 412.39,
+          "valid": true,
+          "mismatches": {},
+          "escalated": false,
+          "escalation_reasons": []
+        },
+        {
+          "doc": "SYNTH_4340_CLEVIS.pdf",
+          "lat_ms": 2269.2,
+          "valid": true,
+          "mismatches": {},
+          "escalated": true,
+          "escalation_reasons": [
+            "finish_anodize_conflict(finish_spec=MIL-DTL-13924,has_anodize=True)"
+          ]
+        }
+      ],
+      "escalation_count": 6,
+      "escalation_rate": 0.75
+    },
+    "latency_speedup_vs_ar": 3.38
+  },
+  "suite5_public_corpus_audit": {
+    "devcom_parts_audited": 5,
+    "devcom_total_real_defects_caught": 7,
+    "devcom_zero_false_step_drifts": true,
+    "nist_ap242_models_audited": 17,
+    "nist_ap242_all_loaded": true,
+    "nist_ap242_total_semantic_gdt_parsed": 354,
+    "nist_ap242_total_nurbs_faces": 80,
+    "mbx_as1_assembly": {
+      "file": "as1-oc-214.stp",
+      "loaded": true,
+      "solid_count": 18,
+      "root_product": "as1",
+      "nauo_edges": 13,
+      "total_leaf_instances": 18,
+      "leaf_components": [
+        {
+          "name": "bolt",
+          "occurrence_count": 6
+        },
+        {
+          "name": "l-bracket",
+          "occurrence_count": 2
+        },
+        {
+          "name": "nut",
+          "occurrence_count": 8
+        },
+        {
+          "name": "plate",
+          "occurrence_count": 1
+        },
+        {
+          "name": "rod",
+          "occurrence_count": 1
+        }
+      ],
+      "interferences": 0,
+      "nurbs_face_count": 70
+    },
+    "devcom_details": [
+      {
+        "drawing": "19200_13122514_v3-3.pdf",
+        "part_id": "13122514",
+        "step_drifts": 0,
+        "cpp_verify_ms": 171.51,
+        "real_defects_caught": [
+          {
+            "rule_id": "SPEC_001",
+            "code": "SPEC_SUPERSEDED_OR_CANCELED",
+            "severity": "Error",
+            "message": "Specification 'MIL-A-8625' (Anodic Coatings for Aluminum and Aluminum Alloys) is SUPERSEDED (superseded by 'MIL-PRF-8625')."
+          },
+          {
+            "rule_id": "SPEC_004",
+            "code": "SPEC_PROCESS_FINISH_CONTRADICTION",
+            "severity": "Error",
+            "message": "Drawing notes specify both Polymer Powder Bed Fusion and Aluminum Hard Anodize (MIL-A-8625/MIL-PRF-8625) without conditional applicability."
+          }
+        ]
+      },
+      {
+        "drawing": "19200_13122515_v3-3.pdf",
+        "part_id": "13122515",
+        "step_drifts": 0,
+        "cpp_verify_ms": 19.6,
+        "real_defects_caught": [
+          {
+            "rule_id": "SPEC_001",
+            "code": "SPEC_SUPERSEDED_OR_CANCELED",
+            "severity": "Error",
+            "message": "Specification 'MIL-A-8625' (Anodic Coatings for Aluminum and Aluminum Alloys) is SUPERSEDED (superseded by 'MIL-PRF-8625')."
+          }
+        ]
+      },
+      {
+        "drawing": "19200_13122516_v3-3.pdf",
+        "part_id": "13122516",
+        "step_drifts": 0,
+        "cpp_verify_ms": 11.86,
+        "real_defects_caught": [
+          {
+            "rule_id": "Y145_004",
+            "code": "Y145_UNDEFINED_DATUM",
+            "severity": "Error",
+            "message": "GD&T frame 'FCF_1' references datum 'C' which is not defined on the drawing."
+          }
+        ]
+      },
+      {
+        "drawing": "19200_13122517_v3-3.pdf",
+        "part_id": "13122517",
+        "step_drifts": 0,
+        "cpp_verify_ms": 21.94,
+        "real_defects_caught": [
+          {
+            "rule_id": "SPEC_001",
+            "code": "SPEC_SUPERSEDED_OR_CANCELED",
+            "severity": "Error",
+            "message": "Specification 'MIL-A-8625' (Anodic Coatings for Aluminum and Aluminum Alloys) is SUPERSEDED (superseded by 'MIL-PRF-8625')."
+          },
+          {
+            "rule_id": "SPEC_004",
+            "code": "SPEC_PROCESS_FINISH_CONTRADICTION",
+            "severity": "Error",
+            "message": "Drawing notes specify both Polymer Powder Bed Fusion and Aluminum Hard Anodize (MIL-A-8625/MIL-PRF-8625) without conditional applicability."
+          }
+        ]
+      },
+      {
+        "drawing": "19200_13122518_v3-3.pdf",
+        "part_id": "13122518",
+        "step_drifts": 0,
+        "cpp_verify_ms": 123.92,
+        "real_defects_caught": [
+          {
+            "rule_id": "SPEC_001",
+            "code": "SPEC_SUPERSEDED_OR_CANCELED",
+            "severity": "Error",
+            "message": "Specification 'MIL-A-8625' (Anodic Coatings for Aluminum and Aluminum Alloys) is SUPERSEDED (superseded by 'MIL-PRF-8625')."
+          }
+        ]
+      }
+    ],
+    "nist_ap242_details": [
+      {
+        "file": "nist_ctc_01_asme1_ap242-e1.stp",
+        "loaded": true,
+        "schema": "AP242",
+        "parse_ms": 47.65,
+        "datums": [
+          "A",
+          "B",
+          "C"
+        ],
+        "semantic_gdt_count": 6,
+        "nurbs_face_count": 0,
+        "degenerate_nurbs_faces": 0
+      },
+      {
+        "file": "nist_ctc_02_asme1_ap242-e2.stp",
+        "loaded": true,
+        "schema": "AP242",
+        "parse_ms": 665.15,
+        "datums": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F",
+          "G",
+          "H",
+          "J",
+          "K"
+        ],
+        "semantic_gdt_count": 21,
+        "nurbs_face_count": 34,
+        "degenerate_nurbs_faces": 0
+      },
+      {
+        "file": "nist_ctc_03_asme1_ap242-e2.stp",
+        "loaded": true,
+        "schema": "AP242",
+        "parse_ms": 58.51,
+        "datums": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F"
+        ],
+        "semantic_gdt_count": 13,
+        "nurbs_face_count": 0,
+        "degenerate_nurbs_faces": 0
+      },
+      {
+        "file": "nist_ctc_04_asme1_ap242-e1.stp",
+        "loaded": true,
+        "schema": "AP242",
+        "parse_ms": 467.99,
+        "datums": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F",
+          "G",
+          "H"
+        ],
+        "semantic_gdt_count": 7,
+        "nurbs_face_count": 0,
+        "degenerate_nurbs_faces": 0
+      },
+      {
+        "file": "nist_ctc_05_asme1_ap242-e1.stp",
+        "loaded": true,
+        "schema": "AP242",
+        "parse_ms": 142.33,
+        "datums": [
+          "A",
+          "B",
+          "C",
+          "D"
+        ],
+        "semantic_gdt_count": 10,
+        "nurbs_face_count": 4,
+        "degenerate_nurbs_faces": 0
+      },
+      {
+        "file": "nist_ftc_06_asme1_ap242-e2.stp",
+        "loaded": true,
+        "schema": "AP242",
+        "parse_ms": 203.55,
+        "datums": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F",
+          "G",
+          "H",
+          "J",
+          "K"
+        ],
+        "semantic_gdt_count": 28,
+        "nurbs_face_count": 0,
+        "degenerate_nurbs_faces": 0
+      },
+      {
+        "file": "nist_ftc_07_asme1_ap242-e2.stp",
+        "loaded": true,
+        "schema": "AP242",
+        "parse_ms": 456.61,
+        "datums": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E"
+        ],
+        "semantic_gdt_count": 27,
+        "nurbs_face_count": 20,
+        "degenerate_nurbs_faces": 0
+      },
+      {
+        "file": "nist_ftc_08_asme1_ap242-e1-tg.stp",
+        "loaded": true,
+        "schema": "AP242",
+        "parse_ms": 41.56,
+        "datums": [],
+        "semantic_gdt_count": 0,
+        "nurbs_face_count": 0,
+        "degenerate_nurbs_faces": 0
+      },
+      {
+        "file": "nist_ftc_08_asme1_ap242-e2.stp",
+        "loaded": true,
+        "schema": "AP242",
+        "parse_ms": 274.72,
+        "datums": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F",
+          "G",
+          "H",
+          "J",
+          "K",
+          "L"
+        ],
+        "semantic_gdt_count": 33,
+        "nurbs_face_count": 0,
+        "degenerate_nurbs_faces": 0
+      },
+      {
+        "file": "nist_ftc_09_asme1_ap242-e1.stp",
+        "loaded": true,
+        "schema": "AP242",
+        "parse_ms": 147.34,
+        "datums": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F",
+          "G",
+          "H"
+        ],
+        "semantic_gdt_count": 31,
+        "nurbs_face_count": 0,
+        "degenerate_nurbs_faces": 0
+      },
+      {
+        "file": "nist_ftc_10_asme1_ap242-e2.stp",
+        "loaded": true,
+        "schema": "AP242",
+        "parse_ms": 570.45,
+        "datums": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F",
+          "G",
+          "H",
+          "J",
+          "K",
+          "L"
+        ],
+        "semantic_gdt_count": 38,
+        "nurbs_face_count": 1,
+        "degenerate_nurbs_faces": 0
+      },
+      {
+        "file": "nist_ftc_11_asme1_ap242-e2.stp",
+        "loaded": true,
+        "schema": "AP242",
+        "parse_ms": 94.06,
+        "datums": [
+          "A",
+          "B"
+        ],
+        "semantic_gdt_count": 4,
+        "nurbs_face_count": 0,
+        "degenerate_nurbs_faces": 0
+      },
+      {
+        "file": "nist_stc_06_asme1_ap242-e3.stp",
+        "loaded": true,
+        "schema": "AP242",
+        "parse_ms": 105.0,
+        "datums": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F"
+        ],
+        "semantic_gdt_count": 25,
+        "nurbs_face_count": 0,
+        "degenerate_nurbs_faces": 0
+      },
+      {
+        "file": "nist_stc_07_asme1_ap242-e3.stp",
+        "loaded": true,
+        "schema": "AP242",
+        "parse_ms": 466.32,
+        "datums": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E"
+        ],
+        "semantic_gdt_count": 22,
+        "nurbs_face_count": 20,
+        "degenerate_nurbs_faces": 0
+      },
+      {
+        "file": "nist_stc_08_asme1_ap242-e3.stp",
+        "loaded": true,
+        "schema": "AP242",
+        "parse_ms": 244.52,
+        "datums": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "G",
+          "H",
+          "J"
+        ],
+        "semantic_gdt_count": 30,
+        "nurbs_face_count": 0,
+        "degenerate_nurbs_faces": 0
+      },
+      {
+        "file": "nist_stc_09_asme1_ap242-e3.stp",
+        "loaded": true,
+        "schema": "AP242",
+        "parse_ms": 156.57,
+        "datums": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F",
+          "G",
+          "H"
+        ],
+        "semantic_gdt_count": 27,
+        "nurbs_face_count": 0,
+        "degenerate_nurbs_faces": 0
+      },
+      {
+        "file": "nist_stc_10_asme1_ap242-e2.stp",
+        "loaded": true,
+        "schema": "AP242",
+        "parse_ms": 546.41,
+        "datums": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F",
+          "G",
+          "H",
+          "J"
+        ],
+        "semantic_gdt_count": 32,
+        "nurbs_face_count": 1,
+        "degenerate_nurbs_faces": 0
+      }
+    ]
+  }
+}
