@@ -26,10 +26,10 @@ from scipy.optimize import Bounds, LinearConstraint, milp
 
 REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "../.."))
 FORGE_CLI = os.path.join(REPO_ROOT, "build/forge_ecs_cli")
-TC_DFM_SRC = "/Users/beav/Desktop/tc-dfm/src"
-DEFAULT_TCD_4B = "/Users/beav/Desktop/tc-dfm/runs/mlx_bundle_4b_grand"
-DEFAULT_TCD_14B = "/Users/beav/Desktop/tc-dfm/runs/mlx_bundle_14b_rlvr"
-DEFAULT_AR_4B = "mlx-community/Qwen3-4B-8bit"
+TC_DFM_SRC = os.environ.get("TC_DFM_SRC", os.path.abspath(os.path.join(REPO_ROOT, "../tc-dfm/src")))
+DEFAULT_TCD_4B = os.environ.get("TC_DFM_4B_BUNDLE", os.path.abspath(os.path.join(REPO_ROOT, "../tc-dfm/runs/mlx_bundle_4b_grand")))
+DEFAULT_TCD_14B = os.environ.get("TC_DFM_14B_BUNDLE", os.path.abspath(os.path.join(REPO_ROOT, "../tc-dfm/runs/mlx_bundle_14b_rlvr")))
+DEFAULT_AR_4B = os.environ.get("FORGE_AR_4B_MODEL", "mlx-community/Qwen3-4B-8bit")
 
 
 def get_brick_catalog() -> List[Dict[str, Any]]:

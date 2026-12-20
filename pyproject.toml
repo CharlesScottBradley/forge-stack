@@ -13,4 +13,4 @@ license-files = ["LICENSE"]
 authors = [{ name = "Charles Scott Bradley" }]
 
 [tool.pytest.ini_options]
-testpaths = ["printguard/tests", "fir/tests"]
+testpaths = ["printguard/tests", "forge_ecs/tests"]

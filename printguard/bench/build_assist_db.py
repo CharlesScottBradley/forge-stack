@@ -127,7 +127,7 @@ SPECS = [
     ("AMS 6370", "Steel, Bars, Forgings, and Rings 4130", "ACTIVE", "", "material", "steel", "RawStock", 0, "4130 chromoly steel."),
     ("MIL-S-16216", "Steel Plate, Alloy, Structural, High Yield Strength (HY-80 and HY-100)", "SUPERSEDED", "MIL-DTL-16216", "material", "steel", "RawStock", 0, "Converted to MIL-DTL-16216 (Navy submarine hull plate)."),
     ("MIL-DTL-16216", "Steel Plate, Alloy, Structural, High Yield Strength (HY-80 and HY-100)", "ACTIVE", "", "material", "steel", "RawStock", 0, "Active Navy submarine HY-80/HY-100 hull steel."),
-    ("MIL-S-23008", "Steel Castings, Alloy, High Yield Strength (HY-80 and HY-100)", "ACTIVE", "", "casting", "steel", "SandCasting", 1, "Navy submarine HY-80/HY-100 structural castings (Kutztown F6 domain)."),
+    ("MIL-S-23008", "Steel Castings, Alloy, High Yield Strength (HY-80 and HY-100)", "ACTIVE", "", "casting", "steel", "SandCasting", 1, "Navy submarine HY-80/HY-100 structural castings."),
     ("ASTM A216", "Standard Specification for Steel Castings, Carbon, Suitable for Fusion Welding", "ACTIVE", "", "casting", "steel", "SandCasting", 0, "Carbon steel castings (WCB/WCC)."),
     ("ASTM A351", "Standard Specification for Castings, Austenitic, for Pressure-Containing Parts", "ACTIVE", "", "casting", "stainless", "SandCasting", 0, "CF8M/316 stainless pressure castings."),
     ("MIL-STD-2175", "Castings, Classification and Inspection of", "SUPERSEDED", "AMS 2175", "casting", "aluminum,steel,stainless,titanium,nickel", "SandCasting", 1, "Canceled; superseded by SAE AMS 2175."),

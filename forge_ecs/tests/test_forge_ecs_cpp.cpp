@@ -352,7 +352,7 @@ void test_shop_floor_constraints_changeover_blocking_batching() {
     auto r_withbuf = forge_ecs::simulate_factory(fg_with_rack, dems_blk, cat, cfg_blk);
     REQUIRE(r_withbuf.blocked_events < r_nobuf.blocked_events);
 
-    // 3. Foundry + Vacuum Heat-Treat Batching (Kutztown multi-process factory model)
+    // 3. Foundry + Vacuum Heat-Treat Batching (multi-process defense foundry model)
     fir::FactoryGraph fg_batch;
     fg_batch.factory_id = "FOUNDRY_BATCH_TEST";
     fg_batch.shell_x_m = 80.0;

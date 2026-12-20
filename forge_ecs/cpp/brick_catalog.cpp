@@ -113,7 +113,7 @@ BrickCatalog::BrickCatalog() {
                    4.6, 3.4, 3.0, 1.2, 1650.0, 95.0, 10.0, 420000.0, 22.0, 4.5, 820.0, 6.0, 68.0, 1.0, 0.05,
                    0.0, 0, false, false, 8, 120.0),
 
-        // --- Hadrian-Inspired Flow-Protection & Utility Bricks ---
+        // --- Flow-Protection, NPI Isolation & Utility Bricks ---
         make_brick("FORGE_REWORK_OFFRAMP", "Forge Systems", "Dedicated Rework Freeway Off-Ramp & MRB Cell", fir::BrickClass::Rework_OffRamp,
                    4.0, 3.2, 2.7, 1.0, 1200.0, 26.0, 10.0, 245000.0, 8.0, 1.5, 700.0, 3.0, 54.0, 1.2, 0.010, 0.0, 0, true, false),
         make_brick("FORGE_NPI_FASTLINE", "Forge Systems", "Physically Isolated NPI Fast-Line Prototype Cell", fir::BrickClass::NPI_FastLine,

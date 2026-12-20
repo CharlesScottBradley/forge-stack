@@ -21,10 +21,11 @@ from typing import Any, Dict, List, Tuple
 
 from pdf_ingest import SPEC_REGEX
 
-TC_DFM_SRC = "/Users/beav/Desktop/tc-dfm/src"
-DEFAULT_TC_DFM_BUNDLE = "/Users/beav/Desktop/tc-dfm/runs/mlx_bundle_4b_grand"
-DEFAULT_TC_DFM_14B_BUNDLE = "/Users/beav/Desktop/tc-dfm/runs/mlx_bundle_14b_rlvr"
-DEFAULT_AR_MODEL = "mlx-community/Qwen3-4B-8bit"
+_REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "../.."))
+TC_DFM_SRC = os.environ.get("TC_DFM_SRC", os.path.abspath(os.path.join(_REPO_ROOT, "../tc-dfm/src")))
+DEFAULT_TC_DFM_BUNDLE = os.environ.get("TC_DFM_4B_BUNDLE", os.path.abspath(os.path.join(_REPO_ROOT, "../tc-dfm/runs/mlx_bundle_4b_grand")))
+DEFAULT_TC_DFM_14B_BUNDLE = os.environ.get("TC_DFM_14B_BUNDLE", os.path.abspath(os.path.join(_REPO_ROOT, "../tc-dfm/runs/mlx_bundle_14b_rlvr")))
+DEFAULT_AR_MODEL = os.environ.get("FORGE_AR_4B_MODEL", "mlx-community/Qwen3-4B-8bit")
 
 TDP_HEADER_SCHEMA: Dict[str, Any] = {
     "type": "object",
