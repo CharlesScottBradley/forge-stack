@@ -20,6 +20,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     nlohmann-json3-dev \
     libsdl2-dev \
     tesseract-ocr \
+    fonts-dejavu-core \
     python3 \
     python3-venv \
     python3-pip \
@@ -60,6 +61,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libsqlite3-0 \
     libsdl2-2.0-0 \
     tesseract-ocr \
+    fonts-dejavu-core \
     python3 \
     && rm -rf /var/lib/apt/lists/*
 

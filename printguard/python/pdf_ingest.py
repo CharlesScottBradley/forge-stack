@@ -321,6 +321,9 @@ def render_and_degrade_crop(
         "/System/Library/Fonts/Helvetica.ttc",
         "/System/Library/Fonts/Supplemental/Arial.ttf",
         "/System/Library/Fonts/SFNSMono.ttf",
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+        "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf",
+        "/usr/share/fonts/truetype/freefont/FreeSans.ttf",
     ]:
         if os.path.exists(fpath):
             try:
@@ -329,7 +332,10 @@ def render_and_degrade_crop(
             except Exception:
                 pass
     if font is None:
-        font = ImageFont.load_default()
+        try:
+            font = ImageFont.load_default(size=38)
+        except TypeError:
+            font = ImageFont.load_default()
     draw.text((28, 36), text, fill=12, font=font)
     img = np.array(pil_img, dtype=np.uint8)
 
