@@ -88,7 +88,9 @@ Full details and per-drawing tables are in [docs/TECHNICAL_REPORT.md](docs/TECHN
 
 ## Quick Start: Build, Test, and Reproduce
 
-### 1. Install Dependencies (macOS / Homebrew + uv)
+### 1. Install Dependencies
+
+**macOS (Apple Silicon / Homebrew + uv):**
 
 ```bash
 brew install cmake opencascade z3 sqlite nlohmann-json tesseract sdl2 ffmpeg
@@ -96,16 +98,43 @@ uv venv .venv --python 3.12
 uv pip install --python .venv/bin/python mlx-vlm mlx mlx-lm pymupdf opencv-python-headless pillow scipy numpy pytest
 ```
 
-### 2. Build All C++20 Targets (0 Warnings) and Run CTest + Pytest
+**Linux (Ubuntu 24.04):**
 
 ```bash
-cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+sudo apt-get update && sudo apt-get install -y \
+  build-essential cmake ninja-build pkg-config \
+  libocct-foundation-dev libocct-modeling-data-dev libocct-modeling-algorithms-dev libocct-data-exchange-dev \
+  libz3-dev libsqlite3-dev nlohmann-json3-dev libsdl2-dev tesseract-ocr python3-venv python3-pip
+python3 -m venv .venv
+.venv/bin/pip install pymupdf opencv-python-headless pillow scipy numpy pytest
+```
+
+**Airgapped Linux Container (`Dockerfile`):**
+
+```bash
+docker build -t forge-stack:v3 .
+docker run --rm --network=none -v "$(pwd)/data:/opt/forge-stack/data:ro" forge-stack:v3 \
+  --inspect-step data/raw/nist-mbe-pmi/as1-oc-214/as1-oc-214.stp
+```
+
+### 2. Fetch and SHA-256 Verify the Public Defense / NIST Corpus
+
+```bash
+# Download and SHA-256 verify all 52 public Distribution-A files (or pass --subset ci for the 35-file CI set)
+.venv/bin/python scripts/fetch_public_corpus.py
+.venv/bin/python scripts/fetch_public_corpus.py --verify-only
+```
+
+### 3. Build All C++20 Targets (0 Warnings) and Run CTest + Pytest
+
+```bash
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DFORGE_STRICT_WARNINGS=ON
 cmake --build build -j
 ctest --test-dir build --output-on-failure
 .venv/bin/pytest -v printguard/tests/test_pipeline.py printguard/tests/test_vlm_v3.py forge_ecs/tests/test_forge_ecs.py
 ```
 
-### 3. Run PrintGuard CLI (AP242 PMI, Assemblies, Custom Shop Overlays) & Benchmarks
+### 4. Run PrintGuard CLI (AP242 PMI, Assemblies, Custom Shop Overlays) & Benchmarks
 
 ```bash
 # Inspect a STEP AP242 PMI model or multi-part AP214 assembly (B-Rep, NURBS, PMI, NAUO hierarchy, clash volume)
@@ -124,7 +153,7 @@ ctest --test-dir build --output-on-failure
 python3 forge_ecs/bench/run_gate2_bench.py
 ```
 
-### 4. Launch the 120 FPS Interactive Factory Sandbox (`forge-view`)
+### 5. Launch the 120 FPS Interactive Factory Sandbox (`forge-view`)
 
 ```bash
 # Keys: [1] 10-Offline  [2] 2x-Surge  [3] Defect Storm  [0] Baseline  [R] Live <2s Re-Opt  [U] Export USD  [Click] Inspect Brick

@@ -49,6 +49,7 @@ def test_printguard_to_forge_ecs_end_to_end_devcom():
     assert milp_res["spatial"]["valid"] is True
 
     usd_tmp = os.path.join(REPO_ROOT, "data/cache/test_devcom_factory.usda")
+    os.makedirs(os.path.dirname(usd_tmp), exist_ok=True)
     opt_res = run_forge_sa_optimize(milp_fg, dems, max_capex_usd=11500000.0, shifts=2, iters=35, seed=77, export_usd=usd_tmp)
     assert opt_res["spatial"]["valid"] is True
     assert opt_res["portfolio"]["total_capex_usd"] <= 11500000.0
@@ -60,8 +61,11 @@ def test_printguard_to_forge_ecs_end_to_end_devcom():
 def test_forge_view_headless_snapshot():
     assert os.path.exists(FORGE_VIEW), "forge_view binary missing"
     bmp_out = os.path.join(REPO_ROOT, "data/cache/test_view_snapshot.bmp")
+    os.makedirs(os.path.dirname(bmp_out), exist_ok=True)
     if os.path.exists(bmp_out):
         os.remove(bmp_out)
-    proc = subprocess.run([FORGE_VIEW, "--headless-snapshot", bmp_out, "--snapshot-reopt"], capture_output=True, text=True, check=True)
+    env = dict(os.environ)
+    env.setdefault("SDL_VIDEODRIVER", "dummy")
+    proc = subprocess.run([FORGE_VIEW, "--headless-snapshot", bmp_out, "--snapshot-reopt"], capture_output=True, text=True, check=True, env=env)
     assert "Saved headless forge-view snapshot" in proc.stdout
     assert os.path.exists(bmp_out) and os.path.getsize(bmp_out) > 1000000

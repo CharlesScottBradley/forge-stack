@@ -1,0 +1,9 @@
+.git
+.venv
+build
+data/raw
+data/cache
+.pytest_cache
+__pycache__
+*.pyc
+.DS_Store

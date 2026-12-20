@@ -1,0 +1,107 @@
+name: forge-stack CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  linux-ubuntu-cpp20-and-python:
+    name: Ubuntu 24.04 C++20 (-Werror) & Python Suite
+    runs-on: ubuntu-24.04
+    env:
+      SDL_VIDEODRIVER: dummy
+      HF_HUB_OFFLINE: "1"
+      TRANSFORMERS_OFFLINE: "1"
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install native C++20 dependencies (OpenCascade, Z3, SQLite3, nlohmann-json, SDL2, Tesseract)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential \
+            cmake \
+            ninja-build \
+            pkg-config \
+            libocct-foundation-dev \
+            libocct-modeling-data-dev \
+            libocct-modeling-algorithms-dev \
+            libocct-data-exchange-dev \
+            libz3-dev \
+            libsqlite3-dev \
+            nlohmann-json3-dev \
+            libsdl2-dev \
+            tesseract-ocr \
+            python3-venv \
+            python3-pip
+
+      - name: Set up Python 3.12 virtualenv
+        run: |
+          python3 -m venv .venv
+          .venv/bin/pip install --upgrade pip
+          .venv/bin/pip install pymupdf opencv-python-headless pillow scipy numpy pytest
+
+      - name: Fetch and SHA-256 verify public Distribution-A CI corpus (35 files)
+        run: .venv/bin/python scripts/fetch_public_corpus.py --subset ci
+
+      - name: Configure and build all C++20 targets with -O3 -Wall -Wextra -Werror
+        run: |
+          cmake -S . -B build -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DFORGE_STRICT_WARNINGS=ON
+          cmake --build build -j
+
+      - name: Run C++20 CTest suite (PrintGuard + ForgeECS)
+        run: ctest --test-dir build --output-on-failure --verbose
+
+      - name: Run deterministic Python test suite (B1 ROI, B2 Airgap/Mock Server, B3/B4 CLI, ForgeECS)
+        run: |
+          .venv/bin/pytest -v \
+            printguard/tests/test_pipeline.py \
+            printguard/tests/test_vlm_v3.py \
+            forge_ecs/tests/test_forge_ecs.py
+
+  license-and-prose-audit:
+    name: MITNC-1.0 License & Documentation Prose Audit
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Verify MITNC-1.0 license metadata and prose standards
+        run: |
+          python3 - <<'PY'
+          import pathlib, re, sys
+
+          lic = pathlib.Path("LICENSE").read_text(encoding="utf-8")
+          assert "MIT + NO CLAUDE" in lic or "MITNC" in lic, "LICENSE missing MITNC-1.0 text"
+          assert "Charles Scott Bradley" in lic, "LICENSE missing copyright holder"
+
+          pyproj = pathlib.Path("pyproject.toml").read_text(encoding="utf-8")
+          assert 'license = "LicenseRef-MITNC-1.0"' in pyproj, "pyproject.toml missing LicenseRef-MITNC-1.0"
+
+          patterns = {
+              "em_dash": r"\u2014",
+              "double_hyphen_dash": r" -- ",
+              "exclamation": r"!",
+              "truth_qualifiers": r"\b(honestly|frankly|genuinely|actually|literally|truthfully|to be honest|in truth|let's be real)\b",
+              "ai_isms": r"\b(delve|tapestry|testament|landscape|underscores|pivotal|game[- ]changer|revolutionary|groundbreaking|transformative|cutting[- ]edge|state[- ]of[- ]the[- ]art|seamless|seamlessly|robust|leverage|leveraging|holistic|paradigm|synergy|unlock|unlocking|unleash|elevate|empower|empowering|foster|navigate|navigating|myriad|plethora|paramount|cornerstone|beacon|catalyst|nuanced|multifaceted|intricate|realm|ever[- ]evolving|notably|interestingly|importantly|crucially|remarkably|essentially|fundamentally|ultimately|undoubtedly|arguably|needless to say|it is worth noting|it's worth noting|in today's|at the end of the day|in summary|in conclusion|serves as|stands as|boasts|moreover|furthermore|additionally)\b",
+              "contrastive_pivot": r"(?i)(it'?s not (?:just )?[^.\n]{1,60}[.,]\s*it'?s |not (?:just|merely|only) [^.\n]{1,50}[,;]\s*(?:but|it is|it's)|is no longer [^.\n]{1,50}\.\s*it is )",
+              "emojis": r"[\U0001F300-\U0001FAFF\u2600-\u27BF]",
+          }
+          bad = 0
+          for p in [pathlib.Path("README.md"), pathlib.Path("docs/TECHNICAL_REPORT.md")]:
+              text = p.read_text(encoding="utf-8")
+              for name, pat in patterns.items():
+                  for idx, line in enumerate(text.splitlines(), 1):
+                      chk = re.sub(r"!\[[^\]]*\]\([^\)]*\)", "", line) if name == "exclamation" else line
+                      if re.search(pat, chk, re.IGNORECASE if name not in ("em_dash", "emojis") else 0):
+                          print(f"FAIL {p}:{idx} [{name}]: {line.strip()[:120]}")
+                          bad += 1
+          if bad:
+              sys.exit(1)
+          print("PASS: License metadata and documentation prose audit (0 violations).")
+          PY
