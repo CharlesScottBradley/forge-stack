@@ -238,6 +238,19 @@ struct BomItem {
     BBox2D crop;
 };
 
+struct ThreadCallout {
+    std::string id;
+    std::string designation; // e.g. "1/4-20 UNC", "M6x1.0", "#10-32 UNF"
+    bool is_internal = true;
+    double depth_mm = 0.0;   // 0.0 = through / unspecified
+    int quantity = 1;
+    std::string thread_class; // e.g. "2B", "3B", "6H"
+    std::string source_text;
+    double confidence = 1.0;
+    SlotStatus status = SlotStatus::Verified;
+    BBox2D crop;
+};
+
 struct PartSpec {
     std::string part_id;
     std::string revision;
@@ -255,6 +268,7 @@ struct PartSpec {
     std::vector<MilSpecCallout> mil_specs;
     std::vector<WeldCallout> weld_callouts;
     std::vector<BomItem> bom_items;
+    std::vector<ThreadCallout> thread_callouts;
     std::vector<std::string> notes;
     std::vector<std::string> m_states;
 };
@@ -301,9 +315,13 @@ struct VerifyReport {
     int y145_violations = 0;
     int step_drifts = 0;
     int pmi_drifts = 0;
+    int assembly_violations = 0;
+    int thread_violations = 0;
+    int nurbs_violations = 0;
     int spec_violations = 0;
     int weld_violations = 0;
     int bom_violations = 0;
+    int shop_violations = 0;
     int skill_tree_violations = 0;
     int abstained_slots = 0;
     double verify_ms = 0.0;

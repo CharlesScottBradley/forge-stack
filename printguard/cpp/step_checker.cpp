@@ -1,10 +1,12 @@
 #include "step_checker.hpp"
 
 #include <BRepAdaptor_Surface.hxx>
+#include <BRepAlgoAPI_Common.hxx>
 #include <BRepBndLib.hxx>
 #include <BRepGProp.hxx>
 #include <Bnd_Box.hxx>
 #include <GProp_GProps.hxx>
+#include <GeomAbs_Shape.hxx>
 #include <GeomAbs_SurfaceType.hxx>
 #include <Message.hxx>
 #include <STEPControl_Reader.hxx>
@@ -13,6 +15,7 @@
 #include <TopExp_Explorer.hxx>
 #include <TopoDS.hxx>
 #include <TopoDS_Face.hxx>
+#include <TopoDS_Solid.hxx>
 #include <gp_Cylinder.hxx>
 #include <gp_Dir.hxx>
 #include <gp_Pln.hxx>
@@ -20,14 +23,16 @@
 
 #include <algorithm>
 #include <array>
+#include <cctype>
 #include <chrono>
 #include <cmath>
 #include <fstream>
+#include <functional>
 #include <iomanip>
 #include <regex>
 #include <set>
-#include <unordered_map>
 #include <sstream>
+#include <unordered_map>
 
 namespace printguard {
 
@@ -110,14 +115,108 @@ std::vector<int> extract_ref_ids(const std::string& s) {
     return out;
 }
 
-StepPmiSummary parse_step_pmi_metadata(const std::string& step_path) {
-    StepPmiSummary pmi;
+std::string normalize_ident(const std::string& s) {
+    std::string out;
+    out.reserve(s.size());
+    for (unsigned char ch : s) {
+        if (std::isalnum(ch)) out.push_back(static_cast<char>(std::tolower(ch)));
+    }
+    return out;
+}
+
+struct ThreadSpecEntry {
+    const char* key; // normalized alphanumeric lowercase
+    const char* label;
+    double major_mm;
+    double tap_drill_mm;
+    double pitch_mm;
+};
+
+// Embedded ASME B1.1 (UNC/UNF) & ISO 261 (Metric) standard thread lookup table
+const ThreadSpecEntry* lookup_thread_spec(const std::string& designation) {
+    static const std::vector<ThreadSpecEntry> kTable = {
+        // Unified Inch (ASME B1.1, ~75% thread tap drill)
+        {"440unc",   "#4-40 UNC",   2.845,  2.261, 0.635},
+        {"632unc",   "#6-32 UNC",   3.505,  2.705, 0.794},
+        {"832unc",   "#8-32 UNC",   4.166,  3.454, 0.794},
+        {"1024unc",  "#10-24 UNC",  4.826,  3.797, 1.058},
+        {"1032unf",  "#10-32 UNF",  4.826,  4.039, 0.794},
+        {"1420unc",  "1/4-20 UNC",  6.350,  5.105, 1.270},
+        {"025020unc","1/4-20 UNC",  6.350,  5.105, 1.270},
+        {"1428unf",  "1/4-28 UNF",  6.350,  5.410, 0.907},
+        {"51618unc", "5/16-18 UNC", 7.938,  6.528, 1.411},
+        {"51624unf", "5/16-24 UNF", 7.938,  6.909, 1.058},
+        {"3816unc",  "3/8-16 UNC",  9.525,  7.938, 1.588},
+        {"3824unf",  "3/8-24 UNF",  9.525,  8.433, 1.058},
+        {"1213unc",  "1/2-13 UNC",  12.700, 10.719, 1.954},
+        {"1220unf",  "1/2-20 UNF",  12.700, 11.506, 1.270},
+        // ISO Metric Coarse & Fine (ISO 261)
+        {"m2x04",    "M2x0.4",      2.000,  1.600, 0.400},
+        {"m2",       "M2x0.4",      2.000,  1.600, 0.400},
+        {"m25x045",  "M2.5x0.45",   2.500,  2.050, 0.450},
+        {"m3x05",    "M3x0.5",      3.000,  2.500, 0.500},
+        {"m3",       "M3x0.5",      3.000,  2.500, 0.500},
+        {"m4x07",    "M4x0.7",      4.000,  3.300, 0.700},
+        {"m4",       "M4x0.7",      4.000,  3.300, 0.700},
+        {"m5x08",    "M5x0.8",      5.000,  4.200, 0.800},
+        {"m5",       "M5x0.8",      5.000,  4.200, 0.800},
+        {"m6x10",    "M6x1.0",      6.000,  5.000, 1.000},
+        {"m6x1",     "M6x1.0",      6.000,  5.000, 1.000},
+        {"m6",       "M6x1.0",      6.000,  5.000, 1.000},
+        {"m8x125",   "M8x1.25",     8.000,  6.750, 1.250},
+        {"m8",       "M8x1.25",     8.000,  6.750, 1.250},
+        {"m10x15",   "M10x1.5",     10.000, 8.500, 1.500},
+        {"m10x150",  "M10x1.5",     10.000, 8.500, 1.500},
+        {"m10",      "M10x1.5",     10.000, 8.500, 1.500},
+        {"m12x175",  "M12x1.75",    12.000, 10.250, 1.750},
+        {"m12",      "M12x1.75",    12.000, 10.250, 1.750},
+        {"m16x20",   "M16x2.0",     16.000, 14.000, 2.000},
+        {"m16x2",    "M16x2.0",     16.000, 14.000, 2.000},
+        {"m16",      "M16x2.0",     16.000, 14.000, 2.000},
+        {"m20x25",   "M20x2.5",     20.000, 17.500, 2.500},
+        {"m20",      "M20x2.5",     20.000, 17.500, 2.500},
+        {"m24x30",   "M24x3.0",     24.000, 21.000, 3.000},
+        {"m24",      "M24x3.0",     24.000, 21.000, 3.000},
+    };
+    std::string norm = normalize_ident(designation);
+    // Strip trailing thread class tokens like 2b, 3b, 2a, 6h, 6g
+    for (const char* suf : {"2b", "3b", "2a", "3a", "6h", "6g"}) {
+        std::string sfx(suf);
+        if (norm.size() > sfx.size() + 2 &&
+            norm.compare(norm.size() - sfx.size(), sfx.size(), sfx) == 0) {
+            norm.erase(norm.size() - sfx.size());
+            break;
+        }
+    }
+    for (const auto& entry : kTable) {
+        if (norm == entry.key) return &entry;
+    }
+    // Prefix match for strings like "1420unc2b..."
+    for (const auto& entry : kTable) {
+        std::string k(entry.key);
+        if (k.size() >= 4 && norm.rfind(k, 0) == 0) return &entry;
+    }
+    return nullptr;
+}
+
+void parse_step_pmi_and_assembly(
+    const std::string& step_path,
+    StepPmiSummary& pmi,
+    StepAssemblySummary& asm_out) {
     std::ifstream ifs(step_path);
-    if (!ifs.is_open()) return pmi;
+    if (!ifs.is_open()) return;
 
     // Fast single-pass ISO-10303-21 Part-21 statement reader (handles multi-line complex entities)
     std::unordered_map<int, std::string> entities;
     entities.reserve(4096);
+
+    // Assembly graph maps
+    std::unordered_map<int, std::string> product_name_by_id;
+    std::unordered_map<int, int> pdf_to_product; // PRODUCT_DEFINITION_FORMATION* -> PRODUCT
+    std::unordered_map<int, int> pd_to_pdf;      // PRODUCT_DEFINITION -> PRODUCT_DEFINITION_FORMATION*
+    std::unordered_map<int, std::vector<int>> nauo_children; // parent_pd -> [child_pd, ...]
+    std::set<int> all_parents;
+    std::set<int> all_children;
 
     std::string raw((std::istreambuf_iterator<char>(ifs)), std::istreambuf_iterator<char>());
     if (raw.find("AP242") != std::string::npos) pmi.schema_name = "AP242";
@@ -130,6 +229,8 @@ StepPmiSummary parse_step_pmi_metadata(const std::string& step_path) {
         raw.find("'inch'") != std::string::npos) {
         pmi.unit_is_inch = true;
     }
+
+    std::regex re_first_quote(R"('([^']*)')");
 
     size_t pos = 0;
     while (pos < raw.size()) {
@@ -154,13 +255,81 @@ StepPmiSummary parse_step_pmi_metadata(const std::string& step_path) {
         int id = 0;
         try { id = std::stoi(id_str); } catch (...) { continue; }
         std::string body = stmt.substr(eq + 1);
-        // Only store PMI-relevant entities to keep memory and parse time tiny (<5ms even on 6MB STEP)
+
+        // Assembly hierarchy entities
+        if (body.find("PRODUCT(") != std::string::npos &&
+            body.find("PRODUCT_DEFINITION") == std::string::npos &&
+            body.find("PRODUCT_CONTEXT") == std::string::npos &&
+            body.find("PRODUCT_RELATED") == std::string::npos &&
+            body.find("PRODUCT_CATEGORY") == std::string::npos) {
+            std::smatch m;
+            if (std::regex_search(body, m, re_first_quote)) {
+                product_name_by_id[id] = m[1].str();
+            }
+        } else if (body.find("PRODUCT_DEFINITION_FORMATION") != std::string::npos) {
+            auto refs = extract_ref_ids(body);
+            if (!refs.empty()) pdf_to_product[id] = refs[0];
+        } else if (body.find("PRODUCT_DEFINITION(") != std::string::npos) {
+            auto refs = extract_ref_ids(body);
+            if (!refs.empty()) pd_to_pdf[id] = refs[0];
+        } else if (body.find("NEXT_ASSEMBLY_USAGE_OCCURRENCE(") != std::string::npos) {
+            auto refs = extract_ref_ids(body);
+            if (refs.size() >= 2) {
+                int parent_pd = refs[0];
+                int child_pd = refs[1];
+                nauo_children[parent_pd].push_back(child_pd);
+                all_parents.insert(parent_pd);
+                all_children.insert(child_pd);
+                asm_out.nauo_edges++;
+            }
+        }
+
+        // PMI-relevant entities
         if (body.find("TOLERANCE") != std::string::npos ||
             body.find("DATUM") != std::string::npos ||
             body.find("DIMENSIONAL_SIZE") != std::string::npos ||
             body.find("DIMENSIONAL_LOCATION") != std::string::npos ||
             body.find("LENGTH_MEASURE") != std::string::npos) {
             entities[id] = std::move(body);
+        }
+    }
+
+    // Resolve STEP Assembly Tree (recursively expand NAUO DAG to exact leaf occurrence counts)
+    auto pd_to_name = [&](int pd_id) -> std::string {
+        auto it1 = pd_to_pdf.find(pd_id);
+        if (it1 == pd_to_pdf.end()) return "PD_" + std::to_string(pd_id);
+        auto it2 = pdf_to_product.find(it1->second);
+        if (it2 == pdf_to_product.end()) return "PDF_" + std::to_string(it1->second);
+        auto it3 = product_name_by_id.find(it2->second);
+        if (it3 == product_name_by_id.end()) return "PROD_" + std::to_string(it2->second);
+        return it3->second;
+    };
+
+    if (asm_out.nauo_edges > 0) {
+        asm_out.is_assembly = true;
+        std::vector<int> roots;
+        for (int p : all_parents) {
+            if (!all_children.count(p)) roots.push_back(p);
+        }
+        if (roots.empty() && !all_parents.empty()) roots.push_back(*all_parents.begin());
+        if (!roots.empty()) asm_out.root_product = pd_to_name(roots[0]);
+
+        std::map<std::string, int> leaf_counts;
+        std::function<void(int, int)> dfs = [&](int node_pd, int depth) {
+            if (depth > 16) return;
+            auto it = nauo_children.find(node_pd);
+            if (it == nauo_children.end() || it->second.empty()) {
+                leaf_counts[pd_to_name(node_pd)] += 1;
+                asm_out.total_leaf_instances += 1;
+                return;
+            }
+            for (int child_pd : it->second) {
+                dfs(child_pd, depth + 1);
+            }
+        };
+        for (int r : roots) dfs(r, 0);
+        for (const auto& [cname, cnt] : leaf_counts) {
+            asm_out.leaf_components.push_back({cname, cnt});
         }
     }
 
@@ -287,7 +456,6 @@ StepPmiSummary parse_step_pmi_metadata(const std::string& step_path) {
     }
 
     pmi.embedded_datum_labels.assign(dlabels.begin(), dlabels.end());
-    return pmi;
 }
 
 } // namespace
@@ -296,7 +464,7 @@ StepGeometrySummary StepChecker::inspect_step(const std::string& step_path) cons
     auto t0 = std::chrono::steady_clock::now();
     StepGeometrySummary out;
     out.step_path = step_path;
-    out.pmi = parse_step_pmi_metadata(step_path);
+    parse_step_pmi_and_assembly(step_path, out.pmi, out.assembly);
 
     // Suppress stray OCCT diagnostic text on stdout so CLI always emits clean JSON
     Message::DefaultMessenger()->RemovePrinters(STANDARD_TYPE(Message_Printer));
@@ -332,8 +500,53 @@ StepGeometrySummary StepChecker::inspect_step(const std::string& step_path) cons
     out.bbox_mm.volume_mm3 = vprops.Mass();
     out.bbox_mm.surface_area_mm2 = sprops.Mass();
 
+    struct SolidEntry {
+        TopoDS_Solid solid;
+        double xmin = 0, ymin = 0, zmin = 0, xmax = 0, ymax = 0, zmax = 0;
+        bool valid_box = false;
+    };
+    std::vector<SolidEntry> solids;
     for (TopExp_Explorer exp(shape, TopAbs_SOLID); exp.More(); exp.Next()) {
         out.solid_count++;
+        TopoDS_Solid sol = TopoDS::Solid(exp.Current());
+        Bnd_Box sbox;
+        BRepBndLib::Add(sol, sbox, false);
+        SolidEntry se;
+        se.solid = sol;
+        if (!sbox.IsVoid()) {
+            sbox.Get(se.xmin, se.ymin, se.zmin, se.xmax, se.ymax, se.zmax);
+            se.valid_box = true;
+        }
+        solids.push_back(std::move(se));
+    }
+
+    // ASM_003 precomputation: fast AABB prefilter + exact OCCT Boolean intersection volume for multi-solid STEP assemblies
+    if (solids.size() >= 2 && solids.size() <= 48) {
+        constexpr double kMargin = 0.05; // ignore flush-touching mating faces
+        for (size_t i = 0; i < solids.size(); ++i) {
+            if (!solids[i].valid_box) continue;
+            for (size_t j = i + 1; j < solids.size(); ++j) {
+                if (!solids[j].valid_box) continue;
+                bool overlap = (solids[i].xmin + kMargin < solids[j].xmax - kMargin) &&
+                               (solids[j].xmin + kMargin < solids[i].xmax - kMargin) &&
+                               (solids[i].ymin + kMargin < solids[j].ymax - kMargin) &&
+                               (solids[j].ymin + kMargin < solids[i].ymax - kMargin) &&
+                               (solids[i].zmin + kMargin < solids[j].zmax - kMargin) &&
+                               (solids[j].zmin + kMargin < solids[i].zmax - kMargin);
+                if (!overlap) continue;
+                try {
+                    BRepAlgoAPI_Common common(solids[i].solid, solids[j].solid);
+                    if (common.IsDone() && !common.Shape().IsNull()) {
+                        GProp_GProps cprops;
+                        BRepGProp::VolumeProperties(common.Shape(), cprops);
+                        double ivol = std::abs(cprops.Mass());
+                        if (ivol > 0.25) {
+                            out.assembly.interferences.push_back({static_cast<int>(i), static_cast<int>(j), ivol});
+                        }
+                    }
+                } catch (...) {}
+            }
+        }
     }
 
     struct PlaneGroup {
@@ -429,6 +642,22 @@ StepGeometrySummary StepChecker::inspect_step(const std::string& step_path) cons
                     raw_cyls.push_back(feat);
                 }
             }
+        } else if (st == GeomAbs_BSplineSurface || st == GeomAbs_BezierSurface) {
+            out.nurbs.nurbs_face_count++;
+            GProp_GProps fprops;
+            BRepGProp::SurfaceProperties(face, fprops);
+            double farea = std::abs(fprops.Mass());
+            out.nurbs.freeform_surface_area_mm2 += farea;
+            bool degen = (farea < 1e-6) ||
+                         (surf.UContinuity() == GeomAbs_C0) ||
+                         (surf.VContinuity() == GeomAbs_C0);
+            if (degen) out.nurbs.degenerate_nurbs_faces++;
+        } else if (st == GeomAbs_SurfaceOfRevolution || st == GeomAbs_SurfaceOfExtrusion ||
+                   st == GeomAbs_Torus || st == GeomAbs_Sphere || st == GeomAbs_Cone) {
+            out.nurbs.freeform_analytic_face_count++;
+            GProp_GProps fprops;
+            BRepGProp::SurfaceProperties(face, fprops);
+            out.nurbs.freeform_surface_area_mm2 += std::abs(fprops.Mass());
         }
     }
 
@@ -785,6 +1014,226 @@ std::vector<fir::VerifyDiagnostic> StepChecker::verify_against_step(
                 });
             }
         }
+    }
+
+    // --- Thread Tap-Drill / Minor-Diameter & Depth Metrology (STEP_007) ---
+    for (size_t i = 0; i < part.thread_callouts.size(); ++i) {
+        const auto& tc = part.thread_callouts[i];
+        if (tc.status == fir::SlotStatus::Abstained) continue;
+        std::string fpath = "thread_callouts[" + std::to_string(i) + "]";
+        const ThreadSpecEntry* spec = lookup_thread_spec(tc.designation);
+        if (!spec) {
+            diags.push_back({
+                "STEP_THREAD_UNKNOWN_SPEC",
+                "STEP_007",
+                "thread",
+                fir::Severity::Warning,
+                "Thread callout '" + tc.designation + "' is not in embedded ASME B1.1 / ISO 261 table; manual review required.",
+                tc.source_text,
+                "Use standard ASME B1.1 UNC/UNF or ISO 261 Metric thread designation.",
+                fpath,
+                tc.crop
+            });
+            continue;
+        }
+        // Internal threads should match tap-drill minor diameter (+/- 0.35 mm) or cosmetic major diameter (+/- 0.12 mm);
+        // external threads should match major diameter (+/- 0.20 mm) on cylindrical boss.
+        int matched_qty = 0;
+        double max_matched_depth = 0.0;
+        double best_err = 1e9;
+        double nearest_d = -1.0;
+
+        for (const auto& c : geom.cylinders) {
+            if (tc.is_internal && !c.is_hole) continue;
+            if (!tc.is_internal && c.is_hole) continue;
+
+            double err_tap = tc.is_internal ? std::abs(c.diameter_mm - spec->tap_drill_mm) : 1e9;
+            double err_maj = std::abs(c.diameter_mm - spec->major_mm);
+            double err = std::min(err_tap, err_maj);
+            if (err < best_err) {
+                best_err = err;
+                nearest_d = c.diameter_mm;
+            }
+            bool diam_ok = tc.is_internal
+                ? (err_tap <= 0.35 || err_maj <= 0.12)
+                : (err_maj <= 0.20);
+            if (diam_ok) {
+                matched_qty++;
+                max_matched_depth = std::max(max_matched_depth, c.depth_mm);
+            }
+        }
+
+        if (matched_qty < std::max(1, tc.quantity)) {
+            diags.push_back({
+                "STEP_THREAD_DIAMETER_DRIFT",
+                "STEP_007",
+                "thread",
+                fir::Severity::Error,
+                "Thread callout '" + std::string(spec->label) + "' (" + std::to_string(tc.quantity) + "x " +
+                    (tc.is_internal ? "internal, tap-drill " + fmt3(spec->tap_drill_mm) + " mm" : "external, major " + fmt3(spec->major_mm) + " mm") +
+                    ") matched only " + std::to_string(matched_qty) + " cylinder(s) in 3D STEP.",
+                "expected_tap_mm=" + fmt3(spec->tap_drill_mm) + ", major_mm=" + fmt3(spec->major_mm) +
+                    ", nearest_STEP_cyl=" + fmt3(nearest_d) + " mm",
+                "Verify pilot tap-drill hole diameter (not clearance hole) and feature count in 3D STEP model.",
+                fpath,
+                tc.crop
+            });
+        } else if (tc.depth_mm > 0.0 && max_matched_depth + 0.25 < tc.depth_mm) {
+            diags.push_back({
+                "STEP_THREAD_DEPTH_INSUFFICIENT",
+                "STEP_007",
+                "thread",
+                fir::Severity::Error,
+                "Thread callout '" + std::string(spec->label) + "' requires " + fmt3(tc.depth_mm) +
+                    " mm thread depth, but matching 3D STEP bore is only " + fmt3(max_matched_depth) + " mm deep.",
+                "required_depth_mm=" + fmt3(tc.depth_mm) + ", step_depth_mm=" + fmt3(max_matched_depth),
+                "Increase blind hole depth in 3D CAD to accommodate full thread plus tap lead.",
+                fpath,
+                tc.crop
+            });
+        }
+    }
+
+    // --- Freeform NURBS / B-Spline Surface Metrology (STEP_008) ---
+    if (geom.nurbs.degenerate_nurbs_faces > 0) {
+        diags.push_back({
+            "STEP_NURBS_DEGENERATE_SURFACE",
+            "STEP_008",
+            "nurbs",
+            fir::Severity::Error,
+            "3D STEP model contains " + std::to_string(geom.nurbs.degenerate_nurbs_faces) +
+                " degenerate or C0-discontinuous NURBS/B-Spline face(s).",
+            "nurbs_faces=" + std::to_string(geom.nurbs.nurbs_face_count) +
+                ", degenerate=" + std::to_string(geom.nurbs.degenerate_nurbs_faces),
+            "Heal C0 kinks or zero-area trimmed B-Spline faces before 5-axis CAM surfacing.",
+            "step_path",
+            {}
+        });
+    }
+    for (size_t i = 0; i < part.gdt_frames.size(); ++i) {
+        const auto& gf = part.gdt_frames[i];
+        if (gf.status == fir::SlotStatus::Abstained) continue;
+        // ASME Y14.5 "ALL OVER" surface profile legally governs planar/cylindrical exterior shells as well
+        std::string src_up = gf.source_text;
+        for (auto& ch : src_up) ch = static_cast<char>(std::toupper(static_cast<unsigned char>(ch)));
+        bool is_all_over = (src_up.find("ALL OVER") != std::string::npos);
+        if (!is_all_over &&
+            gf.target_feature_type == fir::FeatureType::FreeformSurface &&
+            geom.nurbs.nurbs_face_count == 0 && geom.nurbs.freeform_analytic_face_count == 0) {
+            diags.push_back({
+                "STEP_NURBS_MISSING_SURFACE",
+                "STEP_008",
+                "nurbs",
+                fir::Severity::Error,
+                "2D GD&T frame '" + gf.id + "' targets a FreeformSurface, but 3D STEP B-Rep contains 0 NURBS/Bezier/freeform faces.",
+                "nurbs_faces=0, freeform_analytic_faces=0, planar_faces=" + std::to_string(geom.planar_face_count),
+                "Confirm 3D STEP model contains the lofted/freeform surface matching the 2D profile callout.",
+                "gdt_frames[" + std::to_string(i) + "]",
+                gf.crop
+            });
+        }
+    }
+
+    // --- Multi-Part STEP Assembly BOM Reconciliation & Interference (ASM_001..ASM_003) ---
+    if (geom.assembly.is_assembly && !part.bom_items.empty()) {
+        std::map<std::string, const StepAssemblyComponent*> step_by_norm;
+        std::set<std::string> matched_step_keys;
+        for (const auto& comp : geom.assembly.leaf_components) {
+            step_by_norm[normalize_ident(comp.name)] = &comp;
+        }
+
+        for (size_t i = 0; i < part.bom_items.size(); ++i) {
+            const auto& bi = part.bom_items[i];
+            if (bi.status == fir::SlotStatus::Abstained) continue;
+            std::string fpath = "bom_items[" + std::to_string(i) + "]";
+            std::string k_pn = normalize_ident(bi.part_number);
+            std::string k_nom = normalize_ident(bi.nomenclature);
+
+            const StepAssemblyComponent* hit = nullptr;
+            std::string hit_key;
+            if (!k_pn.empty() && step_by_norm.count(k_pn)) {
+                hit = step_by_norm[k_pn];
+                hit_key = k_pn;
+            } else if (!k_nom.empty() && step_by_norm.count(k_nom)) {
+                hit = step_by_norm[k_nom];
+                hit_key = k_nom;
+            } else {
+                // Substring fallback (e.g. BOM "19200-l-bracket" matching STEP "l-bracket")
+                for (const auto& [sk, scomp] : step_by_norm) {
+                    if (sk.size() >= 3 && ((!k_pn.empty() && (k_pn.find(sk) != std::string::npos || sk.find(k_pn) != std::string::npos)) ||
+                                           (!k_nom.empty() && (k_nom.find(sk) != std::string::npos || sk.find(k_nom) != std::string::npos)))) {
+                        hit = scomp;
+                        hit_key = sk;
+                        break;
+                    }
+                }
+            }
+
+            if (!hit) {
+                diags.push_back({
+                    "STEP_ASM_BOM_COMPONENT_MISSING",
+                    "ASM_001",
+                    "assembly",
+                    fir::Severity::Error,
+                    "2D BOM item '" + bi.part_number + "' (" + bi.nomenclature + ") is MISSING from 3D STEP assembly '" + geom.assembly.root_product + "'.",
+                    "bom_part=" + bi.part_number + ", step_leaf_types=" + std::to_string(geom.assembly.leaf_components.size()),
+                    "Add missing component to 3D STEP assembly or remove obsolete row from 2D Parts List.",
+                    fpath,
+                    bi.crop
+                });
+            } else {
+                matched_step_keys.insert(hit_key);
+                if (bi.quantity != hit->occurrence_count) {
+                    diags.push_back({
+                        "STEP_ASM_BOM_QTY_MISMATCH",
+                        "ASM_002",
+                        "assembly",
+                        fir::Severity::Error,
+                        "2D BOM quantity (" + std::to_string(bi.quantity) + ") for '" + bi.part_number +
+                            "' contradicts 3D STEP NAUO occurrence count (" + std::to_string(hit->occurrence_count) + " for '" + hit->name + "').",
+                        "bom_qty=" + std::to_string(bi.quantity) + ", step_nauo_qty=" + std::to_string(hit->occurrence_count),
+                        "Reconcile Parts List quantities against 3D STEP NEXT_ASSEMBLY_USAGE_OCCURRENCE graph.",
+                        fpath,
+                        bi.crop
+                    });
+                }
+            }
+        }
+
+        // Flag extra un-called-out 3D STEP leaf components missing from the 2D BOM
+        for (const auto& [sk, scomp] : step_by_norm) {
+            if (!matched_step_keys.count(sk)) {
+                diags.push_back({
+                    "STEP_ASM_EXTRA_COMPONENT",
+                    "ASM_001",
+                    "assembly",
+                    fir::Severity::Error,
+                    "3D STEP assembly '" + geom.assembly.root_product + "' contains " + std::to_string(scomp->occurrence_count) +
+                        "x '" + scomp->name + "' NOT listed in 2D BOM.",
+                    "step_component=" + scomp->name + ", step_qty=" + std::to_string(scomp->occurrence_count),
+                    "Add missing 3D component to the 2D Parts List or suppress reference geometry in STEP export.",
+                    "bom_items",
+                    {}
+                });
+            }
+        }
+    }
+
+    // ASM_003: Exact OpenCascade solid-to-solid interference check
+    for (const auto& inf : geom.assembly.interferences) {
+        diags.push_back({
+            "STEP_ASSEMBLY_INTERFERENCE",
+            "ASM_003",
+            "assembly",
+            fir::Severity::Error,
+            "3D STEP assembly solids #" + std::to_string(inf.solid_a) + " and #" + std::to_string(inf.solid_b) +
+                " physically intersect (interference volume = " + fmt3(inf.volume_mm3) + " mm^3).",
+            "solid_a=" + std::to_string(inf.solid_a) + ", solid_b=" + std::to_string(inf.solid_b) +
+                ", vol_mm3=" + fmt3(inf.volume_mm3),
+            "Resolve physical component collision in 3D CAD assembly before releasing manufacturing TDP.",
+            "step_path",
+            {}
+        });
     }
 
     return diags;

@@ -417,6 +417,22 @@ inline PartSpec part_spec_from_json(const json& j) {
             p.bom_items.push_back(std::move(bi));
         }
     }
+    if (j.contains("thread_callouts") && j["thread_callouts"].is_array()) {
+        for (const auto& tj : j["thread_callouts"]) {
+            ThreadCallout tc;
+            tc.id = tj.value("id", "");
+            tc.designation = tj.value("designation", "");
+            tc.is_internal = tj.value("is_internal", true);
+            tc.depth_mm = tj.value("depth_mm", 0.0);
+            tc.quantity = tj.value("quantity", 1);
+            tc.thread_class = tj.value("thread_class", "");
+            tc.source_text = tj.value("source_text", "");
+            tc.confidence = tj.value("confidence", 1.0);
+            tc.status = status_from_string(tj.value("status", "Verified"));
+            if (tj.contains("crop")) tc.crop = bbox_from_json(tj["crop"]);
+            p.thread_callouts.push_back(std::move(tc));
+        }
+    }
     if (j.contains("notes") && j["notes"].is_array()) {
         for (const auto& n : j["notes"]) p.notes.push_back(n.get<std::string>());
     }
@@ -466,9 +482,13 @@ inline json verify_report_to_json(const VerifyReport& r) {
         {"y145_violations", r.y145_violations},
         {"step_drifts", r.step_drifts},
         {"pmi_drifts", r.pmi_drifts},
+        {"assembly_violations", r.assembly_violations},
+        {"thread_violations", r.thread_violations},
+        {"nurbs_violations", r.nurbs_violations},
         {"spec_violations", r.spec_violations},
         {"weld_violations", r.weld_violations},
         {"bom_violations", r.bom_violations},
+        {"shop_violations", r.shop_violations},
         {"skill_tree_violations", r.skill_tree_violations},
         {"abstained_slots", r.abstained_slots},
         {"verify_ms", r.verify_ms},

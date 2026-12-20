@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <cctype>
 #include <cmath>
+#include <fstream>
 #include <sstream>
 
 namespace printguard {
@@ -88,9 +89,49 @@ std::string AssistGraph::normalize_code(const std::string& raw) {
     return clean;
 }
 
+bool AssistGraph::load_custom_specs_json(const std::string& json_path) {
+    std::ifstream ifs(json_path);
+    if (!ifs.is_open()) return false;
+    try {
+        nlohmann::json j;
+        ifs >> j;
+        auto pos = json_path.find_last_of("/\\");
+        std::string fname = (pos == std::string::npos) ? json_path : json_path.substr(pos + 1);
+        const auto& arr = j.is_array() ? j : j.at("specs");
+        for (const auto& sj : arr) {
+            AssistSpecRecord rec;
+            rec.canonical_code = normalize_code(sj.value("canonical_code", ""));
+            if (rec.canonical_code.empty()) continue;
+            rec.title = sj.value("title", "");
+            rec.status = to_upper(sj.value("status", "ACTIVE"));
+            rec.superseded_by = sj.value("superseded_by", "");
+            rec.category = to_lower(sj.value("category", "finish"));
+            rec.allowed_materials = to_lower(sj.value("allowed_materials", "all"));
+            rec.process_type = sj.value("process_type", "DeburrWash");
+            rec.nadcap_required = sj.value("nadcap_required", false);
+            rec.notes = sj.value("notes", "");
+            rec.provenance = fname + ":" + rec.canonical_code;
+            custom_specs_[rec.canonical_code] = std::move(rec);
+        }
+        return true;
+    } catch (...) {
+        return false;
+    }
+}
+
 bool AssistGraph::lookup(const std::string& raw_code, AssistSpecRecord& out) const {
-    if (!db_) return false;
+    auto query_overlay = [&](const std::string& code) -> bool {
+        auto it = custom_specs_.find(code);
+        if (it != custom_specs_.end()) {
+            out = it->second;
+            return true;
+        }
+        return false;
+    };
+
     auto query_exact = [&](const std::string& code) -> bool {
+        if (query_overlay(code)) return true;
+        if (!db_) return false;
         const char* sql =
             "SELECT canonical_code, title, status, superseded_by, category, "
             "allowed_materials, process_type, nadcap_required, notes "
@@ -115,6 +156,7 @@ bool AssistGraph::lookup(const std::string& raw_code, AssistSpecRecord& out) con
             out.process_type = col_str(6);
             out.nadcap_required = sqlite3_column_int(stmt, 7) != 0;
             out.notes = col_str(8);
+            out.provenance = "assist_db";
             found = true;
         }
         sqlite3_finalize(stmt);
@@ -200,8 +242,8 @@ std::vector<fir::VerifyDiagnostic> AssistGraph::verify_specs(const fir::PartSpec
                 "assist_spec",
                 fir::Severity::Error,
                 "Specification '" + rec.canonical_code + "' (" + rec.title + ") is " + rec.status +
-                    (rec.superseded_by.empty() ? "." : (" — superseded by '" + rec.superseded_by + "'.")),
-                "raw='" + ms.raw_code + "', status=" + rec.status + ", replacement='" + rec.superseded_by + "'",
+                    (rec.superseded_by.empty() ? "." : (" (superseded by '" + rec.superseded_by + "').")),
+                "raw='" + ms.raw_code + "', status=" + rec.status + ", replacement='" + rec.superseded_by + "', provenance=" + rec.provenance,
                 rec.superseded_by.empty()
                     ? "Obtain engineering waiver or replace canceled specification."
                     : ("Update TDP callout or issue approved deviation to '" + rec.superseded_by + "'."),
@@ -220,7 +262,7 @@ std::vector<fir::VerifyDiagnostic> AssistGraph::verify_specs(const fir::PartSpec
                 "Specification '" + rec.canonical_code + "' (" + rec.title + ") applies only to [" +
                     rec.allowed_materials + "], incompatible with part material '" +
                     part.material_alloy + "' (family: " + part.material_family + ").",
-                "spec=" + rec.canonical_code + ", allowed=[" + rec.allowed_materials + "], part_family=" + part.material_family,
+                "spec=" + rec.canonical_code + ", allowed=[" + rec.allowed_materials + "], part_family=" + part.material_family + ", provenance=" + rec.provenance,
                 "Resolve material/finish contradiction before releasing BOM or quoting outside NADCAP vendor.",
                 fpath,
                 ms.crop

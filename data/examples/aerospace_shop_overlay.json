@@ -1,0 +1,50 @@
+{
+  "_comment": "EXAMPLE customer/prime-contractor spec overlay template for PrintGuard (--custom-specs). Entries extend or override the read-only 1,969-spec DLA ASSIST database with deterministic precedence and full provenance.",
+  "overlay_name": "EXAMPLE_AEROSPACE_PRIME_OVERLAY",
+  "specs": [
+    {
+      "canonical_code": "EX-PRIME-ANODIZE-01",
+      "title": "Example Prime Hardcoat Anodize Type III Class 2 Black (NADCAP)",
+      "status": "ACTIVE",
+      "superseded_by": "",
+      "category": "finish",
+      "allowed_materials": "aluminum",
+      "process_type": "Anodize",
+      "nadcap_required": true,
+      "notes": "Example customer-specific hardcoat anodize specification."
+    },
+    {
+      "canonical_code": "EX-PRIME-PASSIVATE-OLD",
+      "title": "Example Legacy Customer Passivation Spec (Replaced)",
+      "status": "SUPERSEDED",
+      "superseded_by": "AMS 2700",
+      "category": "finish",
+      "allowed_materials": "stainless",
+      "process_type": "Passivation",
+      "nadcap_required": true,
+      "notes": "Example superseded customer-internal specification."
+    },
+    {
+      "canonical_code": "EX-PRIME-NDT-04",
+      "title": "Example Prime Flight-Critical Fluorescent Penetrant Inspection",
+      "status": "ACTIVE",
+      "superseded_by": "",
+      "category": "ndt",
+      "allowed_materials": "aluminum,titanium,stainless,nickel,steel",
+      "process_type": "NDT_Penetrant",
+      "nadcap_required": true,
+      "notes": "Example NADCAP FPI requirement for flight hardware."
+    },
+    {
+      "canonical_code": "MIL-A-8625",
+      "title": "Approved Legacy Contract Waiver: MIL-A-8625F Permitted on Legacy Drawing Block",
+      "status": "ACTIVE",
+      "superseded_by": "",
+      "category": "finish",
+      "allowed_materials": "aluminum",
+      "process_type": "Anodize",
+      "nadcap_required": true,
+      "notes": "Demonstrates deterministic overlay precedence over base ASSIST SUPERSEDED entry when a contract explicitly grants a legacy waiver."
+    }
+  ]
+}

@@ -1,4 +1,5 @@
 #include "assist_graph.hpp"
+#include "custom_overlay.hpp"
 #include "fir/json_io.hpp"
 #include "skill_tree.hpp"
 #include "step_checker.hpp"
@@ -14,6 +15,8 @@ int main(int argc, char** argv) {
     std::string part_json_path;
     std::string step_path;
     std::string assist_db_path;
+    std::string custom_specs_path;
+    std::string shop_rules_path;
     std::string skill_rules_path;
     std::string inspect_step_only;
     std::string out_json_path;
@@ -23,6 +26,8 @@ int main(int argc, char** argv) {
         if (arg == "--part-json" && i + 1 < argc) part_json_path = argv[++i];
         else if (arg == "--step" && i + 1 < argc) step_path = argv[++i];
         else if (arg == "--assist-db" && i + 1 < argc) assist_db_path = argv[++i];
+        else if (arg == "--custom-specs" && i + 1 < argc) custom_specs_path = argv[++i];
+        else if (arg == "--shop-rules" && i + 1 < argc) shop_rules_path = argv[++i];
         else if (arg == "--skill-rules" && i + 1 < argc) skill_rules_path = argv[++i];
         else if (arg == "--inspect-step" && i + 1 < argc) inspect_step_only = argv[++i];
         else if (arg == "--out" && i + 1 < argc) out_json_path = argv[++i];
@@ -43,10 +48,6 @@ int main(int argc, char** argv) {
                 {"origin", {c.origin_x, c.origin_y, c.origin_z}}
             });
         }
-        nlohmann::json pdists = nlohmann::json::array();
-        for (const auto& pd : g.planar_distances) {
-            pdists.push_back(pd.distance_mm);
-        }
         nlohmann::json sem_gdt = nlohmann::json::array();
         for (const auto& sg : g.pmi.semantic_gdt) {
             sem_gdt.push_back({
@@ -56,6 +57,14 @@ int main(int argc, char** argv) {
                 {"material_condition", fir::to_string(sg.material_condition)},
                 {"datums", sg.datums}
             });
+        }
+        nlohmann::json asm_comps = nlohmann::json::array();
+        for (const auto& ac : g.assembly.leaf_components) {
+            asm_comps.push_back({{"name", ac.name}, {"occurrence_count", ac.occurrence_count}});
+        }
+        nlohmann::json asm_infs = nlohmann::json::array();
+        for (const auto& inf : g.assembly.interferences) {
+            asm_infs.push_back({{"solid_a", inf.solid_a}, {"solid_b", inf.solid_b}, {"volume_mm3", inf.volume_mm3}});
         }
         nlohmann::json out = {
             {"loaded", g.loaded},
@@ -82,6 +91,20 @@ int main(int argc, char** argv) {
                 {"embedded_datum_labels", g.pmi.embedded_datum_labels},
                 {"semantic_gdt", sem_gdt}
             }},
+            {"assembly", {
+                {"is_assembly", g.assembly.is_assembly},
+                {"root_product", g.assembly.root_product},
+                {"nauo_edges", g.assembly.nauo_edges},
+                {"total_leaf_instances", g.assembly.total_leaf_instances},
+                {"leaf_components", asm_comps},
+                {"interferences", asm_infs}
+            }},
+            {"nurbs", {
+                {"nurbs_face_count", g.nurbs.nurbs_face_count},
+                {"freeform_analytic_face_count", g.nurbs.freeform_analytic_face_count},
+                {"degenerate_nurbs_faces", g.nurbs.degenerate_nurbs_faces},
+                {"freeform_surface_area_mm2", g.nurbs.freeform_surface_area_mm2}
+            }},
             {"fillet_radii_mm", g.fillet_radii_mm},
             {"planar_distance_count", g.planar_distances.size()},
             {"cylinders", cyls}
@@ -91,7 +114,8 @@ int main(int argc, char** argv) {
     }
 
     if (part_json_path.empty()) {
-        std::cerr << "Usage: printguard_cli --part-json <file> [--step <file>] [--assist-db <db>] [--skill-rules <json>] [--out <file>]\n"
+        std::cerr << "Usage: printguard_cli --part-json <file> [--step <file>] [--assist-db <db>]\n"
+                  << "                      [--custom-specs <json>] [--shop-rules <json>] [--skill-rules <json>] [--out <file>]\n"
                   << "   or: printguard_cli --inspect-step <file>\n";
         return 2;
     }
@@ -110,11 +134,11 @@ int main(int argc, char** argv) {
     fir::VerifyReport report;
     report.part_id = part.part_id;
 
-    // 1. Formal ASME Y14.5 Validator
+    // 1. Formal ASME Y14.5 Validator + Z3 SMT
     printguard::Y145Validator y145;
     auto y_diags = y145.validate(part);
 
-    // 2. Native OCCT STEP Cross-Verification
+    // 2. Native OCCT STEP B-Rep, AP242 PMI, Assembly NAUO, Thread & NURBS Cross-Verification
     printguard::StepGeometrySummary geom;
     std::vector<fir::VerifyDiagnostic> s_diags;
     if (!step_path.empty()) {
@@ -122,22 +146,34 @@ int main(int argc, char** argv) {
         s_diags = step_checker.verify_against_step(part, geom);
     }
 
-    // 3. Offline DLA ASSIST MIL-SPEC/AMS Verification & ProcessDAG Compilation
+    // 3. Offline DLA ASSIST + Custom Shop/Prime Spec Overlay Verification & ProcessDAG Compilation
     std::vector<fir::VerifyDiagnostic> a_diags;
-    if (!assist_db_path.empty()) {
+    if (!assist_db_path.empty() || !custom_specs_path.empty()) {
         printguard::AssistGraph assist(assist_db_path);
+        if (!custom_specs_path.empty()) {
+            assist.load_custom_specs_json(custom_specs_path);
+        }
         a_diags = assist.verify_specs(part);
         report.process_dag = assist.compile_process_dag(part, step_path.empty() ? nullptr : &geom);
     }
 
-    // 4. Inherited Family-Level Skill Tree
+    // 4. Shop-Floor & Prime-Contractor Capability/Quality Rules (SHOP_001..004)
+    std::vector<fir::VerifyDiagnostic> shop_diags;
+    if (!shop_rules_path.empty()) {
+        printguard::ShopRuleEngine shop_engine;
+        if (shop_engine.load_json(shop_rules_path)) {
+            shop_diags = shop_engine.evaluate(part, step_path.empty() ? nullptr : &geom);
+        }
+    }
+
+    // 5. Inherited Family-Level Skill Tree
     printguard::VerificationSkillTree tree;
     if (!skill_rules_path.empty()) {
         tree.load_promoted_rules_json(skill_rules_path);
     }
     auto k_diags = tree.evaluate(part, report.process_dag);
 
-    // 5. AWS A2.4 Weld-Symbol & Parts-List / BOM Verification
+    // 6. AWS A2.4 Weld-Symbol & Parts-List / BOM Verification
     printguard::WeldBomValidator wb_val;
     auto wb_diags = wb_val.validate(part);
 
@@ -146,9 +182,13 @@ int main(int argc, char** argv) {
             if (d.category == "y145") report.y145_violations++;
             else if (d.category == "step_drift") report.step_drifts++;
             else if (d.category == "pmi_drift") report.pmi_drifts++;
+            else if (d.category == "assembly") report.assembly_violations++;
+            else if (d.category == "thread") report.thread_violations++;
+            else if (d.category == "nurbs") report.nurbs_violations++;
             else if (d.category == "assist_spec") report.spec_violations++;
             else if (d.category == "weld") report.weld_violations++;
             else if (d.category == "bom") report.bom_violations++;
+            else if (d.category == "shop_rule") report.shop_violations++;
             else if (d.category == "abstention") report.abstained_slots++;
             else if (d.category == "skill_tree" && (d.severity == fir::Severity::Error || d.severity == fir::Severity::Critical)) {
                 report.skill_tree_violations++;
@@ -162,6 +202,7 @@ int main(int argc, char** argv) {
     append(y_diags);
     append(s_diags);
     append(a_diags);
+    append(shop_diags);
     append(k_diags);
     append(wb_diags);
 

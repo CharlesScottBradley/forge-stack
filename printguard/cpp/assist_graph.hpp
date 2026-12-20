@@ -3,6 +3,7 @@
 #include "fir/types.hpp"
 #include "step_checker.hpp"
 #include <string>
+#include <unordered_map>
 #include <vector>
 
 namespace printguard {
@@ -17,6 +18,7 @@ struct AssistSpecRecord {
     std::string process_type;
     bool nadcap_required = false;
     std::string notes;
+    std::string provenance = "assist_db"; // "assist_db" or "<overlay_file>:<canonical_code>"
 };
 
 class AssistGraph {
@@ -25,6 +27,8 @@ public:
     ~AssistGraph();
 
     bool is_open() const { return db_ != nullptr; }
+    bool load_custom_specs_json(const std::string& json_path);
+    size_t custom_spec_count() const { return custom_specs_.size(); }
     static std::string normalize_code(const std::string& raw);
 
     bool lookup(const std::string& raw_code, AssistSpecRecord& out) const;
@@ -35,6 +39,7 @@ public:
 
 private:
     void* db_ = nullptr; // sqlite3*
+    std::unordered_map<std::string, AssistSpecRecord> custom_specs_;
 };
 
 } // namespace printguard

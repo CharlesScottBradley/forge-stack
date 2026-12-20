@@ -1,0 +1,26 @@
+{
+  "_comment": "EXAMPLE precision aerospace/defense shop-floor capability & customer quality gate template (--shop-rules).",
+  "shop_id": "EXAMPLE_PRECISION_5AXIS_CELL_01",
+  "max_envelope_mm": [500.0, 400.0, 350.0],
+  "min_internal_fillet_radius_mm": 1.5,
+  "prohibited_material_families": ["beryllium", "magnesium"],
+  "prohibited_alloys": ["BERYLLIUM-COPPER", "AZ31B"],
+  "mandatory_triggers": [
+    {
+      "rule_id": "PRIME_FAIR_AS9102",
+      "description": "Tight-tolerance aerospace hardware (<= 0.025 mm) requires AS9102 First Article Inspection callout",
+      "material_family": "all",
+      "max_tolerance_mm": 0.025,
+      "required_spec_substring": "AS9102",
+      "severity": "Error"
+    },
+    {
+      "rule_id": "PRIME_TI_FPI_NADCAP",
+      "description": "All titanium flight parts require NADCAP Fluorescent Penetrant Inspection (ASTM E1417 / NAS 410)",
+      "material_family": "titanium",
+      "max_tolerance_mm": 0.0,
+      "required_spec_substring": "ASTM E1417",
+      "severity": "Error"
+    }
+  ]
+}

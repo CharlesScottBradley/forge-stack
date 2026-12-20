@@ -31,6 +31,7 @@ add_library(printguard_core STATIC
     printguard/cpp/y145_validator.cpp
     printguard/cpp/step_checker.cpp
     printguard/cpp/assist_graph.cpp
+    printguard/cpp/custom_overlay.cpp
     printguard/cpp/skill_tree.cpp
     printguard/cpp/weld_bom_validator.cpp
 )
@@ -47,6 +48,8 @@ target_link_libraries(printguard_core PUBLIC
     ${Z3_LIB}
     TKDESTEP
     TKXSBase
+    TKBO
+    TKPrim
     TKBRep
     TKG3d
     TKG2d

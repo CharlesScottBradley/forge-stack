@@ -184,7 +184,7 @@ def extract_vector_pdf_to_fir(pdf_path: str) -> Tuple[Dict[str, Any], str]:
                         "diameter_zone": diam_zone,
                         "material_condition": mc,
                         "datums": datums,
-                        "target_feature_type": "FreeformSurface" if "Profile" in char_name else ("Plane" if char_name == "Flatness" else "Unknown"),
+                        "target_feature_type": "Plane" if char_name == "Flatness" else "Unknown",
                         "source_text": t,
                         "confidence": 0.99,
                         "status": "PointerCopied",

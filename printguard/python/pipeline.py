@@ -21,6 +21,8 @@ def run_cpp_verifier(
     step_path: Optional[str] = None,
     assist_db: str = ASSIST_DB,
     skill_rules_path: Optional[str] = None,
+    custom_specs_path: Optional[str] = None,
+    shop_rules_path: Optional[str] = None,
 ) -> Dict[str, Any]:
     with tempfile.NamedTemporaryFile("w", suffix=".json", delete=False) as tf:
         json.dump(part_spec, tf, indent=2)
@@ -31,6 +33,10 @@ def run_cpp_verifier(
             cmd += ["--step", step_path]
         if skill_rules_path:
             cmd += ["--skill-rules", skill_rules_path]
+        if custom_specs_path:
+            cmd += ["--custom-specs", custom_specs_path]
+        if shop_rules_path:
+            cmd += ["--shop-rules", shop_rules_path]
         proc = subprocess.run(cmd, capture_output=True, text=True, check=True)
         return json.loads(proc.stdout)
     finally:
@@ -38,11 +44,21 @@ def run_cpp_verifier(
             os.remove(tmp_path)
 
 
-def verify_pdf_and_step(pdf_path: str, step_path: Optional[str] = None) -> Dict[str, Any]:
+def verify_pdf_and_step(
+    pdf_path: str,
+    step_path: Optional[str] = None,
+    custom_specs_path: Optional[str] = None,
+    shop_rules_path: Optional[str] = None,
+) -> Dict[str, Any]:
     t0 = time.perf_counter()
     part_spec, _ = extract_vector_pdf_to_fir(pdf_path)
     ingest_ms = (time.perf_counter() - t0) * 1000.0
-    report = run_cpp_verifier(part_spec, step_path=step_path)
+    report = run_cpp_verifier(
+        part_spec,
+        step_path=step_path,
+        custom_specs_path=custom_specs_path,
+        shop_rules_path=shop_rules_path,
+    )
     report["ingest_ms"] = round(ingest_ms, 2)
     report["part_spec"] = part_spec
     return report

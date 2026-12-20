@@ -1,10 +1,22 @@
 #include "assist_graph.hpp"
+#include "custom_overlay.hpp"
 #include "fir/json_io.hpp"
 #include "skill_tree.hpp"
 #include "step_checker.hpp"
 #include "weld_bom_validator.hpp"
 #include "y145_validator.hpp"
 
+#include <BRepAlgoAPI_Cut.hxx>
+#include <BRepPrimAPI_MakeBox.hxx>
+#include <BRepPrimAPI_MakeCylinder.hxx>
+#include <BRep_Builder.hxx>
+#include <STEPControl_Writer.hxx>
+#include <TopoDS_Compound.hxx>
+#include <gp_Ax2.hxx>
+#include <gp_Dir.hxx>
+#include <gp_Pnt.hxx>
+
+#include <cstdio>
 #include <cstdlib>
 #include <iostream>
 #include <string>
@@ -332,6 +344,174 @@ void test_weld_and_bom_validator() {
     std::cout << "[PASS] test_weld_and_bom_validator (WELD_001..003 & BOM_001..002 verified)\n";
 }
 
+void test_b3_assembly_thread_nurbs(const std::string& repo_root) {
+    printguard::StepChecker sc;
+
+    // 1. Real public MBx-IF AP214 assembly (as1-oc-214.stp): 18 leaf solids, 5 unique parts, 0 interferences
+    std::string as1_stp = repo_root + "/data/raw/nist-mbe-pmi/as1-oc-214/as1-oc-214.stp";
+    auto g_asm = sc.inspect_step(as1_stp);
+    REQUIRE(g_asm.loaded);
+    REQUIRE(g_asm.assembly.is_assembly);
+    REQUIRE(g_asm.assembly.root_product == "as1");
+    REQUIRE(g_asm.assembly.total_leaf_instances == 18);
+    REQUIRE(g_asm.assembly.leaf_components.size() == 5);
+    REQUIRE(g_asm.assembly.interferences.empty());
+    REQUIRE(g_asm.nurbs.nurbs_face_count > 0);
+    REQUIRE(g_asm.nurbs.degenerate_nurbs_faces == 0);
+
+    // Clean matching BOM -> 0 ASM violations
+    fir::PartSpec p_clean_asm;
+    p_clean_asm.part_id = "AS1-CLEAN";
+    p_clean_asm.bom_items = {
+        {1, "plate", "", "plate", "steel", 1, "", 1.0, fir::SlotStatus::Verified, {}},
+        {2, "rod", "", "rod", "steel", 1, "", 1.0, fir::SlotStatus::Verified, {}},
+        {3, "l-bracket", "", "l-bracket", "steel", 2, "", 1.0, fir::SlotStatus::Verified, {}},
+        {4, "bolt", "", "bolt", "steel", 6, "", 1.0, fir::SlotStatus::Verified, {}},
+        {5, "nut", "", "nut", "steel", 8, "", 1.0, fir::SlotStatus::Verified, {}},
+    };
+    auto d_asm_clean = sc.verify_against_step(p_clean_asm, g_asm);
+    REQUIRE(!has_rule(d_asm_clean, "ASM_001"));
+    REQUIRE(!has_rule(d_asm_clean, "ASM_002"));
+    REQUIRE(!has_rule(d_asm_clean, "ASM_003"));
+
+    // ASM_001 (missing BOM component + extra STEP component) & ASM_002 (wrong nut qty 4 vs 8)
+    auto p_bad_asm = p_clean_asm;
+    p_bad_asm.bom_items[4].quantity = 4; // should be 8
+    p_bad_asm.bom_items.push_back({6, "phantom-washer", "", "phantom-washer", "steel", 2, "", 1.0, fir::SlotStatus::Verified, {}});
+    auto d_asm_bad = sc.verify_against_step(p_bad_asm, g_asm);
+    REQUIRE(has_rule(d_asm_bad, "ASM_001"));
+    REQUIRE(has_rule(d_asm_bad, "ASM_002"));
+
+    // 2. Synthesize a colliding 2-solid assembly via OCCT to prove ASM_003 exact intersection detection
+    std::string collide_stp = "/tmp/printguard_test_collide.stp";
+    {
+        TopoDS_Shape b1 = BRepPrimAPI_MakeBox(gp_Pnt(0, 0, 0), 20.0, 20.0, 20.0).Shape();
+        TopoDS_Shape b2 = BRepPrimAPI_MakeBox(gp_Pnt(10, 0, 0), 20.0, 20.0, 20.0).Shape(); // overlaps 10x20x20 = 4000 mm^3
+        TopoDS_Compound comp;
+        BRep_Builder builder;
+        builder.MakeCompound(comp);
+        builder.Add(comp, b1);
+        builder.Add(comp, b2);
+        STEPControl_Writer writer;
+        writer.Transfer(comp, STEPControl_AsIs);
+        writer.Write(collide_stp.c_str());
+    }
+    auto g_col = sc.inspect_step(collide_stp);
+    std::remove(collide_stp.c_str());
+    REQUIRE(g_col.loaded);
+    REQUIRE(g_col.solid_count == 2);
+    REQUIRE(!g_col.assembly.interferences.empty());
+    REQUIRE(g_col.assembly.interferences[0].volume_mm3 > 3900.0);
+    fir::PartSpec p_col;
+    p_col.part_id = "COLLIDE-TEST";
+    // Also test STEP_008 on flat-only box geometry: FreeformSurface GdtFrame must fail STEP_008
+    p_col.gdt_frames.push_back({"F_NURBS", fir::GdtCharacteristic::ProfileOfSurface, 0.1, fir::UnitSystem::MM,
+                                false, fir::MaterialCondition::RFS, {}, fir::FeatureType::FreeformSurface, "",
+                                false, 0.0, {}, "", 1.0, fir::SlotStatus::Verified, {}});
+    auto d_col = sc.verify_against_step(p_col, g_col);
+    REQUIRE(has_rule(d_col, "ASM_003"));
+    REQUIRE(has_rule(d_col, "STEP_008"));
+
+    // 3. Synthesize a plate with a 5.0 mm (M6x1.0 tap drill) blind bore of depth 12.0 mm -> verify STEP_007
+    std::string thread_stp = "/tmp/printguard_test_thread.stp";
+    {
+        TopoDS_Shape plate = BRepPrimAPI_MakeBox(gp_Pnt(0, 0, 0), 40.0, 40.0, 20.0).Shape();
+        TopoDS_Shape drill = BRepPrimAPI_MakeCylinder(gp_Ax2(gp_Pnt(20, 20, 8), gp_Dir(0, 0, 1)), 2.5, 15.0).Shape(); // dia=5.0mm, depth in plate=12.0mm
+        TopoDS_Shape cut = BRepAlgoAPI_Cut(plate, drill).Shape();
+        STEPControl_Writer writer;
+        writer.Transfer(cut, STEPControl_AsIs);
+        writer.Write(thread_stp.c_str());
+    }
+    auto g_thr = sc.inspect_step(thread_stp);
+    std::remove(thread_stp.c_str());
+    REQUIRE(g_thr.loaded);
+
+    fir::PartSpec p_thr_ok;
+    p_thr_ok.part_id = "THREAD-OK";
+    p_thr_ok.thread_callouts.push_back({"T1", "M6x1.0", true, 10.0, 1, "6H", "M6x1.0-6H DP 10", 1.0, fir::SlotStatus::Verified, {}});
+    REQUIRE(!has_rule(sc.verify_against_step(p_thr_ok, g_thr), "STEP_007"));
+
+    // Wrong thread size (M8x1.25 expects 6.75 mm tap drill, bore is 5.0 mm) -> STEP_007
+    auto p_thr_wrong_dia = p_thr_ok;
+    p_thr_wrong_dia.thread_callouts[0].designation = "M8x1.25";
+    REQUIRE(has_rule(sc.verify_against_step(p_thr_wrong_dia, g_thr), "STEP_007"));
+
+    // Excessive depth (requires 18.0 mm depth, bore is 12.0 mm) -> STEP_007
+    auto p_thr_deep = p_thr_ok;
+    p_thr_deep.thread_callouts[0].depth_mm = 18.0;
+    REQUIRE(has_rule(sc.verify_against_step(p_thr_deep, g_thr), "STEP_007"));
+
+    std::cout << "[PASS] test_b3_assembly_thread_nurbs (ASM_001..003, STEP_007, STEP_008 verified)\n";
+}
+
+void test_b4_custom_overlay_and_shop_rules(const std::string& repo_root) {
+    std::string db = repo_root + "/data/locked/assist_specs.db";
+    std::string overlay = repo_root + "/data/examples/aerospace_shop_overlay.json";
+    std::string shop_rules = repo_root + "/data/examples/aerospace_shop_rules.json";
+
+    // 1. Custom spec overlay precedence over base read-only ASSIST DB
+    printguard::AssistGraph ag(db);
+    REQUIRE(ag.is_open());
+    printguard::AssistSpecRecord base_rec;
+    REQUIRE(ag.lookup("MIL-A-8625F", base_rec));
+    REQUIRE(base_rec.status == "SUPERSEDED"); // Base DB says SUPERSEDED
+
+    REQUIRE(ag.load_custom_specs_json(overlay));
+    REQUIRE(ag.custom_spec_count() >= 4);
+
+    // Overlay extends catalog with custom prime spec EX-PRIME-ANODIZE-01
+    printguard::AssistSpecRecord cust_rec;
+    REQUIRE(ag.lookup("EX-PRIME-ANODIZE-01", cust_rec));
+    REQUIRE(cust_rec.status == "ACTIVE");
+    REQUIRE(cust_rec.nadcap_required);
+    REQUIRE(cust_rec.provenance.find("aerospace_shop_overlay.json") != std::string::npos);
+
+    // Overlay overrides base MIL-A-8625F to ACTIVE waiver without editing assist_specs.db
+    printguard::AssistSpecRecord waived_rec;
+    REQUIRE(ag.lookup("MIL-A-8625F", waived_rec));
+    REQUIRE(waived_rec.status == "ACTIVE");
+    REQUIRE(waived_rec.provenance.find("aerospace_shop_overlay.json") != std::string::npos);
+
+    // Custom superseded prime spec triggers SPEC_001 with overlay provenance
+    fir::PartSpec p_spec;
+    p_spec.part_id = "OVERLAY-TEST";
+    p_spec.material_alloy = "316L";
+    p_spec.material_family = "stainless";
+    p_spec.mil_specs.push_back({"S1", "EX-PRIME-PASSIVATE-OLD", "EX-PRIME-PASSIVATE-OLD", "", "", "", 1.0, fir::SlotStatus::Verified, {}});
+    auto d_spec = ag.verify_specs(p_spec);
+    REQUIRE(has_rule(d_spec, "SPEC_001"));
+    REQUIRE(d_spec[0].evidence.find("aerospace_shop_overlay.json") != std::string::npos);
+
+    // 2. Shop capability & customer quality gate rules (SHOP_001..SHOP_004)
+    printguard::ShopRuleEngine se;
+    REQUIRE(se.load_json(shop_rules));
+
+    // Clean compliant part -> 0 shop violations
+    fir::PartSpec p_shop_ok;
+    p_shop_ok.part_id = "SHOP-OK";
+    p_shop_ok.material_alloy = "6061-T6";
+    p_shop_ok.material_family = "aluminum";
+    p_shop_ok.bbox_mm = {200.0, 150.0, 80.0, 2400000.0, 100000.0, true};
+    p_shop_ok.dimensions.push_back({"R1", fir::DimensionType::Radius, 3.0, 0.1, 0.1, fir::UnitSystem::MM, 1, false, false, fir::FeatureType::Edge, "", 1.0, fir::SlotStatus::Verified, {}});
+    REQUIRE(se.evaluate(p_shop_ok).empty());
+
+    // SHOP_001 (envelope 650mm > 500mm), SHOP_002 (fillet 0.5mm < 1.5mm), SHOP_003 (magnesium prohibited), SHOP_004 (tight tol missing AS9102)
+    fir::PartSpec p_shop_bad = p_shop_ok;
+    p_shop_bad.bbox_mm = {650.0, 150.0, 80.0, 0.0, 0.0, true};
+    p_shop_bad.dimensions[0].nominal = 0.5;
+    p_shop_bad.dimensions[0].tol_plus = 0.01;
+    p_shop_bad.dimensions[0].tol_minus = 0.01;
+    p_shop_bad.material_alloy = "AZ31B";
+    p_shop_bad.material_family = "magnesium";
+    auto d_shop_bad = se.evaluate(p_shop_bad);
+    REQUIRE(has_rule(d_shop_bad, "SHOP_001"));
+    REQUIRE(has_rule(d_shop_bad, "SHOP_002"));
+    REQUIRE(has_rule(d_shop_bad, "SHOP_003"));
+    REQUIRE(has_rule(d_shop_bad, "SHOP_004"));
+
+    std::cout << "[PASS] test_b4_custom_overlay_and_shop_rules (overlay precedence & SHOP_001..004 verified)\n";
+}
+
 } // namespace
 
 int main(int argc, char** argv) {
@@ -341,6 +521,8 @@ int main(int argc, char** argv) {
     test_assist_and_skill_tree(repo_root);
     test_ap242_semantic_pmi_3way(repo_root);
     test_weld_and_bom_validator();
+    test_b3_assembly_thread_nurbs(repo_root);
+    test_b4_custom_overlay_and_shop_rules(repo_root);
     std::cout << "ALL C++20 PRINTGUARD UNIT TESTS PASSED (RELEASE-SAFE REQUIRE).\n";
     return 0;
 }

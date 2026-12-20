@@ -45,6 +45,33 @@ struct StepPmiSummary {
     std::vector<StepSemanticGdt> semantic_gdt;
 };
 
+struct StepAssemblyComponent {
+    std::string name;
+    int occurrence_count = 0;
+};
+
+struct StepInterference {
+    int solid_a = -1;
+    int solid_b = -1;
+    double volume_mm3 = 0.0;
+};
+
+struct StepAssemblySummary {
+    bool is_assembly = false;
+    std::string root_product;
+    int nauo_edges = 0;
+    int total_leaf_instances = 0;
+    std::vector<StepAssemblyComponent> leaf_components;
+    std::vector<StepInterference> interferences;
+};
+
+struct StepNurbsSummary {
+    int nurbs_face_count = 0;
+    int freeform_analytic_face_count = 0; // revolution, extrusion, torus, sphere, cone
+    int degenerate_nurbs_faces = 0;
+    double freeform_surface_area_mm2 = 0.0;
+};
+
 struct StepGeometrySummary {
     bool loaded = false;
     std::string step_path;
@@ -56,6 +83,8 @@ struct StepGeometrySummary {
     std::vector<double> fillet_radii_mm;
     std::vector<StepPlanarDistance> planar_distances;
     StepPmiSummary pmi;
+    StepAssemblySummary assembly;
+    StepNurbsSummary nurbs;
     double parse_ms = 0.0;
     std::string error;
 };
@@ -64,13 +93,17 @@ class StepChecker {
 public:
     StepGeometrySummary inspect_step(const std::string& step_path) const;
 
-    // Cross-check extracted 2D PartSpec dimensions/features against 3D STEP B-Rep:
+    // Cross-check extracted 2D PartSpec dimensions/features/BOM/threads against 3D STEP B-Rep & PMI:
     //   STEP_001: Overall bounding envelope check
     //   STEP_002: Cylindrical diameter match (holes & bosses)
     //   STEP_003: Cylindrical pattern hole-count verification
     //   STEP_004: Parallel planar face-to-face linear distance verification
     //   STEP_005: Cylindrical blend / fillet radius verification
     //   STEP_006: Hole/pocket depth verification
+    //   STEP_007: Thread tap-drill / minor-diameter & thread depth verification (ASME B1.1 / ISO 261)
+    //   STEP_008: Freeform NURBS / B-Spline surface integrity & ProfileOfSurface verification
+    //   PMI_001..003: 3-way AP242 semantic PMI cross-verification
+    //   ASM_001..003: Multi-part STEP assembly NAUO BOM reconciliation & solid interference
     std::vector<fir::VerifyDiagnostic> verify_against_step(
         const fir::PartSpec& part,
         const StepGeometrySummary& geom,

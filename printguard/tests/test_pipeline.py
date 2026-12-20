@@ -15,7 +15,7 @@ REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "../.."))
 sys.path.insert(0, os.path.join(REPO_ROOT, "printguard/python"))
 
 from pdf_ingest import extract_vector_pdf_to_fir, ocr_crop_with_abstention, render_and_degrade_crop
-from pipeline import ASSIST_DB, verify_pdf_and_step
+from pipeline import ASSIST_DB, run_cpp_verifier, verify_pdf_and_step
 from raster_pipeline import degrade_full_page_scan, ingest_full_page_raster, render_pdf_page_to_gray
 from tc_dfm_extractor import check_extraction_consistency
 from vlm_gdt_extractor import _check_tile_occlusion, _parse_json_block
@@ -187,3 +187,55 @@ def test_vlm_tile_occlusion_and_json_parser():
     parsed, ok = _parse_json_block('<think>checking</think>\n```json\n{"defined_datums": ["A", "B"]}\n```')
     assert ok is True
     assert parsed["defined_datums"] == ["A", "B"]
+
+
+def test_b3_assembly_step_cli_reconciliation():
+    as1_stp = os.path.join(NIST_DIR, "as1-oc-214/as1-oc-214.stp")
+    assert os.path.exists(as1_stp)
+    clean_asm = {
+        "part_id": "AS1-CLI-CLEAN",
+        "bom_items": [
+            {"find_no": 1, "part_number": "plate", "nomenclature": "plate", "quantity": 1},
+            {"find_no": 2, "part_number": "rod", "nomenclature": "rod", "quantity": 1},
+            {"find_no": 3, "part_number": "l-bracket", "nomenclature": "l-bracket", "quantity": 2},
+            {"find_no": 4, "part_number": "bolt", "nomenclature": "bolt", "quantity": 6},
+            {"find_no": 5, "part_number": "nut", "nomenclature": "nut", "quantity": 8},
+        ],
+    }
+    rep_ok = run_cpp_verifier(clean_asm, step_path=as1_stp, assist_db=ASSIST_DB)
+    assert rep_ok["assembly_violations"] == 0
+
+    bad_asm = dict(clean_asm)
+    bad_asm["bom_items"] = [
+        {"find_no": 1, "part_number": "plate", "nomenclature": "plate", "quantity": 1},
+        {"find_no": 2, "part_number": "nut", "nomenclature": "nut", "quantity": 3},
+        {"find_no": 3, "part_number": "phantom-gasket", "nomenclature": "gasket", "quantity": 1},
+    ]
+    rep_bad = run_cpp_verifier(bad_asm, step_path=as1_stp, assist_db=ASSIST_DB)
+    rules = {d["rule_id"] for d in rep_bad["diagnostics"]}
+    assert "ASM_001" in rules and "ASM_002" in rules
+    assert rep_bad["assembly_violations"] >= 2
+
+
+def test_b4_custom_overlay_and_shop_rules_cli():
+    overlay = os.path.join(REPO_ROOT, "data/examples/aerospace_shop_overlay.json")
+    shop_rules = os.path.join(REPO_ROOT, "data/examples/aerospace_shop_rules.json")
+    part = {
+        "part_id": "B4-CLI-TEST",
+        "material_alloy": "AZ31B",
+        "material_family": "magnesium",
+        "bbox_mm": {"dx_mm": 620.0, "dy_mm": 200.0, "dz_mm": 100.0, "valid": True},
+        "dimensions": [
+            {"id": "R1", "dim_type": "Radius", "nominal": 0.5, "tol_plus": 0.01, "tol_minus": 0.01, "unit": "MM"}
+        ],
+        "mil_specs": [
+            {"id": "S1", "raw_code": "MIL-A-8625F", "canonical_code": "MIL-A-8625F", "status": "PointerCopied"},
+            {"id": "S2", "raw_code": "EX-PRIME-PASSIVATE-OLD", "canonical_code": "EX-PRIME-PASSIVATE-OLD", "status": "PointerCopied"},
+        ],
+    }
+    rep = run_cpp_verifier(part, assist_db=ASSIST_DB, custom_specs_path=overlay, shop_rules_path=shop_rules)
+    rules = {d["rule_id"] for d in rep["diagnostics"]}
+    assert {"SHOP_001", "SHOP_002", "SHOP_003", "SHOP_004", "SPEC_001"}.issubset(rules)
+    # MIL-A-8625F was waived ACTIVE by aerospace_shop_overlay.json (only EX-PRIME-PASSIVATE-OLD should trigger SPEC_001)
+    spec001_msgs = [d["message"] for d in rep["diagnostics"] if d["rule_id"] == "SPEC_001"]
+    assert len(spec001_msgs) == 1 and "EX-PRIME-PASSIVATE-OLD" in spec001_msgs[0]
