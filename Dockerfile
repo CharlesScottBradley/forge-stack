@@ -15,6 +15,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libocct-modeling-algorithms-dev \
     libocct-ocaf-dev \
     libocct-data-exchange-dev \
+    libfontconfig-dev \
     libtbb-dev \
     libz3-dev \
     libsqlite3-dev \
