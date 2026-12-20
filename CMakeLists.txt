@@ -36,6 +36,15 @@ find_path(Z3_INCLUDE_DIR NAMES z3++.h
     REQUIRED
 )
 
+# Support both standard CMake FindSQLite3 (SQLite::SQLite3) and Homebrew/config packages
+if(TARGET SQLite::SQLite3)
+    set(FORGE_SQLITE_TARGET SQLite::SQLite3)
+elseif(TARGET SQLite3::SQLite3)
+    set(FORGE_SQLITE_TARGET SQLite3::SQLite3)
+else()
+    set(FORGE_SQLITE_TARGET ${SQLite3_LIBRARIES})
+endif()
+
 # OpenCascade 7.8+ renamed TKSTEP -> TKDESTEP; support both Ubuntu 24.04 (OCCT 7.6) and macOS/modern Linux (OCCT 7.8+/7.9)
 if(TARGET TKDESTEP)
     set(OCCT_STEP_LIBS TKDESTEP)
@@ -73,7 +82,7 @@ target_include_directories(printguard_core SYSTEM PUBLIC
 
 target_link_libraries(printguard_core PUBLIC
     fir
-    SQLite3::SQLite3
+    ${FORGE_SQLITE_TARGET}
     ${Z3_LIB}
     ${OCCT_STEP_LIBS}
     TKXSBase
