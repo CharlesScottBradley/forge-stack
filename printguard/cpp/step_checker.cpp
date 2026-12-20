@@ -540,7 +540,7 @@ void bind_ap242_pmi_via_xde(const std::string& step_path, StepPmiSummary& pmi) {
 
             // Collect concrete TopoDS_Face bindings via XDE RefShapeLabel
             TDF_LabelSequence ref_first, ref_second;
-            XCAFDoc_DimTolTool::GetRefShapeLabel(lbl, ref_first, ref_second);
+            dt_tool->GetRefShapeLabel(lbl, ref_first, ref_second);
             int bound_faces = 0;
             std::set<std::string> face_types;
             for (Standard_Integer k = 1; k <= ref_first.Length(); ++k) {
@@ -557,7 +557,7 @@ void bind_ap242_pmi_via_xde(const std::string& step_path, StepPmiSummary& pmi) {
             // Resolve XDE datum labels referenced by this tolerance
             std::vector<std::string> xde_datums;
             TDF_LabelSequence d_labels;
-            if (XCAFDoc_DimTolTool::GetDatumWithObjectOfTolerLabels(lbl, d_labels)) {
+            if (dt_tool->GetDatumWithObjectOfTolerLabels(lbl, d_labels)) {
                 for (Standard_Integer k = 1; k <= d_labels.Length(); ++k) {
                     Handle(XCAFDoc_Datum) dat_attr;
                     if (d_labels.Value(k).FindAttribute(XCAFDoc_Datum::GetID(), dat_attr) && !dat_attr.IsNull()) {
