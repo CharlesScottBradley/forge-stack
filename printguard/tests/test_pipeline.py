@@ -42,7 +42,7 @@ def test_devcom_real_paired_tdps():
 def test_crop_abstention_zero_silent_hallucinations():
     clean_img = render_and_degrade_crop("MIL-PRF-8625 TYPE III", seed=1)
     r_clean = ocr_crop_with_abstention(clean_img)
-    assert r_clean["status"] == "PointerCopied"
+    assert r_clean["status"] == "PointerCopied", f"Unexpected abstain on clean crop: {r_clean}"
     assert r_clean["text"] == "MIL-PRF-8625 TYPE III"
 
     stained_img = render_and_degrade_crop("MIL-PRF-8625 TYPE III", seed=2, stain_occlusion=True, blur_sigma=1.2)

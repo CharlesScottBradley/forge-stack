@@ -36,6 +36,8 @@ jobs:
             nlohmann-json3-dev \
             libsdl2-dev \
             tesseract-ocr \
+            tesseract-ocr-eng \
+            fonts-liberation \
             fonts-dejavu-core \
             python3-venv \
             python3-pip
