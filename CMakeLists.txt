@@ -36,11 +36,11 @@ find_path(Z3_INCLUDE_DIR NAMES z3++.h
     REQUIRED
 )
 
-# Support both standard CMake FindSQLite3 (SQLite::SQLite3) and Homebrew/config packages
-if(TARGET SQLite::SQLite3)
-    set(FORGE_SQLITE_TARGET SQLite::SQLite3)
-elseif(TARGET SQLite3::SQLite3)
+# Support both CMake FindSQLite3 (SQLite3::SQLite3 preferred on newer CMake, SQLite::SQLite3 on Ubuntu 24.04)
+if(TARGET SQLite3::SQLite3)
     set(FORGE_SQLITE_TARGET SQLite3::SQLite3)
+elseif(TARGET SQLite::SQLite3)
+    set(FORGE_SQLITE_TARGET SQLite::SQLite3)
 else()
     set(FORGE_SQLITE_TARGET ${SQLite3_LIBRARIES})
 endif()

@@ -104,7 +104,7 @@ uv pip install --python .venv/bin/python mlx-vlm mlx mlx-lm pymupdf opencv-pytho
 sudo apt-get update && sudo apt-get install -y \
   build-essential cmake ninja-build pkg-config \
   libocct-foundation-dev libocct-modeling-data-dev libocct-modeling-algorithms-dev libocct-data-exchange-dev \
-  libz3-dev libsqlite3-dev nlohmann-json3-dev libsdl2-dev tesseract-ocr python3-venv python3-pip
+  libtbb-dev libz3-dev libsqlite3-dev nlohmann-json3-dev libsdl2-dev tesseract-ocr python3-venv python3-pip
 python3 -m venv .venv
 .venv/bin/pip install pymupdf opencv-python-headless pillow scipy numpy pytest
 ```

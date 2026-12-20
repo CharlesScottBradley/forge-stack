@@ -14,6 +14,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libocct-modeling-data-dev \
     libocct-modeling-algorithms-dev \
     libocct-data-exchange-dev \
+    libtbb-dev \
     libz3-dev \
     libsqlite3-dev \
     nlohmann-json3-dev \
