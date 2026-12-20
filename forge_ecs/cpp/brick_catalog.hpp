@@ -20,6 +20,8 @@ struct CatalogBrick {
     double max_tol_capability_mm = 0.05;
     double power_supply_kva = 0.0;   // >0 only for Power_Drop utility bus bricks
     int buffer_capacity_parts = 0;   // >0 only for Buffer_Rack bricks
+    int batch_size = 1;              // >1 for batch processes (HeatTreat_Oven, SandCast_Furnace, CT_Scanner)
+    double max_batch_wait_min = 0.0; // Max wait before flushing a partial furnace/NDT batch
     bool supports_rework = false;
     bool supports_npi = false;
 };

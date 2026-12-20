@@ -1,0 +1,50 @@
+{
+  "_comment": "EXAMPLE Navy SUBSAFE Level I and prime-contractor custom spec overlay for PrintGuard (--custom-specs). Demonstrates layering program-specific NAVSEA traceability, casting NDT, and customer process specs over the read-only DLA ASSIST database without modifying assist_specs.db.",
+  "overlay_name": "EXAMPLE_NAVY_SUBSAFE_LEVEL1_OVERLAY",
+  "specs": [
+    {
+      "canonical_code": "EX-SUBSAFE-LEVEL1-CMTR",
+      "title": "Example SUBSAFE Level I Material Traceability and Certified Mill Test Report",
+      "status": "ACTIVE",
+      "superseded_by": "",
+      "category": "quality",
+      "allowed_materials": "steel,stainless,nickel,copper,titanium",
+      "process_type": "CMM_Inspect",
+      "nadcap_required": true,
+      "notes": "Example Level I heat-lot traceability and chemical/mechanical verification overlay."
+    },
+    {
+      "canonical_code": "EX-SUBSAFE-CASTING-RT",
+      "title": "Example Navy HY-80/HY-100 Casting 100% Radiographic Inspection (Tech Pub 271/278)",
+      "status": "ACTIVE",
+      "superseded_by": "",
+      "category": "ndt",
+      "allowed_materials": "steel,stainless,nickel,copper",
+      "process_type": "NDT_Radiography",
+      "nadcap_required": true,
+      "notes": "Example submarine structural casting radiographic and weld-repair acceptance overlay."
+    },
+    {
+      "canonical_code": "EX-PRIME-STP-PASSIVATE",
+      "title": "Example Prime Contractor Stainless Passivation Process Spec",
+      "status": "ACTIVE",
+      "superseded_by": "",
+      "category": "finish",
+      "allowed_materials": "stainless",
+      "process_type": "Passivation",
+      "nadcap_required": true,
+      "notes": "Example prime-specific process standard layered via --custom-specs."
+    },
+    {
+      "canonical_code": "EX-PRIME-LEGACY-NDT",
+      "title": "Example Legacy Prime NDT Specification (Replaced by NAVSEA 271)",
+      "status": "SUPERSEDED",
+      "superseded_by": "NAVSEA T9074-AS-GIB-010/271",
+      "category": "ndt",
+      "allowed_materials": "all",
+      "process_type": "NDT_Radiography",
+      "nadcap_required": true,
+      "notes": "Example superseded prime NDT specification."
+    }
+  ]
+}

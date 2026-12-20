@@ -6,6 +6,7 @@
 #include <limits>
 #include <map>
 #include <numeric>
+#include <queue>
 #include <thread>
 
 namespace forge_ecs {
@@ -82,6 +83,10 @@ struct StationSoA {
     std::vector<double> next_fail_min;
     std::vector<double> total_wait_min;
     std::vector<int> jobs_done;
+    std::vector<int> last_part_idx;
+    std::vector<int> batch_size;
+    std::vector<double> max_batch_wait_min;
+    std::vector<int> buffer_cap;
 
     // Fast lookup table: BrickClass -> list of station indices
     std::vector<int> class_stations[18];
@@ -95,6 +100,31 @@ struct JobOrder {
     int part_idx = 0;
     uint8_t is_npi = 0;
     uint8_t bad_vendor_lot = 0;
+};
+
+constexpr uint16_t kReworkOp = 0xFFFF;
+
+struct SimEvent {
+    double time_min = 0.0;
+    uint32_t job_idx = 0;
+    uint16_t op_idx = 0;
+    uint8_t is_batch_flush = 0;
+    int16_t batch_station = -1;
+
+    bool operator>(const SimEvent& o) const {
+        if (time_min != o.time_min) return time_min > o.time_min;
+        if (is_batch_flush != o.is_batch_flush) return is_batch_flush > o.is_batch_flush;
+        if (job_idx != o.job_idx) return job_idx > o.job_idx;
+        return op_idx > o.op_idx;
+    }
+};
+
+struct BatchMember {
+    uint32_t job_idx = 0;
+    uint16_t op_idx = 0;
+    double arr_min = 0.0;
+    double base_proc_min = 0.0;
+    double setup_min = 0.0;
 };
 
 CatalogBrick resolve_cb(const fir::PlacedBrick& pb, const BrickCatalog& cat) {
@@ -166,10 +196,16 @@ SimResult simulate_factory(
     soa.next_fail_min.assign(n_st, 1e18);
     soa.total_wait_min.assign(n_st, 0.0);
     soa.jobs_done.assign(n_st, 0);
+    soa.last_part_idx.assign(n_st, -1);
+    soa.batch_size.assign(n_st, 1);
+    soa.max_batch_wait_min.assign(n_st, 0.0);
+    soa.buffer_cap.assign(n_st, std::max(1, cfg.default_local_buffer_parts));
 
     FastRng rng(cfg.seed ^ (static_cast<uint64_t>(crisis.type) * 0x9e3779b97f4a7c15ULL));
 
     std::vector<int> prod_indices;
+    int total_rack_buffer_parts = 0;
+    int operator_station_count = 0;
     for (size_t i = 0; i < n_st; ++i) {
         const auto& pb = fg.bricks[i];
         CatalogBrick cb = resolve_cb(pb, catalog);
@@ -186,6 +222,14 @@ SimResult simulate_factory(
         soa.hourly_opex.push_back(cb.spec.hourly_opex_usd);
         soa.capex_usd.push_back(cb.spec.capex_usd);
         soa.power_kva.push_back(cb.spec.power_kva);
+        soa.batch_size[i] = std::max(1, cb.batch_size);
+        soa.max_batch_wait_min[i] = cb.max_batch_wait_min;
+        if (pb.brick_class == fir::BrickClass::Buffer_Rack) {
+            total_rack_buffer_parts += std::max(0, cb.buffer_capacity_parts);
+        }
+        if (pb.brick_class == fir::BrickClass::Operator_Station) {
+            operator_station_count++;
+        }
         uint8_t npi_flag = (pb.is_npi_fastline || pb.brick_class == fir::BrickClass::NPI_FastLine) ? 1 : 0;
         uint8_t rew_flag = (pb.is_rework_offramp || pb.brick_class == fir::BrickClass::Rework_OffRamp) ? 1 : 0;
         soa.is_npi.push_back(npi_flag);
@@ -208,6 +252,14 @@ SimResult simulate_factory(
                 prod_indices.push_back(static_cast<int>(i));
             }
         }
+    }
+
+    // Allocate Kardex AS/RS Buffer_Rack WIP capacity evenly across active production stations
+    int extra_buf_per_st = (!prod_indices.empty() && total_rack_buffer_parts > 0)
+                               ? std::max(1, total_rack_buffer_parts / static_cast<int>(prod_indices.size()))
+                               : 0;
+    for (size_t i = 0; i < n_st; ++i) {
+        soa.buffer_cap[i] = std::max(1, cfg.default_local_buffer_parts + extra_buf_per_st);
     }
 
     // Mark crisis offline machines deterministically across serial production stations
@@ -294,52 +346,327 @@ SimResult simulate_factory(
         }
     }
 
-    // Helper: schedule one operation on the earliest-available eligible station
-    auto dispatch_op = [&](const std::vector<int>& candidates, double arrival_min, double base_proc_min, double prev_x, double prev_y, bool has_prev, int& chosen_st) -> double {
-        if (candidates.empty()) {
-            chosen_st = -1;
-            // Missing required station class => catastrophic subcontract/wait penalty
-            return arrival_min + base_proc_min * 6.0 + 480.0;
-        }
+    // Shared operator pool tokens (Operator_Station bricks * operators_per_station; min 1 token fallback)
+    int n_op_tokens = std::max(1, (operator_station_count > 0 ? operator_station_count : 1) * std::max(1, cfg.operators_per_station));
+    std::vector<double> op_tokens_free_at(static_cast<size_t>(n_op_tokens), 0.0);
 
+    auto acquire_operator = [&](double ready_t, double duration_min) -> double {
+        if (!cfg.enable_operator_pool || duration_min <= 1e-6) return ready_t;
+        size_t best_op = 0;
+        double best_t = op_tokens_free_at[0];
+        for (size_t k = 1; k < op_tokens_free_at.size(); ++k) {
+            if (op_tokens_free_at[k] < best_t) {
+                best_t = op_tokens_free_at[k];
+                best_op = k;
+            }
+        }
+        double op_start = std::max(ready_t, best_t);
+        if (op_start > ready_t + 1e-6) {
+            res.operator_wait_min += (op_start - ready_t);
+        }
+        op_tokens_free_at[best_op] = op_start + duration_min;
+        return op_start;
+    };
+
+    // Per-station active/queued finish times (min-heap) for finite WIP buffer blocking-after-service
+    using MinDoublePQ = std::priority_queue<double, std::vector<double>, std::greater<double>>;
+    std::vector<MinDoublePQ> station_in_flight(n_st);
+
+    // Per-station batch accumulation queues for HeatTreat_Oven, SandCast_Furnace, CT_Scanner
+    std::vector<std::vector<BatchMember>> batch_queues(n_st);
+
+    // Per-job lightweight SoA routing state
+    const size_t n_jobs = jobs.size();
+    std::vector<double> job_prev_x(n_jobs, 0.0);
+    std::vector<double> job_prev_y(n_jobs, 0.0);
+    std::vector<int> job_prev_st(n_jobs, -1);
+    std::vector<uint8_t> job_has_prev(n_jobs, 0);
+
+    // Global chronological Discrete Event Queue (strictly non-decreasing time_min -> zero priority inversion)
+    std::priority_queue<SimEvent, std::vector<SimEvent>, std::greater<SimEvent>> ev_pq;
+    for (size_t j = 0; j < n_jobs; ++j) {
+        res.annual_material_usd += part_demands[jobs[j].part_idx].raw_material_usd;
+        ev_pq.push(SimEvent{jobs[j].release_min, static_cast<uint32_t>(j), 0, 0, -1});
+    }
+
+    // Helper: select best candidate station considering availability, crisis window, AND sequence-dependent SKU changeover
+    auto select_station = [&](const std::vector<int>& candidates, double arrival_min, int part_idx, double setup_min, bool is_npi_override) -> int {
         int best_st = candidates[0];
-        double best_start = std::numeric_limits<double>::infinity();
+        double best_eff_start = std::numeric_limits<double>::infinity();
         double best_busy = std::numeric_limits<double>::infinity();
-        bool any_online = false;
 
         for (int st : candidates) {
             bool down_crisis = (soa.offline_in_crisis[st] && arrival_min >= crisis_start_min && arrival_min <= crisis_end_min);
-            if (!down_crisis) any_online = true;
             double avail = soa.free_at_min[st];
-            if (down_crisis) {
-                avail = std::max(avail, crisis_end_min);
-            }
+            if (down_crisis) avail = std::max(avail, crisis_end_min);
             double start = std::max(arrival_min, avail);
-            // Earliest start time, tie-broken by lowest cumulative busy time (balanced MES spindle dispatch)
-            if (start < best_start - 1e-6 || (std::abs(start - best_start) <= 1e-6 && soa.busy_min[st] < best_busy)) {
-                best_start = start;
+            // Family-grouping dispatch: favor a station already set up for part_idx to avoid changeover
+            double chg = 0.0;
+            if (cfg.enable_changeovers && setup_min > 0.0 && !is_npi_override) {
+                if (soa.last_part_idx[st] != part_idx) chg = setup_min;
+            }
+            double eff_ready = start + chg;
+            if (eff_ready < best_eff_start - 1e-6 || (std::abs(eff_ready - best_eff_start) <= 1e-6 && soa.busy_min[st] < best_busy)) {
+                best_eff_start = eff_ready;
                 best_busy = soa.busy_min[st];
                 best_st = st;
             }
         }
-        (void)any_online;
+        return best_st;
+    };
 
-        // Material handling transport time from previous station
+    // Helper: enforce finite WIP buffer_capacity_parts (blocking-after-service on upstream station)
+    auto apply_wip_buffer = [&](int st, int prev_st, double arr_t) -> double {
+        if (!cfg.enable_wip_blocking) return arr_t;
+        auto& q = station_in_flight[st];
+        while (!q.empty() && q.top() <= arr_t + 1e-6) {
+            q.pop();
+        }
+        int cap = std::max(1, soa.buffer_cap[st]);
+        double unblocked_t = arr_t;
+        if (static_cast<int>(q.size()) >= cap) {
+            unblocked_t = q.top();
+            q.pop();
+            if (unblocked_t > arr_t + 1e-6) {
+                res.blocked_events++;
+                res.total_blocked_min += (unblocked_t - arr_t);
+                if (prev_st >= 0) {
+                    soa.free_at_min[prev_st] = std::max(soa.free_at_min[prev_st], unblocked_t);
+                }
+            }
+        }
+        return unblocked_t;
+    };
+
+    // Helper: advance job after completing op_idx at finish_t
+    auto enqueue_next_or_complete = [&](uint32_t j_idx, uint16_t op_idx, double finish_t, int chosen_st) {
+        const auto& job = jobs[j_idx];
+        const auto& dag = fg.target_parts[job.part_idx];
+        const auto& dem = part_demands[job.part_idx];
+
+        if (chosen_st >= 0) {
+            job_prev_x[j_idx] = soa.x_m[chosen_st];
+            job_prev_y[j_idx] = soa.y_m[chosen_st];
+            job_prev_st[j_idx] = chosen_st;
+            job_has_prev[j_idx] = 1;
+        }
+
+        if (op_idx == kReworkOp) {
+            // Rework finished -> complete job
+            res.total_jobs_completed++;
+            double flow_active_min = std::max(1.0, finish_t - job.release_min);
+            total_wip_min_area += flow_active_min;
+            lead_times_hr.push_back(active_min_to_wall_hours(flow_active_min, active_hrs_per_day));
+            if (finish_t <= job.due_min) {
+                res.on_time_jobs++;
+            } else {
+                res.annual_penalty_usd += dem.late_penalty_usd;
+            }
+            return;
+        }
+
+        if (static_cast<size_t>(op_idx) + 1 < dag.nodes.size()) {
+            ev_pq.push(SimEvent{finish_t, j_idx, static_cast<uint16_t>(op_idx + 1), 0, -1});
+            return;
+        }
+
+        // Last operation completed -> Quality / Inspection / Rework Freeway Off-Ramp gate
+        double rew_prob = dem.base_rework_prob;
+        if (job.bad_vendor_lot) rew_prob *= cfg.vendor_batch_rework_mult;
+        if (crisis.type == CrisisType::VendorBatchStorm && finish_t >= crisis_start_min && finish_t <= crisis_end_min) {
+            rew_prob *= std::max(1.0, crisis.rework_multiplier);
+        }
+        rew_prob = std::min(0.65, rew_prob);
+
+        double u_qual = rng.uniform01();
+        if (u_qual < dem.unrecoverable_scrap_prob) {
+            res.total_jobs_scrapped++;
+            res.annual_penalty_usd += dem.scrap_cost_usd;
+        } else if (u_qual < dem.unrecoverable_scrap_prob + rew_prob) {
+            res.total_jobs_reworked++;
+            ev_pq.push(SimEvent{finish_t, j_idx, kReworkOp, 0, -1});
+        } else {
+            res.total_jobs_completed++;
+            double flow_active_min = std::max(1.0, finish_t - job.release_min);
+            total_wip_min_area += flow_active_min;
+            lead_times_hr.push_back(active_min_to_wall_hours(flow_active_min, active_hrs_per_day));
+            if (finish_t <= job.due_min) {
+                res.on_time_jobs++;
+            } else {
+                res.annual_penalty_usd += dem.late_penalty_usd;
+            }
+        }
+    };
+
+    // Helper: execute one batch cycle on a furnace / heat-treat / NDT station
+    auto flush_batch_station = [&](int st, double trigger_t) {
+        auto& bq = batch_queues[st];
+        if (bq.empty()) return;
+
+        double max_proc = 1.0;
+        double max_setup = 0.0;
+        for (const auto& bm : bq) {
+            max_proc = std::max(max_proc, bm.base_proc_min);
+            max_setup = std::max(max_setup, bm.setup_min);
+        }
+
+        double start_t = std::max(trigger_t, soa.free_at_min[st]);
+        if (soa.offline_in_crisis[st] && start_t >= crisis_start_min && start_t < crisis_end_min) {
+            start_t = crisis_end_min;
+        }
+        double setup_m = (cfg.enable_changeovers && soa.last_part_idx[st] != jobs[bq.front().job_idx].part_idx) ? max_setup : 0.0;
+        if (setup_m > 0.0) {
+            start_t = acquire_operator(start_t, setup_m);
+            res.total_changeover_min += setup_m;
+            res.changeover_count++;
+            soa.last_part_idx[st] = jobs[bq.front().job_idx].part_idx;
+        }
+
+        double proc_min = (max_proc / soa.speed_mult[st]) * (cfg.deterministic_cycle ? 1.0 : rng.cycle_jitter());
+        double finish_t = start_t + setup_m + proc_min;
+
+        if (cfg.enable_breakdowns && start_t >= soa.next_fail_min[st]) {
+            double repair = rng.exp_sample(soa.mttr_min[st]);
+            soa.down_min[st] += repair;
+            finish_t += repair;
+            soa.next_fail_min[st] = finish_t + rng.exp_sample(soa.mtbf_min[st]);
+        }
+
+        soa.free_at_min[st] = finish_t;
+        soa.busy_min[st] += (setup_m + proc_min);
+        res.batches_processed++;
+
+        std::vector<BatchMember> fired = std::move(bq);
+        bq.clear();
+        for (const auto& bm : fired) {
+            soa.jobs_done[st] += 1;
+            soa.total_wait_min[st] += std::max(0.0, start_t - bm.arr_min);
+            if (cfg.record_trace) {
+                res.op_trace.push_back({static_cast<int>(bm.job_idx), jobs[bm.job_idx].part_idx, static_cast<int>(bm.op_idx), st, bm.arr_min, start_t, finish_t});
+            }
+            enqueue_next_or_complete(bm.job_idx, bm.op_idx, finish_t, st);
+        }
+    };
+
+    // Main global chronological Discrete Event Simulation loop
+    while (!ev_pq.empty()) {
+        SimEvent ev = ev_pq.top();
+        ev_pq.pop();
+
+        if (ev.is_batch_flush) {
+            if (ev.batch_station >= 0 && ev.batch_station < static_cast<int>(n_st)) {
+                flush_batch_station(ev.batch_station, ev.time_min);
+            }
+            continue;
+        }
+
+        const uint32_t j_idx = ev.job_idx;
+        const auto& job = jobs[j_idx];
+        const auto& dag = fg.target_parts[job.part_idx];
+        const double arrival_min = ev.time_min;
+
+        // Resolve candidate stations, base processing time, and sequence-dependent setup time
+        const std::vector<int>* cands_ptr = nullptr;
+        double base_proc_min = 1.0;
+        double setup_min = 0.0;
+        bool is_npi_route = false;
+
+        if (ev.op_idx == kReworkOp) {
+            if (!soa.rework_stations.empty()) {
+                cands_ptr = &soa.rework_stations;
+                base_proc_min = cfg.rework_cycle_min;
+                setup_min = 5.0;
+            } else {
+                const auto& hmc = soa.class_stations[static_cast<int>(fir::BrickClass::HMC_5Axis)];
+                const auto& vmc = soa.class_stations[static_cast<int>(fir::BrickClass::VMC_3Axis)];
+                cands_ptr = !hmc.empty() ? &hmc : &vmc;
+                base_proc_min = cfg.rework_cycle_min;
+                setup_min = cfg.main_line_rework_penalty_min;
+            }
+        } else {
+            const auto& node = dag.nodes[ev.op_idx];
+            base_proc_min = std::max(1.0, node.est_cycle_time_min);
+            setup_min = std::max(0.0, node.est_setup_time_min);
+
+            if (job.is_npi && !soa.npi_stations.empty() &&
+                (node.required_brick == fir::BrickClass::HMC_5Axis ||
+                 node.required_brick == fir::BrickClass::VMC_3Axis ||
+                 node.required_brick == fir::BrickClass::TurnMill_Cell ||
+                 node.required_brick == fir::BrickClass::LPBF_Printer)) {
+                cands_ptr = &soa.npi_stations;
+                is_npi_route = true;
+                setup_min = node.est_setup_time_min * 0.35; // Quick-change zero-point fixture on NPI cell
+            } else {
+                if (job.is_npi && ev.op_idx == 0 && soa.npi_stations.empty()) {
+                    setup_min += cfg.npi_preempt_setup_min;
+                }
+                int cidx = static_cast<int>(node.required_brick);
+                cands_ptr = (cidx >= 0 && cidx < 18) ? &soa.class_stations[cidx] : &soa.class_stations[1];
+            }
+        }
+
+        if (!cands_ptr || cands_ptr->empty()) {
+            // Missing required station class => heavy subcontract/wait penalty
+            double finish_t = arrival_min + base_proc_min * 6.0 + 480.0;
+            enqueue_next_or_complete(j_idx, ev.op_idx, finish_t, -1);
+            continue;
+        }
+
+        int best_st = select_station(*cands_ptr, arrival_min, job.part_idx, setup_min, is_npi_route);
+
+        // AGV / material handling travel time from previous station
         double travel_min = 0.0;
-        if (has_prev) {
-            double dist_m = std::abs(soa.x_m[best_st] - prev_x) + std::abs(soa.y_m[best_st] - prev_y);
+        if (job_has_prev[j_idx]) {
+            double dist_m = std::abs(soa.x_m[best_st] - job_prev_x[j_idx]) + std::abs(soa.y_m[best_st] - job_prev_y[j_idx]);
             travel_min = dist_m / std::max(5.0, cfg.agv_speed_m_per_min);
         }
         double arr_with_travel = arrival_min + travel_min;
-        double start_t = std::max(arr_with_travel, soa.free_at_min[best_st]);
+
+        // Multi-part batch accumulation for HeatTreat_Oven, SandCast_Furnace, CT_Scanner
+        if (cfg.enable_batching && ev.op_idx != kReworkOp && soa.batch_size[best_st] > 1) {
+            auto& bq = batch_queues[best_st];
+            bool was_empty = bq.empty();
+            bq.push_back(BatchMember{j_idx, ev.op_idx, arr_with_travel, base_proc_min, setup_min});
+            if (static_cast<int>(bq.size()) >= soa.batch_size[best_st]) {
+                flush_batch_station(best_st, arr_with_travel);
+            } else if (was_empty) {
+                double flush_t = arr_with_travel + std::max(10.0, soa.max_batch_wait_min[best_st]);
+                ev_pq.push(SimEvent{flush_t, 0, 0, 1, static_cast<int16_t>(best_st)});
+            }
+            continue;
+        }
+
+        // Finite WIP buffer check (blocking-after-service if station input buffer is full)
+        double arr_after_buf = apply_wip_buffer(best_st, job_prev_st[j_idx], arr_with_travel);
+
+        double start_t = std::max(arr_after_buf, soa.free_at_min[best_st]);
         if (soa.offline_in_crisis[best_st] && start_t >= crisis_start_min && start_t < crisis_end_min) {
             start_t = crisis_end_min;
         }
 
-        double proc_min = (base_proc_min / soa.speed_mult[best_st]) * (cfg.deterministic_cycle ? 1.0 : rng.cycle_jitter());
-        double finish_t = start_t + proc_min;
+        // Sequence-dependent SKU changeover (0 min on consecutive same-SKU runs, full setup on SKU switch)
+        double chg_min = 0.0;
+        if (cfg.enable_changeovers && setup_min > 0.0) {
+            if (soa.last_part_idx[best_st] != job.part_idx) {
+                chg_min = setup_min;
+            }
+        }
 
-        // Stochastic breakdown check during active machining
+        double proc_min = (base_proc_min / soa.speed_mult[best_st]) * (cfg.deterministic_cycle ? 1.0 : rng.cycle_jitter());
+
+        // Shared operator pool contention for setups and manual Operator_Station work
+        if (chg_min > 0.0) {
+            start_t = acquire_operator(start_t, chg_min);
+            res.total_changeover_min += chg_min;
+            res.changeover_count++;
+            soa.last_part_idx[best_st] = job.part_idx;
+        } else if (soa.brick_class[best_st] == fir::BrickClass::Operator_Station) {
+            start_t = acquire_operator(start_t, proc_min);
+        }
+
+        double finish_t = start_t + chg_min + proc_min;
+
+        // Stochastic breakdown check during active operation
         if (cfg.enable_breakdowns && start_t >= soa.next_fail_min[best_st]) {
             double repair = rng.exp_sample(soa.mttr_min[best_st]);
             soa.down_min[best_st] += repair;
@@ -349,91 +676,26 @@ SimResult simulate_factory(
 
         double wait_m = std::max(0.0, start_t - arr_with_travel);
         soa.free_at_min[best_st] = finish_t;
-        soa.busy_min[best_st] += proc_min;
+        soa.busy_min[best_st] += (chg_min + proc_min);
         soa.total_wait_min[best_st] += wait_m;
         soa.jobs_done[best_st] += 1;
-        chosen_st = best_st;
-        return finish_t;
-    };
-
-    // Main cache-hot SoA DES execution loop
-    for (const auto& job : jobs) {
-        const auto& dag = fg.target_parts[job.part_idx];
-        const auto& dem = part_demands[job.part_idx];
-
-        double t_cur = job.release_min;
-        double prev_x = 0.0, prev_y = 0.0;
-        bool has_prev = false;
-        bool scrapped = false;
-        res.annual_material_usd += dem.raw_material_usd;
-
-        for (size_t op_i = 0; op_i < dag.nodes.size(); ++op_i) {
-            const auto& node = dag.nodes[op_i];
-            double proc_m = std::max(1.0, node.est_cycle_time_min) + (op_i == 0 ? node.est_setup_time_min * 0.08 : 0.0);
-
-            int chosen_st = -1;
-            if (job.is_npi && !soa.npi_stations.empty() &&
-                (node.required_brick == fir::BrickClass::HMC_5Axis ||
-                 node.required_brick == fir::BrickClass::VMC_3Axis ||
-                 node.required_brick == fir::BrickClass::TurnMill_Cell ||
-                 node.required_brick == fir::BrickClass::LPBF_Printer)) {
-                // Route onto physically isolated NPI Fast-Line (zero disruption to serial fleet)
-                t_cur = dispatch_op(soa.npi_stations, t_cur, proc_m + node.est_setup_time_min * 0.25, prev_x, prev_y, has_prev, chosen_st);
-            } else {
-                // If NPI job hits serial fleet without isolated NPI line, incur changeover preemption penalty
-                if (job.is_npi && op_i == 0 && soa.npi_stations.empty()) {
-                    proc_m += cfg.npi_preempt_setup_min;
-                }
-                int cidx = static_cast<int>(node.required_brick);
-                const auto& cands = (cidx >= 0 && cidx < 18) ? soa.class_stations[cidx] : soa.class_stations[1];
-                t_cur = dispatch_op(cands, t_cur, proc_m, prev_x, prev_y, has_prev, chosen_st);
-            }
-
-            if (chosen_st >= 0) {
-                prev_x = soa.x_m[chosen_st];
-                prev_y = soa.y_m[chosen_st];
-                has_prev = true;
-            }
+        if (cfg.enable_wip_blocking) {
+            station_in_flight[best_st].push(finish_t);
         }
 
-        // Quality / Inspection / Rework Freeway Off-Ramp logic
-        double rew_prob = dem.base_rework_prob;
-        if (job.bad_vendor_lot) rew_prob *= cfg.vendor_batch_rework_mult;
-        if (crisis.type == CrisisType::VendorBatchStorm && t_cur >= crisis_start_min && t_cur <= crisis_end_min) {
-            rew_prob *= std::max(1.0, crisis.rework_multiplier);
-        }
-        rew_prob = std::min(0.65, rew_prob);
-
-        double u_qual = rng.uniform01();
-        if (u_qual < dem.unrecoverable_scrap_prob) {
-            scrapped = true;
-            res.total_jobs_scrapped++;
-            res.annual_penalty_usd += dem.scrap_cost_usd;
-        } else if (u_qual < dem.unrecoverable_scrap_prob + rew_prob) {
-            res.total_jobs_reworked++;
-            int rew_st = -1;
-            if (!soa.rework_stations.empty()) {
-                // Clean Rework Freeway Off-Ramp: zero blockage of serial production stations!
-                t_cur = dispatch_op(soa.rework_stations, t_cur, cfg.rework_cycle_min, prev_x, prev_y, has_prev, rew_st);
-            } else {
-                // No off-ramp: rework clogs primary machining fleet + heavy re-fixture penalty!
-                const auto& fallback = !soa.class_stations[static_cast<int>(fir::BrickClass::HMC_5Axis)].empty()
-                                           ? soa.class_stations[static_cast<int>(fir::BrickClass::HMC_5Axis)]
-                                           : soa.class_stations[static_cast<int>(fir::BrickClass::VMC_3Axis)];
-                t_cur = dispatch_op(fallback, t_cur, cfg.rework_cycle_min + cfg.main_line_rework_penalty_min, prev_x, prev_y, has_prev, rew_st);
-            }
+        if (cfg.record_trace) {
+            res.op_trace.push_back({static_cast<int>(j_idx), job.part_idx, static_cast<int>(ev.op_idx), best_st, arr_with_travel, start_t, finish_t});
         }
 
-        if (!scrapped) {
-            res.total_jobs_completed++;
-            double flow_active_min = std::max(1.0, t_cur - job.release_min);
-            total_wip_min_area += flow_active_min;
-            lead_times_hr.push_back(active_min_to_wall_hours(flow_active_min, active_hrs_per_day));
-            if (t_cur <= job.due_min) {
-                res.on_time_jobs++;
-            } else {
-                res.annual_penalty_usd += dem.late_penalty_usd;
-            }
+        enqueue_next_or_complete(j_idx, ev.op_idx, finish_t, best_st);
+    }
+
+    // Flush any remaining partial furnace/NDT batches cleanly at end of simulation
+    for (size_t st = 0; st < n_st; ++st) {
+        if (!batch_queues[st].empty()) {
+            double last_t = 0.0;
+            for (const auto& bm : batch_queues[st]) last_t = std::max(last_t, bm.arr_min);
+            flush_batch_station(static_cast<int>(st), last_t);
         }
     }
 

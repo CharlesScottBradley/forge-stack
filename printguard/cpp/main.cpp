@@ -55,7 +55,9 @@ int main(int argc, char** argv) {
                 {"characteristic", fir::to_string(sg.characteristic)},
                 {"tolerance_mm", sg.tolerance_mm},
                 {"material_condition", fir::to_string(sg.material_condition)},
-                {"datums", sg.datums}
+                {"datums", sg.datums},
+                {"bound_face_count", sg.bound_face_count},
+                {"bound_face_types", sg.bound_face_types}
             });
         }
         nlohmann::json asm_comps = nlohmann::json::array();
@@ -85,6 +87,9 @@ int main(int argc, char** argv) {
             {"pmi", {
                 {"schema_name", g.pmi.schema_name},
                 {"unit_is_inch", g.pmi.unit_is_inch},
+                {"xde_parsed", g.pmi.xde_parsed},
+                {"xde_bound_gdt_count", g.pmi.xde_bound_gdt_count},
+                {"xde_bound_face_count", g.pmi.xde_bound_face_count},
                 {"geometric_tolerance_entities", g.pmi.geometric_tolerance_entities},
                 {"datum_feature_entities", g.pmi.datum_feature_entities},
                 {"dimensional_size_entities", g.pmi.dimensional_size_entities},

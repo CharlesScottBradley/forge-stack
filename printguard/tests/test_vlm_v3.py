@@ -162,3 +162,83 @@ def test_b2_openai_compat_local_server_parity_and_quarantine():
     finally:
         server.shutdown()
         server.server_close()
+
+
+def test_v31_honest_2d_only_inferred_scoping():
+    """Without a paired 3D STEP/AP242 model, surviving numeric slots must be tagged Inferred (not Verified)."""
+    part_spec = {
+        "schema_version": "0.1.0",
+        "part_id": "LEGACY_2D_SCAN",
+        "material_alloy": "6061-T6",
+        "material_family": "aluminum",
+        "unit_system": "MM",
+        "defined_datums": ["A", "B", "C"],
+        "dimensions": [
+            {
+                "id": "D1",
+                "dim_type": "Diameter",
+                "nominal": 25.0,
+                "tol_plus": 0.05,
+                "tol_minus": 0.05,
+                "unit": "MM",
+                "quantity": 1,
+                "is_basic": False,
+                "is_reference": False,
+                "target_feature_type": "CylinderHole",
+                "source_text": "25.0 +/- 0.05",
+                "confidence": 0.9,
+                "status": "Inferred",
+            }
+        ],
+        "gdt_frames": [
+            {
+                "id": "G1",
+                "characteristic": "Flatness",
+                "tolerance_val": 0.2,
+                "unit": "MM",
+                "diameter_zone": False,
+                "material_condition": "RFS",
+                "datums": [],
+                "target_feature_type": "Plane",
+                "source_text": "FLATNESS 0.2",
+                "confidence": 0.9,
+                "status": "Inferred",
+            },
+            {
+                "id": "G2_BAD_SYNTAX",
+                "characteristic": "Flatness",
+                "tolerance_val": 0.1,
+                "unit": "MM",
+                "diameter_zone": False,
+                "material_condition": "RFS",
+                "datums": [{"label": "A", "modifier": "RFS"}],  # Illegal Y145_001: form tolerance with datum
+                "target_feature_type": "Plane",
+                "source_text": "FLATNESS 0.1 A",
+                "confidence": 0.9,
+                "status": "Inferred",
+            },
+        ],
+        "mil_specs": [],
+        "weld_callouts": [],
+        "bom_items": [],
+        "notes": [],
+    }
+
+    # Case 1: 2D-only (step_path=None) -> illegal syntax is quarantined, surviving numeric slots stay Inferred
+    ver_2d = verify_and_filter_vlm_spec(part_spec, step_path=None, assist_db=ASSIST_DB)
+    assert ver_2d["has_3d_grounding"] is False
+    assert ver_2d["quarantined_gdt_count"] == 1
+    gdt_2d = {g["id"]: g["status"] for g in ver_2d["filtered_part_spec"]["gdt_frames"]}
+    assert gdt_2d["G1"] == "Inferred"
+    assert gdt_2d["G2_BAD_SYNTAX"] == "Abstained"
+    assert ver_2d["filtered_part_spec"]["dimensions"][0]["status"] == "Inferred"
+
+    # Case 2: Paired 3D STEP/AP242 (nist_ctc_01) -> matched Flatness 0.2 & Dia 25.0 upgrade to Verified
+    stp = os.path.join(NIST_DIR, "nist_pmi_step/NIST-PMI-STEP-Files/nist_ctc_01_asme1_ap242-e1.stp")
+    ver_3d = verify_and_filter_vlm_spec(part_spec, step_path=stp, assist_db=ASSIST_DB)
+    assert ver_3d["has_3d_grounding"] is True
+    assert ver_3d["quarantined_gdt_count"] == 1
+    gdt_3d = {g["id"]: g["status"] for g in ver_3d["filtered_part_spec"]["gdt_frames"]}
+    assert gdt_3d["G1"] == "Verified"
+    assert gdt_3d["G2_BAD_SYNTAX"] == "Abstained"
+    assert ver_3d["filtered_part_spec"]["dimensions"][0]["status"] == "Verified"

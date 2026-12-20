@@ -267,20 +267,24 @@ void test_ap242_semantic_pmi_3way(const std::string& repo_root) {
     REQUIRE(g.pmi.schema_name == "AP242");
     REQUIRE(g.pmi.embedded_datum_labels.size() == 3);
     REQUIRE(g.pmi.semantic_gdt.size() >= 6);
+    REQUIRE(g.pmi.xde_parsed);
+    REQUIRE(g.pmi.xde_bound_gdt_count >= 6);
+    REQUIRE(g.pmi.xde_bound_face_count >= 14);
 
-    // Clean 3-way match against NIST CTC-01 AP242 PMI
+    // Clean 3-way match against NIST CTC-01 AP242 PMI (Position 0.75 A B C is bound to 2 planar slot faces in XDE)
     auto p_ok = base_clean_part();
     p_ok.unit_system = fir::UnitSystem::MM;
     p_ok.defined_datums = {"A", "B", "C"};
     p_ok.gdt_frames = {
         {"F1", fir::GdtCharacteristic::Flatness, 0.2, fir::UnitSystem::MM, false, fir::MaterialCondition::RFS, {}, fir::FeatureType::Plane, "", false, 0.0, {}, "", 1.0, fir::SlotStatus::Verified, {}},
         {"F2", fir::GdtCharacteristic::Perpendicularity, 1.5, fir::UnitSystem::MM, false, fir::MaterialCondition::RFS, {{"A", fir::MaterialCondition::RFS}}, fir::FeatureType::Plane, "", false, 0.0, {}, "", 1.0, fir::SlotStatus::Verified, {}},
-        {"F3", fir::GdtCharacteristic::Position, 0.75, fir::UnitSystem::MM, true, fir::MaterialCondition::RFS, {{"A", fir::MaterialCondition::RFS}, {"B", fir::MaterialCondition::RFS}, {"C", fir::MaterialCondition::RFS}}, fir::FeatureType::CylinderHole, "", false, 0.0, {}, "", 1.0, fir::SlotStatus::Verified, {}},
+        {"F3", fir::GdtCharacteristic::Position, 0.75, fir::UnitSystem::MM, false, fir::MaterialCondition::RFS, {{"A", fir::MaterialCondition::RFS}, {"B", fir::MaterialCondition::RFS}, {"C", fir::MaterialCondition::RFS}}, fir::FeatureType::Plane, "", false, 0.0, {}, "", 1.0, fir::SlotStatus::Verified, {}},
     };
     auto d_ok = sc.verify_against_step(p_ok, g);
     REQUIRE(!has_rule(d_ok, "PMI_001"));
     REQUIRE(!has_rule(d_ok, "PMI_002"));
     REQUIRE(!has_rule(d_ok, "PMI_003"));
+    REQUIRE(!has_rule(d_ok, "PMI_004"));
 
     // PMI_001: 2D print introduces phantom Datum D absent from 3D AP242 PMI
     auto p_d = p_ok;
@@ -297,7 +301,29 @@ void test_ap242_semantic_pmi_3way(const std::string& repo_root) {
     p_c.gdt_frames.push_back({"F4", fir::GdtCharacteristic::Cylindricity, 0.1, fir::UnitSystem::MM, false, fir::MaterialCondition::RFS, {}, fir::FeatureType::CylinderHole, "", false, 0.0, {}, "", 1.0, fir::SlotStatus::Verified, {}});
     REQUIRE(has_rule(sc.verify_against_step(p_c, g), "PMI_003"));
 
-    std::cout << "[PASS] test_ap242_semantic_pmi_3way (NIST CTC-01 AP242 PMI_001..PMI_003 verified)\n";
+    // PMI_004: XDE TopoDS_Face surface-type contradiction (2D Flatness 0.2 claims CylinderHole, 3D XDE binds Plane)
+    auto p_face_bad = p_ok;
+    p_face_bad.gdt_frames[0].target_feature_type = fir::FeatureType::CylinderHole;
+    REQUIRE(has_rule(sc.verify_against_step(p_face_bad, g), "PMI_004"));
+
+    // PMI_004 on NIST CTC-02: Position 1.5 A B C binds 4 Cylinder faces in XDE (CylinderHole passes, Plane fails)
+    std::string ctc2 = repo_root + "/data/raw/nist-mbe-pmi/nist_pmi_step/NIST-PMI-STEP-Files/nist_ctc_02_asme1_ap242-e2.stp";
+    auto g2 = sc.inspect_step(ctc2);
+    REQUIRE(g2.loaded && g2.pmi.xde_parsed && g2.pmi.xde_bound_gdt_count >= 20 && g2.pmi.xde_bound_face_count >= 30);
+    auto p2_ok = base_clean_part();
+    p2_ok.unit_system = fir::UnitSystem::MM;
+    p2_ok.defined_datums = {"A", "B", "C"};
+    p2_ok.gdt_frames = {
+        {"F_POS", fir::GdtCharacteristic::Position, 1.5, fir::UnitSystem::MM, true, fir::MaterialCondition::RFS,
+         {{"A", fir::MaterialCondition::RFS}, {"B", fir::MaterialCondition::RFS}, {"C", fir::MaterialCondition::RFS}},
+         fir::FeatureType::CylinderHole, "", false, 0.0, {}, "", 1.0, fir::SlotStatus::Verified, {}}
+    };
+    REQUIRE(!has_rule(sc.verify_against_step(p2_ok, g2), "PMI_004"));
+    auto p2_bad = p2_ok;
+    p2_bad.gdt_frames[0].target_feature_type = fir::FeatureType::Plane;
+    REQUIRE(has_rule(sc.verify_against_step(p2_bad, g2), "PMI_004"));
+
+    std::cout << "[PASS] test_ap242_semantic_pmi_3way (NIST CTC-01/02 XDE face-bound PMI_001..PMI_004 verified)\n";
 }
 
 void test_weld_and_bom_validator() {

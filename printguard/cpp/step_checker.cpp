@@ -1,4 +1,5 @@
 #include "step_checker.hpp"
+#include "fir/json_io.hpp"
 
 #include <BRepAdaptor_Surface.hxx>
 #include <BRepAlgoAPI_Common.hxx>
@@ -9,13 +10,24 @@
 #include <GeomAbs_Shape.hxx>
 #include <GeomAbs_SurfaceType.hxx>
 #include <Message.hxx>
+#include <STEPCAFControl_Reader.hxx>
 #include <STEPControl_Reader.hxx>
+#include <TCollection_HAsciiString.hxx>
+#include <TDF_LabelSequence.hxx>
+#include <TDocStd_Document.hxx>
 #include <TopAbs_Orientation.hxx>
 #include <TopAbs_ShapeEnum.hxx>
 #include <TopExp_Explorer.hxx>
 #include <TopoDS.hxx>
 #include <TopoDS_Face.hxx>
 #include <TopoDS_Solid.hxx>
+#include <XCAFDimTolObjects_DatumObject.hxx>
+#include <XCAFDimTolObjects_GeomToleranceObject.hxx>
+#include <XCAFDoc_Datum.hxx>
+#include <XCAFDoc_DimTolTool.hxx>
+#include <XCAFDoc_DocumentTool.hxx>
+#include <XCAFDoc_GeomTolerance.hxx>
+#include <XCAFDoc_ShapeTool.hxx>
 #include <gp_Cylinder.hxx>
 #include <gp_Dir.hxx>
 #include <gp_Pln.hxx>
@@ -458,16 +470,184 @@ void parse_step_pmi_and_assembly(
     pmi.embedded_datum_labels.assign(dlabels.begin(), dlabels.end());
 }
 
+fir::GdtCharacteristic characteristic_from_xde_type(XCAFDimTolObjects_GeomToleranceType t) {
+    switch (t) {
+        case XCAFDimTolObjects_GeomToleranceType_Position: return fir::GdtCharacteristic::Position;
+        case XCAFDimTolObjects_GeomToleranceType_Flatness: return fir::GdtCharacteristic::Flatness;
+        case XCAFDimTolObjects_GeomToleranceType_Straightness: return fir::GdtCharacteristic::Straightness;
+        case XCAFDimTolObjects_GeomToleranceType_CircularityOrRoundness: return fir::GdtCharacteristic::Circularity;
+        case XCAFDimTolObjects_GeomToleranceType_Cylindricity: return fir::GdtCharacteristic::Cylindricity;
+        case XCAFDimTolObjects_GeomToleranceType_Perpendicularity: return fir::GdtCharacteristic::Perpendicularity;
+        case XCAFDimTolObjects_GeomToleranceType_Parallelism: return fir::GdtCharacteristic::Parallelism;
+        case XCAFDimTolObjects_GeomToleranceType_Angularity: return fir::GdtCharacteristic::Angularity;
+        case XCAFDimTolObjects_GeomToleranceType_ProfileOfSurface: return fir::GdtCharacteristic::ProfileOfSurface;
+        case XCAFDimTolObjects_GeomToleranceType_ProfileOfLine: return fir::GdtCharacteristic::ProfileOfLine;
+        case XCAFDimTolObjects_GeomToleranceType_CircularRunout: return fir::GdtCharacteristic::CircularRunout;
+        case XCAFDimTolObjects_GeomToleranceType_TotalRunout: return fir::GdtCharacteristic::TotalRunout;
+        case XCAFDimTolObjects_GeomToleranceType_Concentricity:
+        case XCAFDimTolObjects_GeomToleranceType_Coaxiality: return fir::GdtCharacteristic::Concentricity;
+        case XCAFDimTolObjects_GeomToleranceType_Symmetry: return fir::GdtCharacteristic::Symmetry;
+        default: return fir::GdtCharacteristic::Unknown;
+    }
+}
+
+void bind_ap242_pmi_via_xde(const std::string& step_path, StepPmiSummary& pmi) {
+    if (pmi.schema_name != "AP242") return;
+    try {
+        Handle(TDocStd_Document) doc = new TDocStd_Document("MDTV-XCAF");
+        STEPCAFControl_Reader caf_reader;
+        caf_reader.SetGDTMode(Standard_True);
+        caf_reader.SetNameMode(Standard_True);
+        if (caf_reader.ReadFile(step_path.c_str()) != IFSelect_RetDone) return;
+        if (!caf_reader.Transfer(doc)) return;
+
+        Handle(XCAFDoc_DimTolTool) dt_tool = XCAFDoc_DocumentTool::DimTolTool(doc->Main());
+        Handle(XCAFDoc_ShapeTool) sh_tool = XCAFDoc_DocumentTool::ShapeTool(doc->Main());
+        if (dt_tool.IsNull() || sh_tool.IsNull()) return;
+
+        pmi.xde_parsed = true;
+        TDF_LabelSequence tol_labels;
+        dt_tool->GetGeomToleranceLabels(tol_labels);
+
+        auto inspect_shape_faces = [](const TopoDS_Shape& s, int& face_cnt, std::set<std::string>& ftypes) {
+            if (s.IsNull()) return;
+            for (TopExp_Explorer ex(s, TopAbs_FACE); ex.More(); ex.Next()) {
+                face_cnt++;
+                BRepAdaptor_Surface surf(TopoDS::Face(ex.Current()), true);
+                GeomAbs_SurfaceType st = surf.GetType();
+                if (st == GeomAbs_Plane) ftypes.insert("Plane");
+                else if (st == GeomAbs_Cylinder) ftypes.insert("Cylinder");
+                else ftypes.insert("Freeform");
+            }
+        };
+
+        for (Standard_Integer idx = 1; idx <= tol_labels.Length(); ++idx) {
+            TDF_Label lbl = tol_labels.Value(idx);
+            Handle(XCAFDoc_GeomTolerance) gt_attr;
+            if (!lbl.FindAttribute(XCAFDoc_GeomTolerance::GetID(), gt_attr) || gt_attr.IsNull()) continue;
+            Handle(XCAFDimTolObjects_GeomToleranceObject) gt_obj = gt_attr->GetObject();
+            if (gt_obj.IsNull()) continue;
+
+            fir::GdtCharacteristic ch = characteristic_from_xde_type(gt_obj->GetType());
+            if (ch == fir::GdtCharacteristic::Unknown) continue;
+            std::string sem_name;
+            if (!gt_obj->GetSemanticName().IsNull()) {
+                sem_name = gt_obj->GetSemanticName()->ToCString();
+            }
+            // Note: STEPCAFControl_Reader converts length values into OCCT system units (mm by default)
+            double raw_val = gt_obj->GetValue();
+            double tol_mm = raw_val;
+
+            // Collect concrete TopoDS_Face bindings via XDE RefShapeLabel
+            TDF_LabelSequence ref_first, ref_second;
+            XCAFDoc_DimTolTool::GetRefShapeLabel(lbl, ref_first, ref_second);
+            int bound_faces = 0;
+            std::set<std::string> face_types;
+            for (Standard_Integer k = 1; k <= ref_first.Length(); ++k) {
+                inspect_shape_faces(sh_tool->GetShape(ref_first.Value(k)), bound_faces, face_types);
+            }
+            for (Standard_Integer k = 1; k <= ref_second.Length(); ++k) {
+                inspect_shape_faces(sh_tool->GetShape(ref_second.Value(k)), bound_faces, face_types);
+            }
+
+            if (bound_faces == 0) continue;
+            pmi.xde_bound_gdt_count++;
+            pmi.xde_bound_face_count += bound_faces;
+
+            // Resolve XDE datum labels referenced by this tolerance
+            std::vector<std::string> xde_datums;
+            TDF_LabelSequence d_labels;
+            if (XCAFDoc_DimTolTool::GetDatumWithObjectOfTolerLabels(lbl, d_labels)) {
+                for (Standard_Integer k = 1; k <= d_labels.Length(); ++k) {
+                    Handle(XCAFDoc_Datum) dat_attr;
+                    if (d_labels.Value(k).FindAttribute(XCAFDoc_Datum::GetID(), dat_attr) && !dat_attr.IsNull()) {
+                        Handle(XCAFDimTolObjects_DatumObject) dobj = dat_attr->GetObject();
+                        if (!dobj.IsNull() && !dobj->GetName().IsNull()) {
+                            std::string dn = dobj->GetName()->ToCString();
+                            // Normalize datum token (strip whitespace)
+                            std::string clean_dn;
+                            for (char c : dn) {
+                                if (std::isalnum(static_cast<unsigned char>(c))) {
+                                    clean_dn.push_back(static_cast<char>(std::toupper(static_cast<unsigned char>(c))));
+                                }
+                            }
+                            if (!clean_dn.empty()) xde_datums.push_back(clean_dn);
+                        }
+                    }
+                }
+            }
+
+            // Attach XDE face bindings onto matching semantic_gdt record:
+            // Pass 1: Exact AP242 semantic name + characteristic match (primary key)
+            bool attached = false;
+            if (!sem_name.empty()) {
+                for (auto& sg : pmi.semantic_gdt) {
+                    if (sg.characteristic == ch && sg.name == sem_name && sg.bound_face_count == 0) {
+                        sg.bound_face_count = bound_faces;
+                        sg.bound_face_types.assign(face_types.begin(), face_types.end());
+                        attached = true;
+                        break;
+                    }
+                }
+            }
+            // Pass 2: Match by characteristic + tolerance value (either mm or inch-scaled) + datum stack
+            if (!attached) {
+                for (auto& sg : pmi.semantic_gdt) {
+                    if (sg.characteristic != ch || sg.bound_face_count != 0) continue;
+                    bool tol_ok = (tol_mm <= 0.0) ||
+                                  (std::abs(sg.tolerance_mm - tol_mm) <= 0.02) ||
+                                  (pmi.unit_is_inch && std::abs(sg.tolerance_mm - tol_mm * 25.4) <= 0.02);
+                    bool drf_ok = xde_datums.empty() || sg.datums == xde_datums;
+                    if (tol_ok && drf_ok) {
+                        sg.bound_face_count = bound_faces;
+                        sg.bound_face_types.assign(face_types.begin(), face_types.end());
+                        attached = true;
+                        break;
+                    }
+                }
+            }
+            // Pass 3: Fallback match by characteristic + tolerance only (when XDE datum order differs)
+            if (!attached && tol_mm > 0.0) {
+                for (auto& sg : pmi.semantic_gdt) {
+                    if (sg.characteristic != ch || sg.bound_face_count != 0) continue;
+                    bool tol_ok = (std::abs(sg.tolerance_mm - tol_mm) <= 0.02) ||
+                                  (pmi.unit_is_inch && std::abs(sg.tolerance_mm - tol_mm * 25.4) <= 0.02);
+                    if (tol_ok) {
+                        sg.bound_face_count = bound_faces;
+                        sg.bound_face_types.assign(face_types.begin(), face_types.end());
+                        attached = true;
+                        break;
+                    }
+                }
+            }
+            if (!attached && tol_mm > 0.0) {
+                StepSemanticGdt sg;
+                sg.name = sem_name.empty() ? ("XDE_GDT_" + std::to_string(idx)) : sem_name;
+                sg.characteristic = ch;
+                sg.tolerance_mm = tol_mm;
+                sg.datums = std::move(xde_datums);
+                sg.bound_face_count = bound_faces;
+                sg.bound_face_types.assign(face_types.begin(), face_types.end());
+                pmi.semantic_gdt.push_back(std::move(sg));
+            }
+        }
+    } catch (...) {
+        // Keep Part-21 parsed PMI intact if an AP242 file has non-standard XDE entities
+    }
+}
+
 } // namespace
 
 StepGeometrySummary StepChecker::inspect_step(const std::string& step_path) const {
     auto t0 = std::chrono::steady_clock::now();
     StepGeometrySummary out;
     out.step_path = step_path;
-    parse_step_pmi_and_assembly(step_path, out.pmi, out.assembly);
 
-    // Suppress stray OCCT diagnostic text on stdout so CLI always emits clean JSON
+    // Suppress stray OCCT diagnostic text on stdout before any XDE/STEP reads so CLI always emits pure JSON
     Message::DefaultMessenger()->RemovePrinters(STANDARD_TYPE(Message_Printer));
+
+    parse_step_pmi_and_assembly(step_path, out.pmi, out.assembly);
+    bind_ap242_pmi_via_xde(step_path, out.pmi);
 
     STEPControl_Reader reader;
     IFSelect_ReturnStatus status = reader.ReadFile(step_path.c_str());
@@ -965,6 +1145,7 @@ std::vector<fir::VerifyDiagnostic> StepChecker::verify_against_step(
             bool drf_match_tol_drift = false;
             double nearest_pmi_tol = -1.0;
             double best_tol_err = 1e9;
+            const StepSemanticGdt* matched_sg = nullptr;
 
             for (const auto& sg : geom.pmi.semantic_gdt) {
                 if (sg.characteristic != gf.characteristic) continue;
@@ -973,7 +1154,11 @@ std::vector<fir::VerifyDiagnostic> StepChecker::verify_against_step(
                 bool same_drf = (sg.datums == gf_datums);
                 if (same_drf && err <= 0.015) {
                     exact_tol_and_drf = true;
-                    break;
+                    // Prefer an XDE face-bound match if multiple frames share characteristic + tol + DRF
+                    if (!matched_sg || sg.bound_face_count > matched_sg->bound_face_count) {
+                        matched_sg = &sg;
+                    }
+                    continue;
                 }
                 if (same_drf && err < best_tol_err) {
                     drf_match_tol_drift = true;
@@ -985,7 +1170,46 @@ std::vector<fir::VerifyDiagnostic> StepChecker::verify_against_step(
                 }
             }
 
-            if (exact_tol_and_drf) continue;
+            if (exact_tol_and_drf) {
+                // PMI_004: Verify 2D target feature type against XDE-bound 3D TopoDS_Face geometry
+                if (matched_sg && matched_sg->bound_face_count > 0 && !matched_sg->bound_face_types.empty()) {
+                    auto has_ft = [&](const std::string& t) {
+                        return std::find(matched_sg->bound_face_types.begin(), matched_sg->bound_face_types.end(), t) != matched_sg->bound_face_types.end();
+                    };
+                    bool conflict = false;
+                    if (gf.target_feature_type == fir::FeatureType::Plane && !has_ft("Plane")) {
+                        conflict = true;
+                    } else if ((gf.target_feature_type == fir::FeatureType::CylinderHole ||
+                                gf.target_feature_type == fir::FeatureType::CylinderBoss) &&
+                               !has_ft("Cylinder")) {
+                        conflict = true;
+                    } else if (gf.target_feature_type == fir::FeatureType::FreeformSurface &&
+                               !has_ft("Freeform")) {
+                        conflict = true;
+                    }
+                    if (conflict) {
+                        std::string ft_csv;
+                        for (size_t k = 0; k < matched_sg->bound_face_types.size(); ++k) {
+                            if (k > 0) ft_csv += ",";
+                            ft_csv += matched_sg->bound_face_types[k];
+                        }
+                        diags.push_back({
+                            "AP242_PMI_FACE_TYPE_CONFLICT",
+                            "PMI_004",
+                            "pmi_drift",
+                            fir::Severity::Error,
+                            "2D GD&T frame '" + gf.id + "' targets a " + fir::to_string(gf.target_feature_type) +
+                                ", but XDE-bound 3D STEP AP242 TopoDS_Face geometry is [" + ft_csv + "] (" +
+                                std::to_string(matched_sg->bound_face_count) + " bound face(s)).",
+                            "2D_target=" + fir::to_string(gf.target_feature_type) + ", 3D_XDE_faces=[" + ft_csv + "]",
+                            "Verify 2D leader attachment matches the B-Rep face bound in the 3D STEP AP242 PMI model.",
+                            "gdt_frames[" + std::to_string(i) + "]",
+                            gf.crop
+                        });
+                    }
+                }
+                continue;
+            }
 
             std::string fpath = "gdt_frames[" + std::to_string(i) + "]";
             if (drf_match_tol_drift) {

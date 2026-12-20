@@ -13,149 +13,153 @@
     "gate2b_all_dfm_within_capex": true,
     "gate2b_all_dfm_layouts_spatially_valid": true
   },
-  "total_bench_sec": 41.4,
+  "total_bench_sec": 44.87,
   "gate2a_cpp_core": {
     "baseline_sample": {
       "annual_material_usd": 477508.0,
-      "annual_opex_usd": 4422759.742464211,
-      "annual_penalty_usd": 12080.0,
-      "bottleneck_station": "HT_2 (SECO_VAC_HT_OVEN)",
-      "bottleneck_utilization": 0.07291385292290516,
-      "factory_oee": 0.04286148457093443,
-      "mean_lead_time_hours": 1.3066798468761331,
-      "mean_wip": 2.1264958084979413,
-      "on_time_jobs": 10155,
+      "annual_opex_usd": 4398699.105573655,
+      "annual_penalty_usd": 16060.0,
+      "batches_processed": 1090,
+      "blocked_events": 0,
+      "bottleneck_station": "HMC_1 (DMG_DMU50_3G)",
+      "bottleneck_utilization": 0.132297982946075,
+      "changeover_count": 577,
+      "factory_oee": 0.04001753251386333,
+      "mean_lead_time_hours": 1.7113203523040814,
+      "mean_wip": 2.779798572268309,
+      "on_time_jobs": 10136,
+      "operator_wait_min": 0.0,
       "otd_rate": 1.0,
-      "p95_lead_time_hours": 1.7660616511391707,
+      "p95_lead_time_hours": 4.27416210844749,
       "scenario_name": "Baseline",
-      "sim_wall_ms": 1.979583,
+      "sim_wall_ms": 3.689416,
       "spatial_valid": true,
       "stations": [
         {
-          "avg_queue_wait_min": 0.0,
+          "avg_queue_wait_min": 0.3615295762194881,
           "brick_class": "HMC_5Axis",
-          "downtime_ratio": 0.002449915506151436,
+          "downtime_ratio": 0.008751906784219159,
           "instance_id": "HMC_1",
-          "jobs_processed": 434,
+          "jobs_processed": 2031,
           "sku": "DMG_DMU50_3G",
-          "utilization": 0.030542429433306886
+          "utilization": 0.132297982946075
         },
         {
-          "avg_queue_wait_min": 0.0,
+          "avg_queue_wait_min": 0.2424612935660126,
           "brick_class": "HMC_5Axis",
-          "downtime_ratio": 0.00871740073524913,
+          "downtime_ratio": 0.004587656288675264,
           "instance_id": "HMC_2",
-          "jobs_processed": 434,
+          "jobs_processed": 2025,
           "sku": "DMG_DMU50_3G",
-          "utilization": 0.030504191477261095
+          "utilization": 0.13226384145335895
         },
         {
-          "avg_queue_wait_min": 0.0,
+          "avg_queue_wait_min": 0.04615565865119747,
           "brick_class": "HMC_5Axis",
-          "downtime_ratio": 0.011393402798598736,
+          "downtime_ratio": 0.010119694379339057,
           "instance_id": "HMC_3",
-          "jobs_processed": 434,
+          "jobs_processed": 2029,
           "sku": "DMG_DMU50_3G",
-          "utilization": 0.030500620467401783
+          "utilization": 0.13227931976006962
         },
         {
           "avg_queue_wait_min": 0.0,
           "brick_class": "HMC_5Axis",
-          "downtime_ratio": 0.006725962355779074,
+          "downtime_ratio": 0.0,
           "instance_id": "HMC_4",
-          "jobs_processed": 435,
+          "jobs_processed": 0,
           "sku": "DMG_DMU50_3G",
-          "utilization": 0.030510125946435002
+          "utilization": 0.0
         },
         {
           "avg_queue_wait_min": 0.0,
           "brick_class": "HMC_5Axis",
-          "downtime_ratio": 0.0014437346853400886,
+          "downtime_ratio": 0.0,
           "instance_id": "HMC_5",
-          "jobs_processed": 435,
+          "jobs_processed": 0,
           "sku": "DMG_DMU50_3G",
-          "utilization": 0.03055818242326378
+          "utilization": 0.0
         },
         {
           "avg_queue_wait_min": 0.0,
           "brick_class": "HMC_5Axis",
-          "downtime_ratio": 0.007624054359436546,
+          "downtime_ratio": 0.0,
           "instance_id": "HMC_6",
-          "jobs_processed": 432,
+          "jobs_processed": 0,
           "sku": "DMG_DMU50_3G",
-          "utilization": 0.030525386141697884
+          "utilization": 0.0
         },
         {
           "avg_queue_wait_min": 0.0,
           "brick_class": "HMC_5Axis",
-          "downtime_ratio": 0.010595222087379733,
+          "downtime_ratio": 0.0,
           "instance_id": "HMC_7",
-          "jobs_processed": 437,
+          "jobs_processed": 0,
           "sku": "DMG_DMU50_3G",
-          "utilization": 0.030528487524929253
+          "utilization": 0.0
         },
         {
           "avg_queue_wait_min": 0.0,
           "brick_class": "HMC_5Axis",
-          "downtime_ratio": 0.0015292140996879555,
+          "downtime_ratio": 0.0,
           "instance_id": "HMC_8",
-          "jobs_processed": 435,
+          "jobs_processed": 0,
           "sku": "DMG_DMU50_3G",
-          "utilization": 0.030534087110859538
+          "utilization": 0.0
         },
         {
           "avg_queue_wait_min": 0.0,
           "brick_class": "HMC_5Axis",
-          "downtime_ratio": 0.00039889946340391526,
+          "downtime_ratio": 0.0,
           "instance_id": "HMC_9",
-          "jobs_processed": 437,
+          "jobs_processed": 0,
           "sku": "DMG_DMU50_3G",
-          "utilization": 0.030555381531302318
+          "utilization": 0.0
         },
         {
           "avg_queue_wait_min": 0.0,
           "brick_class": "HMC_5Axis",
-          "downtime_ratio": 0.0042250259261441,
+          "downtime_ratio": 0.0,
           "instance_id": "HMC_10",
-          "jobs_processed": 435,
+          "jobs_processed": 0,
           "sku": "DMG_DMU50_3G",
-          "utilization": 0.03051768838208421
+          "utilization": 0.0
         },
         {
           "avg_queue_wait_min": 0.0,
           "brick_class": "HMC_5Axis",
-          "downtime_ratio": 0.005746126207057291,
+          "downtime_ratio": 0.0,
           "instance_id": "HMC_11",
-          "jobs_processed": 436,
+          "jobs_processed": 0,
           "sku": "DMG_DMU50_3G",
-          "utilization": 0.03054057649479051
+          "utilization": 0.0
         },
         {
           "avg_queue_wait_min": 0.0,
           "brick_class": "HMC_5Axis",
-          "downtime_ratio": 0.01163333740632384,
+          "downtime_ratio": 0.0,
           "instance_id": "HMC_12",
-          "jobs_processed": 434,
+          "jobs_processed": 0,
           "sku": "DMG_DMU50_3G",
-          "utilization": 0.030511117734498158
+          "utilization": 0.0
         },
         {
           "avg_queue_wait_min": 0.0,
           "brick_class": "HMC_5Axis",
-          "downtime_ratio": 0.005986839773034868,
+          "downtime_ratio": 0.0,
           "instance_id": "HMC_13",
-          "jobs_processed": 434,
+          "jobs_processed": 0,
           "sku": "DMG_DMU50_3G",
-          "utilization": 0.03054572388929064
+          "utilization": 0.0
         },
         {
           "avg_queue_wait_min": 0.0,
           "brick_class": "HMC_5Axis",
-          "downtime_ratio": 0.004152730257341661,
+          "downtime_ratio": 0.0,
           "instance_id": "HMC_14",
-          "jobs_processed": 433,
+          "jobs_processed": 0,
           "sku": "DMG_DMU50_3G",
-          "utilization": 0.030544207128491867
+          "utilization": 0.0
         },
         {
           "avg_queue_wait_min": 0.0,
@@ -212,256 +216,256 @@
           "utilization": 0.0
         },
         {
-          "avg_queue_wait_min": 0.0,
+          "avg_queue_wait_min": 0.12373102765585152,
           "brick_class": "TurnMill_Cell",
-          "downtime_ratio": 0.016176169550422437,
+          "downtime_ratio": 0.011844890073427847,
           "instance_id": "TM_1",
-          "jobs_processed": 573,
+          "jobs_processed": 1136,
           "sku": "MAZAK_INTEGREX_I200S",
-          "utilization": 0.04884671645419639
+          "utilization": 0.09174106290601734
         },
         {
-          "avg_queue_wait_min": 0.0,
+          "avg_queue_wait_min": 0.09265967411732312,
           "brick_class": "TurnMill_Cell",
-          "downtime_ratio": 0.002292843125482521,
+          "downtime_ratio": 0.007465649529583059,
           "instance_id": "TM_2",
-          "jobs_processed": 570,
+          "jobs_processed": 1141,
           "sku": "MAZAK_INTEGREX_I200S",
-          "utilization": 0.04883696576410827
+          "utilization": 0.09178565817374781
         },
         {
           "avg_queue_wait_min": 0.0,
           "brick_class": "TurnMill_Cell",
-          "downtime_ratio": 0.006715012366780802,
+          "downtime_ratio": 0.0,
           "instance_id": "TM_3",
-          "jobs_processed": 568,
+          "jobs_processed": 0,
           "sku": "MAZAK_INTEGREX_I200S",
-          "utilization": 0.048878665327357046
+          "utilization": 0.0
         },
         {
           "avg_queue_wait_min": 0.0,
           "brick_class": "TurnMill_Cell",
-          "downtime_ratio": 0.007008153080508982,
+          "downtime_ratio": 0.0,
           "instance_id": "TM_4",
-          "jobs_processed": 566,
+          "jobs_processed": 0,
           "sku": "MAZAK_INTEGREX_I200S",
-          "utilization": 0.04887924138898627
+          "utilization": 0.0
         },
         {
-          "avg_queue_wait_min": 0.0,
+          "avg_queue_wait_min": 0.16187712400728493,
           "brick_class": "LPBF_Printer",
-          "downtime_ratio": 0.018495431562468505,
+          "downtime_ratio": 0.005280260833041447,
           "instance_id": "LPBF_1",
-          "jobs_processed": 404,
+          "jobs_processed": 455,
           "sku": "EOS_M290_LPBF",
-          "utilization": 0.06456919925027459
+          "utilization": 0.06885184286733793
         },
         {
-          "avg_queue_wait_min": 0.0,
+          "avg_queue_wait_min": 0.07219536947344492,
           "brick_class": "LPBF_Printer",
-          "downtime_ratio": 0.027535756460752014,
+          "downtime_ratio": 0.024796303779856112,
           "instance_id": "LPBF_2",
-          "jobs_processed": 402,
+          "jobs_processed": 452,
           "sku": "EOS_M290_LPBF",
-          "utilization": 0.06442708337425869
+          "utilization": 0.06869421988585955
         },
         {
-          "avg_queue_wait_min": 0.0,
+          "avg_queue_wait_min": 0.10898231241350356,
           "brick_class": "LPBF_Printer",
-          "downtime_ratio": 0.018517959983555442,
+          "downtime_ratio": 0.02222857325910968,
           "instance_id": "LPBF_3",
-          "jobs_processed": 401,
+          "jobs_processed": 454,
           "sku": "EOS_M290_LPBF",
-          "utilization": 0.06448281514226642
+          "utilization": 0.06881627818275554
         },
         {
           "avg_queue_wait_min": 0.0,
           "brick_class": "LPBF_Printer",
-          "downtime_ratio": 0.014252095954843752,
+          "downtime_ratio": 0.006180019799421958,
           "instance_id": "LPBF_4",
-          "jobs_processed": 403,
+          "jobs_processed": 249,
           "sku": "EOS_M290_LPBF",
-          "utilization": 0.06456998898375572
+          "utilization": 0.038537036013386324
         },
         {
-          "avg_queue_wait_min": 0.0,
+          "avg_queue_wait_min": 0.0022695005769665906,
           "brick_class": "Operator_Station",
-          "downtime_ratio": 0.0003482408697478014,
+          "downtime_ratio": 0.0007098701709832937,
           "instance_id": "OP_1",
-          "jobs_processed": 996,
+          "jobs_processed": 1591,
           "sku": "FORGE_OP_BENCH_FIN",
-          "utilization": 0.03513665172719136
+          "utilization": 0.05097260156740649
+        },
+        {
+          "avg_queue_wait_min": 0.0015324915408619353,
+          "brick_class": "Operator_Station",
+          "downtime_ratio": 0.0005311993167405522,
+          "instance_id": "OP_2",
+          "jobs_processed": 1585,
+          "sku": "FORGE_OP_BENCH_FIN",
+          "utilization": 0.05096272453846719
+        },
+        {
+          "avg_queue_wait_min": 0.003548185172476156,
+          "brick_class": "Operator_Station",
+          "downtime_ratio": 0.0,
+          "instance_id": "OP_3",
+          "jobs_processed": 536,
+          "sku": "FORGE_OP_BENCH_FIN",
+          "utilization": 0.02580625470841824
         },
         {
           "avg_queue_wait_min": 0.0,
           "brick_class": "Operator_Station",
-          "downtime_ratio": 0.000904961642335514,
-          "instance_id": "OP_2",
-          "jobs_processed": 989,
+          "downtime_ratio": 0.0009356274594088754,
+          "instance_id": "OP_4",
+          "jobs_processed": 540,
           "sku": "FORGE_OP_BENCH_FIN",
-          "utilization": 0.035131152755176816
+          "utilization": 0.025792627484625352
+        },
+        {
+          "avg_queue_wait_min": 0.0,
+          "brick_class": "Operator_Station",
+          "downtime_ratio": 0.00034995611903588326,
+          "instance_id": "OP_5",
+          "jobs_processed": 1582,
+          "sku": "FORGE_OP_BENCH_FIN",
+          "utilization": 0.05098264971617758
+        },
+        {
+          "avg_queue_wait_min": 0.0,
+          "brick_class": "Operator_Station",
+          "downtime_ratio": 0.0012754929089648687,
+          "instance_id": "OP_6",
+          "jobs_processed": 1583,
+          "sku": "FORGE_OP_BENCH_FIN",
+          "utilization": 0.050988385122664924
+        },
+        {
+          "avg_queue_wait_min": 0.0,
+          "brick_class": "Operator_Station",
+          "downtime_ratio": 0.0012527603400407708,
+          "instance_id": "OP_7",
+          "jobs_processed": 534,
+          "sku": "FORGE_OP_BENCH_FIN",
+          "utilization": 0.025817323174379864
         },
         {
           "avg_queue_wait_min": 0.0,
           "brick_class": "Operator_Station",
           "downtime_ratio": 0.0,
-          "instance_id": "OP_3",
-          "jobs_processed": 991,
-          "sku": "FORGE_OP_BENCH_FIN",
-          "utilization": 0.03511648642503473
-        },
-        {
-          "avg_queue_wait_min": 0.0,
-          "brick_class": "Operator_Station",
-          "downtime_ratio": 0.0011238976233285455,
-          "instance_id": "OP_4",
-          "jobs_processed": 994,
-          "sku": "FORGE_OP_BENCH_FIN",
-          "utilization": 0.03512371741169482
-        },
-        {
-          "avg_queue_wait_min": 0.0,
-          "brick_class": "Operator_Station",
-          "downtime_ratio": 0.003358074190891898,
-          "instance_id": "OP_5",
-          "jobs_processed": 1007,
-          "sku": "FORGE_OP_BENCH_FIN",
-          "utilization": 0.035140100097593455
-        },
-        {
-          "avg_queue_wait_min": 0.0,
-          "brick_class": "Operator_Station",
-          "downtime_ratio": 0.0001314448174180267,
-          "instance_id": "OP_6",
-          "jobs_processed": 985,
-          "sku": "FORGE_OP_BENCH_FIN",
-          "utilization": 0.035128629558995164
-        },
-        {
-          "avg_queue_wait_min": 0.0,
-          "brick_class": "Operator_Station",
-          "downtime_ratio": 0.0010970059576893307,
-          "instance_id": "OP_7",
-          "jobs_processed": 996,
-          "sku": "FORGE_OP_BENCH_FIN",
-          "utilization": 0.035158525403735735
-        },
-        {
-          "avg_queue_wait_min": 0.0,
-          "brick_class": "Operator_Station",
-          "downtime_ratio": 0.000135772839924326,
           "instance_id": "OP_8",
-          "jobs_processed": 993,
+          "jobs_processed": 0,
           "sku": "FORGE_OP_BENCH_FIN",
-          "utilization": 0.0351568533162292
+          "utilization": 0.0
         },
         {
-          "avg_queue_wait_min": 0.0,
+          "avg_queue_wait_min": 0.036674664748628905,
           "brick_class": "CMM_Cell",
-          "downtime_ratio": 0.008433204473336812,
+          "downtime_ratio": 0.0030120536067229486,
           "instance_id": "CMM_1",
-          "jobs_processed": 1703,
+          "jobs_processed": 1783,
           "sku": "ZEISS_CONTURA_G2",
-          "utilization": 0.0713194096187345
+          "utilization": 0.07510963341500444
         },
         {
-          "avg_queue_wait_min": 0.0,
+          "avg_queue_wait_min": 0.009784976633267392,
           "brick_class": "CMM_Cell",
-          "downtime_ratio": 0.0020353843369465166,
+          "downtime_ratio": 0.0006081733207627097,
           "instance_id": "CMM_2",
-          "jobs_processed": 1703,
+          "jobs_processed": 1621,
           "sku": "ZEISS_CONTURA_G2",
-          "utilization": 0.07132069258121775
+          "utilization": 0.07099270430204346
         },
         {
-          "avg_queue_wait_min": 0.005029667693725855,
+          "avg_queue_wait_min": 0.030032026289779624,
           "brick_class": "CMM_Cell",
-          "downtime_ratio": 0.0008513175046265175,
+          "downtime_ratio": 0.0019727681515193025,
           "instance_id": "CMM_3",
-          "jobs_processed": 1715,
+          "jobs_processed": 1706,
           "sku": "ZEISS_CONTURA_G2",
-          "utilization": 0.07132355322920741
+          "utilization": 0.07234037712044175
         },
         {
-          "avg_queue_wait_min": 0.0,
+          "avg_queue_wait_min": 0.04279906519037838,
           "brick_class": "CMM_Cell",
-          "downtime_ratio": 0.003867867814073808,
+          "downtime_ratio": 0.003695166074877981,
           "instance_id": "CMM_4",
-          "jobs_processed": 1693,
+          "jobs_processed": 1653,
           "sku": "ZEISS_CONTURA_G2",
-          "utilization": 0.07129181531537414
+          "utilization": 0.07091799988786748
         },
         {
-          "avg_queue_wait_min": 0.0,
+          "avg_queue_wait_min": 0.027391681218652295,
           "brick_class": "CMM_Cell",
-          "downtime_ratio": 0.0018228965868897784,
+          "downtime_ratio": 0.009627011198702849,
           "instance_id": "CMM_5",
-          "jobs_processed": 1709,
+          "jobs_processed": 1771,
           "sku": "ZEISS_CONTURA_G2",
-          "utilization": 0.07130118437561606
+          "utilization": 0.07510313081954112
         },
         {
-          "avg_queue_wait_min": 0.0012177290046168354,
+          "avg_queue_wait_min": 0.01808211309503215,
           "brick_class": "CMM_Cell",
-          "downtime_ratio": 0.001985009701723953,
+          "downtime_ratio": 0.0017674597703046281,
           "instance_id": "CMM_6",
-          "jobs_processed": 1705,
+          "jobs_processed": 1694,
           "sku": "ZEISS_CONTURA_G2",
-          "utilization": 0.07131897130435652
+          "utilization": 0.07227262454000992
         },
         {
-          "avg_queue_wait_min": 0.3143327741610757,
+          "avg_queue_wait_min": 88.00686126209362,
           "brick_class": "HeatTreat_Oven",
-          "downtime_ratio": 0.009306860173086734,
+          "downtime_ratio": 0.002898687323608257,
           "instance_id": "HT_1",
-          "jobs_processed": 1136,
+          "jobs_processed": 1100,
           "sku": "SECO_VAC_HT_OVEN",
-          "utilization": 0.0728744585749971
+          "utilization": 0.03504576349344205
         },
         {
-          "avg_queue_wait_min": 0.09780456966286298,
+          "avg_queue_wait_min": 87.28900849859433,
           "brick_class": "HeatTreat_Oven",
-          "downtime_ratio": 0.013622437768512748,
+          "downtime_ratio": 0.010161045604921289,
           "instance_id": "HT_2",
-          "jobs_processed": 1141,
+          "jobs_processed": 1177,
           "sku": "SECO_VAC_HT_OVEN",
-          "utilization": 0.07291385292290516
+          "utilization": 0.03502818778677407
         },
         {
-          "avg_queue_wait_min": 0.0,
+          "avg_queue_wait_min": 0.001066718213255644,
           "brick_class": "Rework_OffRamp",
-          "downtime_ratio": 0.0045977951823131195,
+          "downtime_ratio": 0.004800999870958307,
           "instance_id": "REW_1",
-          "jobs_processed": 225,
+          "jobs_processed": 257,
           "sku": "FORGE_REWORK_OFFRAMP",
-          "utilization": 0.02646349470308932
+          "utilization": 0.031115921411327577
         },
         {
-          "avg_queue_wait_min": 0.0,
+          "avg_queue_wait_min": 0.13584133279108387,
           "brick_class": "Rework_OffRamp",
-          "downtime_ratio": 0.0014017470173153066,
+          "downtime_ratio": 0.003579049832160112,
           "instance_id": "REW_2",
-          "jobs_processed": 226,
+          "jobs_processed": 228,
           "sku": "FORGE_REWORK_OFFRAMP",
-          "utilization": 0.026364636780861938
+          "utilization": 0.028377165818374534
         },
         {
           "avg_queue_wait_min": 0.0,
           "brick_class": "NPI_FastLine",
-          "downtime_ratio": 0.00442064874668365,
+          "downtime_ratio": 0.0031915266882731495,
           "instance_id": "NPI_1",
-          "jobs_processed": 127,
+          "jobs_processed": 130,
           "sku": "FORGE_NPI_FASTLINE",
-          "utilization": 0.011626611560528053
+          "utilization": 0.009047378545565046
         },
         {
           "avg_queue_wait_min": 0.0,
           "brick_class": "NPI_FastLine",
-          "downtime_ratio": 0.008886177344026096,
+          "downtime_ratio": 0.005652619235770162,
           "instance_id": "NPI_2",
-          "jobs_processed": 129,
+          "jobs_processed": 126,
           "sku": "FORGE_NPI_FASTLINE",
-          "utilization": 0.011628878874954405
+          "utilization": 0.009057574256512544
         },
         {
           "avg_queue_wait_min": 0.0,
@@ -482,89 +486,91 @@
           "utilization": 0.0
         }
       ],
-      "throughput_parts_per_yr": 10155.0,
+      "throughput_parts_per_yr": 10136.0,
+      "total_blocked_min": 0.0,
       "total_capex_usd": 15960000.0,
-      "total_jobs_completed": 10155,
+      "total_changeover_min": 3074.0,
+      "total_jobs_completed": 10136,
       "total_jobs_released": 10228,
-      "total_jobs_reworked": 451,
-      "total_jobs_scrapped": 73,
-      "unit_cost_usd": 798.0647703066677
+      "total_jobs_reworked": 485,
+      "total_jobs_scrapped": 92,
+      "unit_cost_usd": 797.5796276217103
     },
     "jobs_per_year": 10228,
-    "mean_1yr_50station_ms": 1.9208270000000003,
+    "mean_1yr_50station_ms": 4.2316084,
     "mm1_little_law_rel_err": 1.5030338497477692e-16,
     "mm1_rho_rel_err": 0.002203455035904689,
     "mm1_wq_rel_err": 0.018557872256242575,
     "mm4_little_law_rel_err": 1.9332665237195246e-16,
     "mm4_rho_rel_err": 0.000513631084938441,
     "mm4_wq_rel_err": 0.042256730462354196,
-    "portfolio_4scenarios_parallel_ms": 2.576833,
-    "realtime_speedup_factor": 16417928319.416582,
+    "portfolio_4scenarios_parallel_ms": 5.041958,
+    "realtime_speedup_factor": 7452485442.651073,
     "station_count": 50
   },
   "gate2b_summary": {
     "static_milp": {
-      "mean_composite_score": 560.92,
-      "mean_otd": 0.6323,
-      "mean_worst_case_otd": 0.4068,
-      "mean_unit_cost_usd": 289.03,
-      "mean_compile_ms": 1.2,
+      "mean_composite_score": 476.79,
+      "mean_otd": 0.5677,
+      "mean_worst_case_otd": 0.3789,
+      "mean_unit_cost_usd": 289.02,
+      "mean_compile_ms": 4.19,
       "all_valid": true
     },
     "cold_sa_cpp": {
-      "mean_composite_score": 1230.97,
-      "mean_otd": 0.9769,
-      "mean_worst_case_otd": 0.9101,
-      "mean_unit_cost_usd": 253.44,
-      "mean_compile_ms": 217.84,
+      "mean_composite_score": 1223.27,
+      "mean_otd": 0.9824,
+      "mean_worst_case_otd": 0.9295,
+      "mean_unit_cost_usd": 254.81,
+      "mean_compile_ms": 567.77,
       "all_valid": true
     },
     "qwen3_4b_ar_zeroshot": {
-      "mean_composite_score": 602.38,
-      "mean_otd": 0.9518,
-      "mean_worst_case_otd": 0.8638,
-      "mean_unit_cost_usd": 579.82,
-      "mean_compile_ms": 3539.47,
+      "mean_composite_score": 408.23,
+      "mean_otd": 0.87,
+      "mean_worst_case_otd": 0.7043,
+      "mean_unit_cost_usd": 590.97,
+      "mean_compile_ms": 3608.58,
       "all_valid": true
     },
     "factory_dfm_4b_zeroshot": {
-      "mean_composite_score": 477.14,
-      "mean_otd": 0.9143,
-      "mean_worst_case_otd": 0.7343,
-      "mean_unit_cost_usd": 582.93,
-      "mean_compile_ms": 1099.75,
+      "mean_composite_score": 247.28,
+      "mean_otd": 0.7374,
+      "mean_worst_case_otd": 0.7001,
+      "mean_unit_cost_usd": 607.28,
+      "mean_compile_ms": 1106.69,
       "all_valid": true
     },
     "factory_dfm_4b_verifier_refined": {
-      "mean_composite_score": 949.32,
-      "mean_otd": 0.9925,
-      "mean_worst_case_otd": 0.9702,
-      "mean_unit_cost_usd": 429.21,
-      "mean_compile_ms": 1195.78,
+      "mean_composite_score": 1036.79,
+      "mean_otd": 1.0,
+      "mean_worst_case_otd": 0.9999,
+      "mean_unit_cost_usd": 386.44,
+      "mean_compile_ms": 1298.4,
       "all_valid": true
     },
     "factory_dfm_neuro_symbolic": {
-      "mean_composite_score": 1242.83,
-      "mean_otd": 0.9827,
-      "mean_worst_case_otd": 0.9316,
-      "mean_unit_cost_usd": 253.13,
-      "mean_compile_ms": 1006.5,
+      "mean_composite_score": 1233.12,
+      "mean_otd": 0.9842,
+      "mean_worst_case_otd": 0.9368,
+      "mean_unit_cost_usd": 251.7,
+      "mean_compile_ms": 1189.46,
       "all_valid": true
     },
     "factory_dfm_14b_zeroshot": {
-      "mean_composite_score": -357.53,
-      "mean_otd": 0.6711,
-      "mean_worst_case_otd": 0.6701,
-      "mean_unit_cost_usd": 956.07,
-      "mean_compile_ms": 3986.22,
+      "mean_composite_score": -364.03,
+      "mean_otd": 0.6675,
+      "mean_worst_case_otd": 0.6674,
+      "mean_unit_cost_usd": 955.57,
+      "mean_compile_ms": 3720.63,
       "all_valid": true
     },
     "factory_dfm_14b_verifier_refined": {
-      "mean_composite_score": 936.36,
-      "mean_otd": 1.0,
-      "mean_worst_case_otd": 1.0,
-      "mean_unit_cost_usd": 459.92,
-      "mean_compile_ms": 4196.01,
+      "mean_composite_score": 929.63,
+      "mean_otd": 0.9974,
+      "mean_worst_case_otd": 0.9897,
+      "mean_unit_cost_usd": 449.91,
+      "mean_compile_ms": 4130.29,
       "all_valid": true
     }
   },
@@ -579,41 +585,41 @@
         "Operator_Station"
       ],
       "static_milp": {
-        "compile_ms": 1.68,
+        "compile_ms": 10.3,
         "spatial_valid": true,
         "within_capex": true,
         "capex_usd": 3495000.0,
-        "expected_unit_cost": 259.79,
-        "mean_otd": 0.6338,
-        "worst_case_otd": 0.2393,
-        "composite_score": 559.1
+        "expected_unit_cost": 354.02,
+        "mean_otd": 0.1118,
+        "worst_case_otd": 0.0558,
+        "composite_score": -162.02
       },
       "cold_sa_cpp": {
-        "compile_ms": 331.54,
+        "compile_ms": 790.03,
         "evaluations": 81,
         "spatial_valid": true,
         "within_capex": true,
-        "capex_usd": 4780000.0,
-        "expected_unit_cost": 261.37,
-        "mean_otd": 0.996,
-        "worst_case_otd": 0.9878,
-        "composite_score": 1309.78
+        "capex_usd": 6460000.0,
+        "expected_unit_cost": 298.34,
+        "mean_otd": 1.0,
+        "worst_case_otd": 1.0,
+        "composite_score": 1237.63
       },
       "qwen3_4b_ar_zeroshot": {
         "valid_json": true,
-        "compile_ms": 2506.61,
+        "compile_ms": 2563.65,
         "shifts": 3,
         "spatial_valid": true,
         "within_capex": true,
         "capex_usd": 6545000.0,
-        "expected_unit_cost": 326.83,
-        "mean_otd": 0.8837,
-        "worst_case_otd": 0.7051,
-        "composite_score": 878.09
+        "expected_unit_cost": 376.49,
+        "mean_otd": 0.6379,
+        "worst_case_otd": 0.2237,
+        "composite_score": 274.31
       },
       "factory_dfm_4b_zeroshot": {
         "valid_json": true,
-        "compile_ms": 800.87,
+        "compile_ms": 815.34,
         "shifts": 3,
         "token_split": {
           "skeleton_forced": 107,
@@ -624,29 +630,29 @@
         "spatial_valid": true,
         "within_capex": true,
         "capex_usd": 4005000.0,
-        "expected_unit_cost": 344.36,
-        "mean_otd": 0.7538,
-        "worst_case_otd": 0.2467,
-        "composite_score": 429.7
+        "expected_unit_cost": 438.66,
+        "mean_otd": 0.2215,
+        "worst_case_otd": 0.1371,
+        "composite_score": -291.05
       },
       "factory_dfm_4b_verifier_refined": {
         "valid_json": true,
-        "compile_ms": 939.75,
-        "refine_ms": 138.88,
+        "compile_ms": 1079.15,
+        "refine_ms": 263.81,
         "shifts": 3,
         "spatial_valid": true,
         "within_capex": true,
-        "capex_usd": 4640000.0,
-        "expected_unit_cost": 315.91,
-        "mean_otd": 0.9963,
-        "worst_case_otd": 0.9853,
-        "composite_score": 1170.98
+        "capex_usd": 4870000.0,
+        "expected_unit_cost": 335.06,
+        "mean_otd": 1.0,
+        "worst_case_otd": 1.0,
+        "composite_score": 1150.7
       },
       "factory_dfm_neuro_symbolic": {
         "valid_json": true,
-        "compile_ms": 851.31,
-        "neural_ms": 671.84,
-        "refine_ms": 179.47,
+        "compile_ms": 1102.27,
+        "neural_ms": 668.23,
+        "refine_ms": 434.04,
         "shifts": 3,
         "token_split": {
           "skeleton_forced": 72,
@@ -656,15 +662,15 @@
         },
         "spatial_valid": true,
         "within_capex": true,
-        "capex_usd": 3505000.0,
-        "expected_unit_cost": 262.07,
+        "capex_usd": 4365000.0,
+        "expected_unit_cost": 293.21,
         "mean_otd": 1.0,
         "worst_case_otd": 1.0,
-        "composite_score": 1305.4
+        "composite_score": 1246.73
       },
       "factory_dfm_14b_zeroshot": {
         "valid_json": true,
-        "compile_ms": 2935.11,
+        "compile_ms": 2636.38,
         "shifts": 2,
         "token_split": {
           "skeleton_forced": 107,
@@ -675,23 +681,23 @@
         "spatial_valid": true,
         "within_capex": true,
         "capex_usd": 2910000.0,
-        "expected_unit_cost": 342.18,
-        "mean_otd": 0.0133,
-        "worst_case_otd": 0.0105,
-        "composite_score": -333.37
+        "expected_unit_cost": 364.05,
+        "mean_otd": 0.0024,
+        "worst_case_otd": 0.0022,
+        "composite_score": -385.22
       },
       "factory_dfm_14b_verifier_refined": {
         "valid_json": true,
-        "compile_ms": 3082.02,
-        "refine_ms": 146.91,
+        "compile_ms": 2942.28,
+        "refine_ms": 305.9,
         "shifts": 2,
         "spatial_valid": true,
         "within_capex": true,
-        "capex_usd": 5580000.0,
-        "expected_unit_cost": 277.02,
-        "mean_otd": 1.0,
-        "worst_case_otd": 0.9999,
-        "composite_score": 1282.3
+        "capex_usd": 6925000.0,
+        "expected_unit_cost": 321.71,
+        "mean_otd": 0.9923,
+        "worst_case_otd": 0.9691,
+        "composite_score": 1162.24
       }
     },
     {
@@ -708,41 +714,41 @@
         "Weld_Cell"
       ],
       "static_milp": {
-        "compile_ms": 0.95,
+        "compile_ms": 1.09,
         "spatial_valid": true,
         "within_capex": true,
         "capex_usd": 2525000.0,
-        "expected_unit_cost": 290.67,
-        "mean_otd": 0.4646,
-        "worst_case_otd": 0.4264,
-        "composite_score": 379.75
+        "expected_unit_cost": 239.06,
+        "mean_otd": 0.6766,
+        "worst_case_otd": 0.2555,
+        "composite_score": 535.29
       },
       "cold_sa_cpp": {
-        "compile_ms": 183.88,
+        "compile_ms": 544.09,
         "evaluations": 81,
         "spatial_valid": true,
         "within_capex": true,
-        "capex_usd": 2965000.0,
-        "expected_unit_cost": 202.94,
-        "mean_otd": 0.967,
-        "worst_case_otd": 0.8722,
-        "composite_score": 1263.69
+        "capex_usd": 3280000.0,
+        "expected_unit_cost": 201.83,
+        "mean_otd": 0.9719,
+        "worst_case_otd": 0.8875,
+        "composite_score": 1261.78
       },
       "qwen3_4b_ar_zeroshot": {
         "valid_json": true,
-        "compile_ms": 4488.47,
+        "compile_ms": 4608.71,
         "shifts": 3,
         "spatial_valid": true,
         "within_capex": true,
         "capex_usd": 6890000.0,
-        "expected_unit_cost": 359.33,
-        "mean_otd": 0.9798,
-        "worst_case_otd": 0.9193,
-        "composite_score": 995.18
+        "expected_unit_cost": 355.49,
+        "mean_otd": 0.9801,
+        "worst_case_otd": 0.9206,
+        "composite_score": 998.94
       },
       "factory_dfm_4b_zeroshot": {
         "valid_json": true,
-        "compile_ms": 1391.14,
+        "compile_ms": 1393.83,
         "shifts": 2,
         "token_split": {
           "skeleton_forced": 183,
@@ -753,29 +759,29 @@
         "spatial_valid": true,
         "within_capex": true,
         "capex_usd": 12375000.0,
-        "expected_unit_cost": 514.34,
+        "expected_unit_cost": 508.88,
         "mean_otd": 1.0,
         "worst_case_otd": 1.0,
-        "composite_score": 814.63
+        "composite_score": 820.17
       },
       "factory_dfm_4b_verifier_refined": {
         "valid_json": true,
-        "compile_ms": 1467.52,
-        "refine_ms": 76.38,
+        "compile_ms": 1562.97,
+        "refine_ms": 169.14,
         "shifts": 2,
         "spatial_valid": true,
         "within_capex": true,
-        "capex_usd": 10290000.0,
-        "expected_unit_cost": 438.8,
+        "capex_usd": 8885000.0,
+        "expected_unit_cost": 393.29,
         "mean_otd": 1.0,
-        "worst_case_otd": 0.9999,
-        "composite_score": 938.09
+        "worst_case_otd": 0.9998,
+        "composite_score": 1005.24
       },
       "factory_dfm_neuro_symbolic": {
         "valid_json": true,
-        "compile_ms": 1182.82,
-        "neural_ms": 1077.63,
-        "refine_ms": 105.19,
+        "compile_ms": 1363.21,
+        "neural_ms": 1067.44,
+        "refine_ms": 295.77,
         "shifts": 2,
         "token_split": {
           "skeleton_forced": 110,
@@ -786,14 +792,14 @@
         "spatial_valid": true,
         "within_capex": true,
         "capex_usd": 3035000.0,
-        "expected_unit_cost": 205.98,
-        "mean_otd": 0.9804,
-        "worst_case_otd": 0.9217,
-        "composite_score": 1293.59
+        "expected_unit_cost": 199.93,
+        "mean_otd": 0.9805,
+        "worst_case_otd": 0.9218,
+        "composite_score": 1288.96
       },
       "factory_dfm_14b_zeroshot": {
         "valid_json": true,
-        "compile_ms": 4941.72,
+        "compile_ms": 4568.15,
         "shifts": 2,
         "token_split": {
           "skeleton_forced": 183,
@@ -804,23 +810,23 @@
         "spatial_valid": true,
         "within_capex": false,
         "capex_usd": 25540000.0,
-        "expected_unit_cost": 942.47,
+        "expected_unit_cost": 936.49,
         "mean_otd": 1.0,
         "worst_case_otd": 1.0,
-        "composite_score": 132.69
+        "composite_score": 140.41
       },
       "factory_dfm_14b_verifier_refined": {
         "valid_json": true,
-        "compile_ms": 5245.68,
-        "refine_ms": 303.96,
+        "compile_ms": 5141.76,
+        "refine_ms": 573.61,
         "shifts": 2,
         "spatial_valid": true,
         "within_capex": true,
-        "capex_usd": 11060000.0,
-        "expected_unit_cost": 465.68,
+        "capex_usd": 9440000.0,
+        "expected_unit_cost": 414.01,
         "mean_otd": 1.0,
         "worst_case_otd": 1.0,
-        "composite_score": 895.2
+        "composite_score": 972.75
       }
     },
     {
@@ -835,41 +841,41 @@
         "TurnMill_Cell"
       ],
       "static_milp": {
-        "compile_ms": 0.96,
+        "compile_ms": 1.18,
         "spatial_valid": true,
         "within_capex": true,
         "capex_usd": 2815000.0,
-        "expected_unit_cost": 316.64,
-        "mean_otd": 0.7985,
-        "worst_case_otd": 0.5546,
-        "composite_score": 743.92
+        "expected_unit_cost": 273.98,
+        "mean_otd": 0.9148,
+        "worst_case_otd": 0.8254,
+        "composite_score": 1057.1
       },
       "cold_sa_cpp": {
-        "compile_ms": 138.1,
+        "compile_ms": 369.19,
         "evaluations": 81,
         "spatial_valid": true,
         "within_capex": true,
-        "capex_usd": 2965000.0,
-        "expected_unit_cost": 296.02,
-        "mean_otd": 0.9676,
-        "worst_case_otd": 0.8704,
-        "composite_score": 1119.44
+        "capex_usd": 2940000.0,
+        "expected_unit_cost": 264.27,
+        "mean_otd": 0.9752,
+        "worst_case_otd": 0.901,
+        "composite_score": 1170.39
       },
       "qwen3_4b_ar_zeroshot": {
         "valid_json": true,
-        "compile_ms": 3623.33,
+        "compile_ms": 3653.37,
         "shifts": 3,
         "spatial_valid": true,
         "within_capex": false,
         "capex_usd": 15545000.0,
-        "expected_unit_cost": 1053.31,
-        "mean_otd": 0.9918,
-        "worst_case_otd": 0.9671,
-        "composite_score": -66.12
+        "expected_unit_cost": 1040.92,
+        "mean_otd": 0.9921,
+        "worst_case_otd": 0.9686,
+        "composite_score": -48.55
       },
       "factory_dfm_4b_zeroshot": {
         "valid_json": true,
-        "compile_ms": 1107.23,
+        "compile_ms": 1110.91,
         "shifts": 2,
         "token_split": {
           "skeleton_forced": 151,
@@ -880,29 +886,29 @@
         "spatial_valid": true,
         "within_capex": false,
         "capex_usd": 15125000.0,
-        "expected_unit_cost": 890.1,
-        "mean_otd": 0.989,
-        "worst_case_otd": 0.9561,
-        "composite_score": 187.08
+        "expected_unit_cost": 874.29,
+        "mean_otd": 0.9908,
+        "worst_case_otd": 0.9631,
+        "composite_score": 212.72
       },
       "factory_dfm_4b_verifier_refined": {
         "valid_json": true,
-        "compile_ms": 1180.07,
-        "refine_ms": 72.84,
+        "compile_ms": 1253.07,
+        "refine_ms": 142.16,
         "shifts": 2,
         "spatial_valid": true,
         "within_capex": true,
-        "capex_usd": 8040000.0,
-        "expected_unit_cost": 532.91,
-        "mean_otd": 0.9813,
-        "worst_case_otd": 0.9255,
-        "composite_score": 738.89
+        "capex_usd": 6330000.0,
+        "expected_unit_cost": 430.98,
+        "mean_otd": 1.0,
+        "worst_case_otd": 1.0,
+        "composite_score": 954.43
       },
       "factory_dfm_neuro_symbolic": {
         "valid_json": true,
-        "compile_ms": 985.37,
-        "neural_ms": 904.8,
-        "refine_ms": 80.57,
+        "compile_ms": 1102.9,
+        "neural_ms": 884.41,
+        "refine_ms": 218.49,
         "shifts": 2,
         "token_split": {
           "skeleton_forced": 94,
@@ -912,15 +918,15 @@
         },
         "spatial_valid": true,
         "within_capex": true,
-        "capex_usd": 3190000.0,
-        "expected_unit_cost": 291.33,
-        "mean_otd": 0.9677,
-        "worst_case_otd": 0.873,
-        "composite_score": 1129.51
+        "capex_usd": 2875000.0,
+        "expected_unit_cost": 261.97,
+        "mean_otd": 0.9721,
+        "worst_case_otd": 0.8885,
+        "composite_score": 1163.68
       },
       "factory_dfm_14b_zeroshot": {
         "valid_json": true,
-        "compile_ms": 4081.83,
+        "compile_ms": 3957.37,
         "shifts": 2,
         "token_split": {
           "skeleton_forced": 151,
@@ -931,23 +937,23 @@
         "spatial_valid": true,
         "within_capex": false,
         "capex_usd": 28815000.0,
-        "expected_unit_cost": 1583.55,
+        "expected_unit_cost": 1566.17,
         "mean_otd": 1.0,
         "worst_case_otd": 0.9999,
-        "composite_score": -871.9
+        "composite_score": -847.27
       },
       "factory_dfm_14b_verifier_refined": {
         "valid_json": true,
-        "compile_ms": 4260.32,
-        "refine_ms": 178.49,
+        "compile_ms": 4306.83,
+        "refine_ms": 349.46,
         "shifts": 2,
         "spatial_valid": true,
         "within_capex": true,
-        "capex_usd": 9925000.0,
-        "expected_unit_cost": 637.05,
-        "mean_otd": 1.0,
-        "worst_case_otd": 1.0,
-        "composite_score": 631.57
+        "capex_usd": 9440000.0,
+        "expected_unit_cost": 614.02,
+        "mean_otd": 0.9999,
+        "worst_case_otd": 0.9999,
+        "composite_score": 653.89
       }
     }
   ]

@@ -33,11 +33,16 @@ struct StepSemanticGdt {
     double tolerance_mm = 0.0;
     fir::MaterialCondition material_condition = fir::MaterialCondition::RFS;
     std::vector<std::string> datums;
+    int bound_face_count = 0;                   // Count of concrete B-Rep TopoDS_Face entities bound via OCCT XDE
+    std::vector<std::string> bound_face_types;  // e.g., "Plane", "Cylinder", "Freeform"
 };
 
 struct StepPmiSummary {
     std::string schema_name; // e.g., AP203, AP214, AP242
     bool unit_is_inch = false;
+    bool xde_parsed = false;
+    int xde_bound_gdt_count = 0;
+    int xde_bound_face_count = 0;
     int geometric_tolerance_entities = 0;
     int datum_feature_entities = 0;
     int dimensional_size_entities = 0;

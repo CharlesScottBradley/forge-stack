@@ -7,7 +7,7 @@
         "is_npi_fastline": false,
         "is_rework_offramp": false,
         "sku": "ZEISS_CONTURA_G2",
-        "x_m": 52.25,
+        "x_m": 64.85,
         "y_m": 10.25,
         "yaw_deg": 0.0
       },
@@ -17,7 +17,7 @@
         "is_npi_fastline": false,
         "is_rework_offramp": false,
         "sku": "ZEISS_CONTURA_G2",
-        "x_m": 56.75,
+        "x_m": 69.35,
         "y_m": 10.25,
         "yaw_deg": 0.0
       },
@@ -27,7 +27,7 @@
         "is_npi_fastline": false,
         "is_rework_offramp": false,
         "sku": "ZEISS_CONTURA_G2",
-        "x_m": 61.25,
+        "x_m": 73.85,
         "y_m": 10.25,
         "yaw_deg": 0.0
       },
@@ -87,7 +87,7 @@
         "is_npi_fastline": false,
         "is_rework_offramp": false,
         "sku": "FORGE_OP_BENCH_FIN",
-        "x_m": 39.0,
+        "x_m": 47.199999999999996,
         "y_m": 9.9,
         "yaw_deg": 0.0
       },
@@ -97,18 +97,8 @@
         "is_npi_fastline": false,
         "is_rework_offramp": false,
         "sku": "FORGE_OP_BENCH_FIN",
-        "x_m": 43.4,
+        "x_m": 51.599999999999994,
         "y_m": 9.9,
-        "yaw_deg": 0.0
-      },
-      {
-        "brick_class": "Rework_OffRamp",
-        "instance_id": "Rework_OffRamp_1",
-        "is_npi_fastline": false,
-        "is_rework_offramp": true,
-        "sku": "FORGE_REWORK_OFFRAMP",
-        "x_m": 89.5,
-        "y_m": 10.6,
         "yaw_deg": 0.0
       },
       {
@@ -127,7 +117,7 @@
         "is_npi_fastline": false,
         "is_rework_offramp": false,
         "sku": "FORGE_OP_BENCH_FIN",
-        "x_m": 47.8,
+        "x_m": 55.99999999999999,
         "y_m": 9.9,
         "yaw_deg": 0.0
       },
@@ -136,9 +126,39 @@
         "instance_id": "SA_1_15",
         "is_npi_fastline": false,
         "is_rework_offramp": false,
+        "sku": "DMG_NHX5000_PC",
+        "x_m": 35.1,
+        "y_m": 11.15,
+        "yaw_deg": 0.0
+      },
+      {
+        "brick_class": "HMC_5Axis",
+        "instance_id": "SA_2_16",
+        "is_npi_fastline": false,
+        "is_rework_offramp": false,
         "sku": "HAAS_UMC750",
-        "x_m": 33.9,
+        "x_m": 42.1,
         "y_m": 10.55,
+        "yaw_deg": 0.0
+      },
+      {
+        "brick_class": "CMM_Cell",
+        "instance_id": "SA_3_17",
+        "is_npi_fastline": false,
+        "is_rework_offramp": false,
+        "sku": "ZEISS_PRISMO_ULTRA",
+        "x_m": 78.69999999999999,
+        "y_m": 10.5,
+        "yaw_deg": 0.0
+      },
+      {
+        "brick_class": "Operator_Station",
+        "instance_id": "SA_4_18",
+        "is_npi_fastline": false,
+        "is_rework_offramp": false,
+        "sku": "FORGE_OP_BENCH_FIN",
+        "x_m": 60.39999999999999,
+        "y_m": 9.9,
         "yaw_deg": 0.0
       },
       {

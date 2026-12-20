@@ -29,7 +29,9 @@ CatalogBrick make_brick(
     double supply_kva = 0.0,
     int buf_cap = 0,
     bool rework = false,
-    bool npi = false) {
+    bool npi = false,
+    int batch_sz = 1,
+    double max_batch_wait = 0.0) {
     CatalogBrick cb;
     cb.spec.sku = sku;
     cb.spec.brick_class = bc;
@@ -52,6 +54,8 @@ CatalogBrick make_brick(
     cb.max_tol_capability_mm = tol_mm;
     cb.power_supply_kva = supply_kva;
     cb.buffer_capacity_parts = buf_cap;
+    cb.batch_size = batch_sz;
+    cb.max_batch_wait_min = max_batch_wait;
     cb.supports_rework = rework;
     cb.supports_npi = npi;
     return cb;
@@ -92,7 +96,8 @@ BrickCatalog::BrickCatalog() {
         make_brick("ZEISS_PRISMO_ULTRA", "ZEISS", "ZEISS Prismo Ultra Aerospace CMM", fir::BrickClass::CMM_Cell,
                    3.6, 3.0, 3.0, 1.0, 1250.0, 8.5, 10.0, 340000.0, 18.0, 3.0, 1100.0, 3.0, 46.0, 1.45, 0.001),
         make_brick("NIKON_XTH225_CT", "Nikon", "Nikon XT H 225 Industrial CT / NDT Cell", fir::BrickClass::CT_Scanner,
-                   3.2, 2.2, 2.5, 0.9, 1800.0, 15.0, 2.0, 480000.0, 20.0, 4.0, 720.0, 6.0, 62.0, 1.0, 0.010),
+                   3.2, 2.2, 2.5, 0.9, 1800.0, 15.0, 2.0, 480000.0, 20.0, 4.0, 720.0, 6.0, 62.0, 1.0, 0.010,
+                   0.0, 0, false, false, 4, 60.0),
 
         // --- Joining, Additive, Casting & Thermal ---
         make_brick("LINCOLN_PW_WELDCELL", "Lincoln Electric", "Lincoln PowerWave AWS D17.1 Robotic Weld Cell", fir::BrickClass::Weld_Cell,
@@ -102,9 +107,11 @@ BrickCatalog::BrickCatalog() {
         make_brick("MELTIO_DED_CELL", "Meltio", "Meltio M600 Wire-Laser DED Cell", fir::BrickClass::DED_Cell,
                    3.2, 2.6, 2.5, 0.9, 1100.0, 26.0, 8.0, 380000.0, 16.0, 3.5, 450.0, 6.0, 64.0, 1.0, 0.15),
         make_brick("INDUCTO_SANDCAST_500", "Inductotherm", "Inductotherm 500kg Induction Sand-Cast Cell", fir::BrickClass::SandCast_Furnace,
-                   6.0, 5.0, 4.0, 1.5, 2400.0, 180.0, 20.0, 780000.0, 28.0, 6.0, 480.0, 10.0, 110.0, 1.0, 0.50),
+                   6.0, 5.0, 4.0, 1.5, 2400.0, 180.0, 20.0, 780000.0, 28.0, 6.0, 480.0, 10.0, 110.0, 1.0, 0.50,
+                   0.0, 0, false, false, 6, 90.0),
         make_brick("SECO_VAC_HT_OVEN", "Seco/Warwick", "Seco/Warwick NADCAP Vacuum Heat-Treat Furnace", fir::BrickClass::HeatTreat_Oven,
-                   4.6, 3.4, 3.0, 1.2, 1650.0, 95.0, 10.0, 420000.0, 22.0, 4.5, 820.0, 6.0, 68.0, 1.0, 0.05),
+                   4.6, 3.4, 3.0, 1.2, 1650.0, 95.0, 10.0, 420000.0, 22.0, 4.5, 820.0, 6.0, 68.0, 1.0, 0.05,
+                   0.0, 0, false, false, 8, 120.0),
 
         // --- Hadrian-Inspired Flow-Protection & Utility Bricks ---
         make_brick("FORGE_REWORK_OFFRAMP", "Forge Systems", "Dedicated Rework Freeway Off-Ramp & MRB Cell", fir::BrickClass::Rework_OffRamp,

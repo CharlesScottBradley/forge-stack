@@ -69,6 +69,12 @@ json sim_result_to_json(const forge_ecs::SimResult& r) {
         {"bottleneck_utilization", r.bottleneck_utilization},
         {"bottleneck_station", r.bottleneck_station},
         {"spatial_valid", r.spatial_valid},
+        {"total_changeover_min", r.total_changeover_min},
+        {"changeover_count", r.changeover_count},
+        {"blocked_events", r.blocked_events},
+        {"total_blocked_min", r.total_blocked_min},
+        {"operator_wait_min", r.operator_wait_min},
+        {"batches_processed", r.batches_processed},
         {"stations", stations}
     };
 }

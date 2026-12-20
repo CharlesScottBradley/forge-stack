@@ -29,6 +29,7 @@ jobs:
             libocct-foundation-dev \
             libocct-modeling-data-dev \
             libocct-modeling-algorithms-dev \
+            libocct-ocaf-dev \
             libocct-data-exchange-dev \
             libtbb-dev \
             libz3-dev \

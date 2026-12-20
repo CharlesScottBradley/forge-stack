@@ -239,3 +239,51 @@ def test_b4_custom_overlay_and_shop_rules_cli():
     # MIL-A-8625F was waived ACTIVE by aerospace_shop_overlay.json (only EX-PRIME-PASSIVATE-OLD should trigger SPEC_001)
     spec001_msgs = [d["message"] for d in rep["diagnostics"] if d["rule_id"] == "SPEC_001"]
     assert len(spec001_msgs) == 1 and "EX-PRIME-PASSIVATE-OLD" in spec001_msgs[0]
+
+
+def test_v31_navy_subsafe_curated_specs_and_overlay():
+    """Verify curated public Navy/SUBSAFE specs in ASSIST DB and navy_subsafe_overlay.json via CLI."""
+    navy_overlay = os.path.join(REPO_ROOT, "data/examples/navy_subsafe_overlay.json")
+    assert os.path.exists(navy_overlay)
+
+    # Check curated Navy/SUBSAFE entries directly in assist_specs.db
+    conn = sqlite3.connect(ASSIST_DB)
+    try:
+        for code in [
+            "NAVSEA S9074-AQ-GIB-010/248",
+            "NAVSEA S9074-AR-GIB-010/278",
+            "NAVSEA T9074-AS-GIB-010/271",
+            "MIL-STD-271",
+            "MIL-STD-2035",
+            "MIL-STD-2132",
+            "MIL-S-1222",
+            "MIL-STD-1689",
+            "NAVSEA 0900-LP-003-8000",
+        ]:
+            row = conn.execute(
+                "SELECT status, superseded_by, allowed_materials, process_type, nadcap_required "
+                "FROM specs WHERE UPPER(canonical_code) = ?",
+                (code.upper(),),
+            ).fetchone()
+            assert row is not None, f"Missing curated Navy spec: {code}"
+            if code == "MIL-STD-271":
+                assert row[0] == "SUPERSEDED" and "271" in row[1]
+            else:
+                assert row[0] == "ACTIVE"
+    finally:
+        conn.close()
+
+    # Run PrintGuard CLI with Navy/SUBSAFE overlay: MIL-STD-271 -> SPEC_001, EX-SUBSAFE-CASTING-RT on aluminum -> SPEC_002
+    part = {
+        "part_id": "NAVY-SUBSAFE-TEST",
+        "material_alloy": "6061-T6",
+        "material_family": "aluminum",
+        "mil_specs": [
+            {"id": "N1", "raw_code": "MIL-STD-271", "canonical_code": "MIL-STD-271", "status": "PointerCopied"},
+            {"id": "N2", "raw_code": "EX-SUBSAFE-CASTING-RT", "canonical_code": "EX-SUBSAFE-CASTING-RT", "status": "PointerCopied"},
+        ],
+    }
+    rep = run_cpp_verifier(part, assist_db=ASSIST_DB, custom_specs_path=navy_overlay)
+    rules = {d["rule_id"] for d in rep["diagnostics"]}
+    assert "SPEC_001" in rules  # MIL-STD-271 superseded by NAVSEA T9074-AS-GIB-010/271
+    assert "SPEC_002" in rules  # EX-SUBSAFE-CASTING-RT restricts to steel/stainless/nickel/copper, not aluminum

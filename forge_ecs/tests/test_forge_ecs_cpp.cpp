@@ -192,6 +192,196 @@ void test_crisis_shock_and_live_reoptimization() {
               << "%, wall=" << opt.opt_wall_ms << "ms)\n";
 }
 
+void test_global_event_des_no_priority_inversion() {
+    forge_ecs::BrickCatalog cat;
+    fir::FactoryGraph fg;
+    fg.factory_id = "CAUSALITY_TEST";
+    fg.shell_x_m = 60.0;
+    fg.shell_y_m = 60.0;
+    fg.bricks.push_back({"HMC_0", "HAAS_UMC750", fir::BrickClass::HMC_5Axis, 5, 5, 0, false, false});
+    fg.bricks.push_back({"VMC_0", "HAAS_VF4SS", fir::BrickClass::VMC_3Axis, 12, 5, 0, false, false});
+    fg.bricks.push_back({"CMM_0", "ZEISS_CONTURA_G2", fir::BrickClass::CMM_Cell, 20, 5, 0, false, false});
+    fg.bricks.push_back({"OP_0", "FORGE_OP_BENCH_FIN", fir::BrickClass::Operator_Station, 26, 5, 0, false, false});
+    fg.bricks.push_back({"PWR_0", "EATON_480V_BUS_500KVA", fir::BrickClass::Power_Drop, 32, 5, 0, false, false});
+
+    // SLOW part: 100 min on HMC -> 10 min on shared CMM
+    fir::ProcessDAG slow_dag;
+    slow_dag.part_id = "SLOW_PART";
+    slow_dag.nodes.push_back({"OP10", 10, fir::ProcessType::Machining5Axis, fir::BrickClass::HMC_5Axis, 0.02, 100.0, 0.0, false, "", ""});
+    slow_dag.nodes.push_back({"OP20", 20, fir::ProcessType::CMM_Inspection, fir::BrickClass::CMM_Cell, 0.02, 10.0, 0.0, false, "", ""});
+
+    // FAST part: 5 min on VMC -> 10 min on the SAME shared CMM
+    fir::ProcessDAG fast_dag;
+    fast_dag.part_id = "FAST_PART";
+    fast_dag.nodes.push_back({"OP10", 10, fir::ProcessType::Machining3Axis, fir::BrickClass::VMC_3Axis, 0.02, 5.0, 0.0, false, "", ""});
+    fast_dag.nodes.push_back({"OP20", 20, fir::ProcessType::CMM_Inspection, fir::BrickClass::CMM_Cell, 0.02, 10.0, 0.0, false, "", ""});
+
+    fg.target_parts = {slow_dag, fast_dag};
+
+    std::vector<forge_ecs::PartDemand> dems = {
+        {"SLOW_PART", 4000, 168.0, 40.0, 100.0, 100.0, 0.0, 0.0, false},
+        {"FAST_PART", 8000, 168.0, 20.0, 100.0, 100.0, 0.0, 0.0, false},
+    };
+    forge_ecs::SimConfig cfg;
+    cfg.horizon_days = 10;
+    cfg.deterministic_cycle = true;
+    cfg.enable_breakdowns = false;
+    cfg.enable_changeovers = false;
+    cfg.record_trace = true;
+    cfg.seed = 42;
+
+    auto res = forge_ecs::simulate_factory(fg, dems, cat, cfg);
+    REQUIRE(!res.op_trace.empty());
+
+    // Find earliest CMM (op_idx == 1) event for a SLOW job and a FAST job released after it (within 40 min)
+    // Verify global chronological order: CMM start_min strictly follows arrival order (no priority inversion!)
+    double prev_cmm_start = -1.0;
+    int inversions = 0;
+    bool saw_fast_before_slow = false;
+    double first_slow_cmm_start = 1e18;
+    double first_fast_cmm_start = 1e18;
+    for (const auto& tr : res.op_trace) {
+        if (tr.op_idx == 1) { // Shared CMM station
+            if (tr.start_min + 1e-6 < prev_cmm_start) inversions++;
+            prev_cmm_start = tr.start_min;
+            if (tr.part_idx == 0 && tr.start_min < first_slow_cmm_start) first_slow_cmm_start = tr.start_min;
+            if (tr.part_idx == 1 && tr.start_min < first_fast_cmm_start) first_fast_cmm_start = tr.start_min;
+        }
+    }
+    REQUIRE(inversions == 0);
+    // Also verify a FAST job arriving at CMM while a SLOW job is still on HMC is served BEFORE the SLOW job
+    for (const auto& tr_s : res.op_trace) {
+        if (tr_s.part_idx == 0 && tr_s.op_idx == 0) {
+            for (const auto& tr_f : res.op_trace) {
+                if (tr_f.part_idx == 1 && tr_f.op_idx == 1 &&
+                    tr_f.arrival_min > tr_s.start_min && tr_f.finish_min < tr_s.finish_min) {
+                    saw_fast_before_slow = true;
+                    break;
+                }
+            }
+        }
+        if (saw_fast_before_slow) break;
+    }
+    REQUIRE(saw_fast_before_slow);
+    std::cout << "[PASS] test_global_event_des_no_priority_inversion (0 inversions, causal fast-overtakes-slow verified)\n";
+}
+
+void test_shop_floor_constraints_changeover_blocking_batching() {
+    forge_ecs::BrickCatalog cat;
+
+    // 1. Sequence-dependent SKU changeover + Operator pool contention
+    fir::FactoryGraph fg1;
+    fg1.factory_id = "CHANGEOVER_1ST";
+    fg1.shell_x_m = 60.0;
+    fg1.shell_y_m = 60.0;
+    fg1.bricks.push_back({"HMC_0", "HAAS_UMC750", fir::BrickClass::HMC_5Axis, 5, 5, 0, false, false});
+    fg1.bricks.push_back({"OP_0", "FORGE_OP_BENCH_FIN", fir::BrickClass::Operator_Station, 15, 5, 0, false, false});
+    fg1.bricks.push_back({"PWR_0", "EATON_480V_BUS_500KVA", fir::BrickClass::Power_Drop, 22, 5, 0, false, false});
+
+    fir::ProcessDAG pa, pb;
+    pa.part_id = "SKU_A";
+    pa.nodes.push_back({"OP10", 10, fir::ProcessType::Machining5Axis, fir::BrickClass::HMC_5Axis, 0.02, 15.0, 25.0, false, "", ""});
+    pb.part_id = "SKU_B";
+    pb.nodes.push_back({"OP10", 10, fir::ProcessType::Machining5Axis, fir::BrickClass::HMC_5Axis, 0.02, 15.0, 25.0, false, "", ""});
+    fg1.target_parts = {pa, pb};
+
+    std::vector<forge_ecs::PartDemand> dems_ab = {
+        {"SKU_A", 2000, 168.0, 30.0, 100.0, 100.0, 0.0, 0.0, false},
+        {"SKU_B", 2000, 168.0, 30.0, 100.0, 100.0, 0.0, 0.0, false},
+    };
+    forge_ecs::SimConfig cfg;
+    cfg.horizon_days = 30;
+    cfg.enable_breakdowns = false;
+    cfg.operators_per_station = 1;
+    auto r1 = forge_ecs::simulate_factory(fg1, dems_ab, cat, cfg);
+    REQUIRE(r1.changeover_count > 10);
+    REQUIRE(r1.total_changeover_min > 250.0);
+
+    // Adding a 2nd HMC lets family-grouping dispatch dedicate HMC_0 to SKU_A and HMC_1 to SKU_B -> drastic changeover drop!
+    auto fg2 = fg1;
+    fg2.bricks.push_back({"HMC_1", "HAAS_UMC750", fir::BrickClass::HMC_5Axis, 5, 12, 0, false, false});
+    auto r2 = forge_ecs::simulate_factory(fg2, dems_ab, cat, cfg);
+    REQUIRE(r2.total_changeover_min < r1.total_changeover_min * 0.5);
+
+    // Operator pool contention: 4 machines sharing 1 operator token doing frequent changeovers
+    auto fg_op = fg1;
+    fg_op.bricks.push_back({"HMC_1", "HAAS_UMC750", fir::BrickClass::HMC_5Axis, 5, 12, 0, false, false});
+    fg_op.bricks.push_back({"HMC_2", "HAAS_UMC750", fir::BrickClass::HMC_5Axis, 5, 19, 0, false, false});
+    fg_op.bricks.push_back({"HMC_3", "HAAS_UMC750", fir::BrickClass::HMC_5Axis, 5, 26, 0, false, false});
+    fir::ProcessDAG pc = pa; pc.part_id = "SKU_C";
+    fir::ProcessDAG pd = pa; pd.part_id = "SKU_D";
+    fir::ProcessDAG pe = pa; pe.part_id = "SKU_E";
+    fg_op.target_parts = {pa, pb, pc, pd, pe};
+    std::vector<forge_ecs::PartDemand> dems_5 = {
+        {"SKU_A", 3000, 168.0, 30.0, 100.0, 100.0, 0.0, 0.0, false},
+        {"SKU_B", 3000, 168.0, 30.0, 100.0, 100.0, 0.0, 0.0, false},
+        {"SKU_C", 3000, 168.0, 30.0, 100.0, 100.0, 0.0, 0.0, false},
+        {"SKU_D", 3000, 168.0, 30.0, 100.0, 100.0, 0.0, 0.0, false},
+        {"SKU_E", 3000, 168.0, 30.0, 100.0, 100.0, 0.0, 0.0, false},
+    };
+    auto r_op = forge_ecs::simulate_factory(fg_op, dems_5, cat, cfg);
+    REQUIRE(r_op.operator_wait_min > 0.0);
+
+    // 2. Finite WIP buffer_capacity_parts blocking-after-service
+    fir::FactoryGraph fg_blk;
+    fg_blk.factory_id = "WIP_BLOCK_TEST";
+    fg_blk.shell_x_m = 60.0;
+    fg_blk.shell_y_m = 60.0;
+    fg_blk.bricks.push_back({"VMC_0", "HAAS_VF4SS", fir::BrickClass::VMC_3Axis, 5, 5, 0, false, false});
+    fg_blk.bricks.push_back({"CMM_0", "ZEISS_CONTURA_G2", fir::BrickClass::CMM_Cell, 12, 5, 0, false, false});
+    fg_blk.bricks.push_back({"OP_0", "FORGE_OP_BENCH_FIN", fir::BrickClass::Operator_Station, 18, 5, 0, false, false});
+    fg_blk.bricks.push_back({"PWR_0", "EATON_480V_BUS_500KVA", fir::BrickClass::Power_Drop, 24, 5, 0, false, false});
+
+    fir::ProcessDAG p_blk;
+    p_blk.part_id = "BLK_PART";
+    p_blk.nodes.push_back({"OP10", 10, fir::ProcessType::Machining3Axis, fir::BrickClass::VMC_3Axis, 0.05, 5.0, 10.0, false, "", ""});
+    p_blk.nodes.push_back({"OP20", 20, fir::ProcessType::CMM_Inspection, fir::BrickClass::CMM_Cell, 0.05, 35.0, 5.0, false, "", ""}); // Slow downstream bottleneck
+    fg_blk.target_parts = {p_blk};
+    std::vector<forge_ecs::PartDemand> dems_blk = {{"BLK_PART", 12000, 168.0, 20.0, 100.0, 100.0, 0.0, 0.0, false}};
+
+    forge_ecs::SimConfig cfg_blk;
+    cfg_blk.horizon_days = 15;
+    cfg_blk.default_local_buffer_parts = 1; // Tiny buffer -> heavy blocking
+    cfg_blk.enable_breakdowns = false;
+    auto r_nobuf = forge_ecs::simulate_factory(fg_blk, dems_blk, cat, cfg_blk);
+    REQUIRE(r_nobuf.blocked_events > 10);
+    REQUIRE(r_nobuf.total_blocked_min > 100.0);
+
+    auto fg_with_rack = fg_blk;
+    fg_with_rack.bricks.push_back({"BUF_0", "KARDEX_ASRS_BUFFER", fir::BrickClass::Buffer_Rack, 30, 5, 0, false, false});
+    auto r_withbuf = forge_ecs::simulate_factory(fg_with_rack, dems_blk, cat, cfg_blk);
+    REQUIRE(r_withbuf.blocked_events < r_nobuf.blocked_events);
+
+    // 3. Foundry + Vacuum Heat-Treat Batching (Kutztown multi-process factory model)
+    fir::FactoryGraph fg_batch;
+    fg_batch.factory_id = "FOUNDRY_BATCH_TEST";
+    fg_batch.shell_x_m = 80.0;
+    fg_batch.shell_y_m = 80.0;
+    fg_batch.bricks.push_back({"CAST_0", "INDUCTO_SANDCAST_500", fir::BrickClass::SandCast_Furnace, 5, 5, 0, false, false});
+    fg_batch.bricks.push_back({"HT_0", "SECO_VAC_HT_OVEN", fir::BrickClass::HeatTreat_Oven, 15, 5, 0, false, false});
+    fg_batch.bricks.push_back({"OP_0", "FORGE_OP_BENCH_FIN", fir::BrickClass::Operator_Station, 25, 5, 0, false, false});
+    fg_batch.bricks.push_back({"PWR_0", "EATON_480V_BUS_500KVA", fir::BrickClass::Power_Drop, 32, 5, 0, false, false});
+    fir::ProcessDAG p_cast;
+    p_cast.part_id = "CAST_MANIFOLD";
+    p_cast.nodes.push_back({"OP10", 10, fir::ProcessType::SandCasting, fir::BrickClass::SandCast_Furnace, 0.5, 45.0, 20.0, false, "", ""});
+    p_cast.nodes.push_back({"OP20", 20, fir::ProcessType::HeatTreat, fir::BrickClass::HeatTreat_Oven, 0.1, 60.0, 15.0, true, "", ""});
+    fg_batch.target_parts = {p_cast};
+    std::vector<forge_ecs::PartDemand> dems_cast = {{"CAST_MANIFOLD", 8000, 168.0, 80.0, 100.0, 150.0, 0.0, 0.0, false}};
+
+    forge_ecs::SimConfig cfg_batch;
+    cfg_batch.horizon_days = 30;
+    cfg_batch.enable_breakdowns = false;
+    auto r_batch = forge_ecs::simulate_factory(fg_batch, dems_cast, cat, cfg_batch);
+    REQUIRE(r_batch.total_jobs_completed > 300);
+    REQUIRE(r_batch.batches_processed > 20);
+    // Multi-part batching must execute far fewer furnace cycles than total job count
+    REQUIRE(r_batch.batches_processed < r_batch.total_jobs_completed);
+
+    std::cout << "[PASS] test_shop_floor_constraints (chg " << r1.total_changeover_min << "->" << r2.total_changeover_min
+              << "m, op_wait=" << r_op.operator_wait_min << "m, blocked " << r_nobuf.blocked_events << "->" << r_withbuf.blocked_events
+              << ", batches=" << r_batch.batches_processed << " for " << r_batch.total_jobs_completed << " parts)\n";
+}
+
 } // namespace
 
 int main() {
@@ -199,6 +389,8 @@ int main() {
     test_analytical_queueing_zero_drift();
     test_50_station_1yr_speed_and_rework_npi_economics();
     test_crisis_shock_and_live_reoptimization();
+    test_global_event_des_no_priority_inversion();
+    test_shop_floor_constraints_changeover_blocking_batching();
     std::cout << "ALL FORGE_ECS C++20 TESTS PASSED.\n";
     return 0;
 }

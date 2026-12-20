@@ -646,13 +646,20 @@ def verify_and_filter_vlm_spec(
     quarantined_gdt = 0
     quarantined_dim = 0
 
+    # Honest 2D-only scoping: only mark numeric VLM slots as "Verified" when a paired 3D STEP/AP242
+    # model was cross-verified. On 2D-only scans (step_path is None), syntactically legal numeric
+    # misreads (e.g. 0.005" read as 0.050") cannot be disproved by 2D grammar alone, so surviving
+    # slots remain explicitly tagged "Inferred" (unverified 2D-only) rather than "Verified".
+    has_3d_grounding = bool(step_path and os.path.exists(step_path))
+    surviving_status = "Verified" if has_3d_grounding else "Inferred"
+
     for idx, gf in enumerate(filtered.get("gdt_frames", [])):
         if f"gdt_frames[{idx}]" in quarantined_fields:
             gf["status"] = "Abstained"
             gf["confidence"] = 0.0
             quarantined_gdt += 1
         elif gf.get("status") != "Abstained":
-            gf["status"] = "Verified"
+            gf["status"] = surviving_status
 
     for idx, dm in enumerate(filtered.get("dimensions", [])):
         if f"dimensions[{idx}]" in quarantined_fields:
@@ -660,11 +667,12 @@ def verify_and_filter_vlm_spec(
             dm["confidence"] = 0.0
             quarantined_dim += 1
         elif dm.get("status") != "Abstained":
-            dm["status"] = "Verified"
+            dm["status"] = surviving_status
 
     return {
         "filtered_part_spec": filtered,
         "cpp_report": rep,
+        "has_3d_grounding": has_3d_grounding,
         "caught_diagnostics": caught_diagnostics,
         "quarantined_gdt_count": quarantined_gdt,
         "quarantined_dim_count": quarantined_dim,

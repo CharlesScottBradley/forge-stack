@@ -53,7 +53,24 @@ struct SimConfig {
     double agv_speed_m_per_min = 45.0;
     bool deterministic_cycle = false;           // False = lognormal/exp stochastic; True = exact deterministic
     bool enable_breakdowns = true;
+    bool enable_changeovers = true;             // Sequence-dependent SKU setup changeovers (last_part_idx)
+    bool enable_wip_blocking = true;            // Enforce finite WIP buffer_capacity_parts with upstream blocking
+    bool enable_operator_pool = true;           // Shared operator token pool for setups & manual stations
+    bool enable_batching = true;                // Multi-part batch accumulation for furnace/heat-treat/NDT
+    int default_local_buffer_parts = 4;         // Local machine-side input buffer slots when no Buffer_Rack is allocated
+    int operators_per_station = 2;              // Operator tokens per Operator_Station brick
+    bool record_trace = false;                  // Capture per-operation event trace for causality unit tests
     uint64_t seed = 42;
+};
+
+struct OpTraceEntry {
+    int job_idx = 0;
+    int part_idx = 0;
+    int op_idx = 0;
+    int station_idx = -1;
+    double arrival_min = 0.0;
+    double start_min = 0.0;
+    double finish_min = 0.0;
 };
 
 struct StationStats {
@@ -88,7 +105,15 @@ struct SimResult {
     double bottleneck_utilization = 0.0;
     std::string bottleneck_station;
     bool spatial_valid = true;
+    // v3.1 Shop-floor constraint telemetry
+    double total_changeover_min = 0.0;
+    int changeover_count = 0;
+    int blocked_events = 0;
+    double total_blocked_min = 0.0;
+    double operator_wait_min = 0.0;
+    int batches_processed = 0;
     std::vector<StationStats> stations;
+    std::vector<OpTraceEntry> op_trace;
 };
 
 struct PortfolioResult {

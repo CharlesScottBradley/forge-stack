@@ -13,6 +13,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libocct-foundation-dev \
     libocct-modeling-data-dev \
     libocct-modeling-algorithms-dev \
+    libocct-ocaf-dev \
     libocct-data-exchange-dev \
     libtbb-dev \
     libz3-dev \
@@ -58,6 +59,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     libocct-foundation-7.6t64 \
     libocct-modeling-data-7.6t64 \
     libocct-modeling-algorithms-7.6t64 \
+    libocct-ocaf-7.6t64 \
     libocct-data-exchange-7.6t64 \
     libz3-4 \
     libsqlite3-0 \
