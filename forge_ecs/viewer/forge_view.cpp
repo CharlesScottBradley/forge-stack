@@ -224,7 +224,10 @@ void render_scene(
     double cam_x,
     double cam_y,
     double zoom,
-    const std::string& status_msg) {
+    const std::string& status_msg,
+    int selected_idx,
+    double baseline_otd,
+    const std::string& delta_banner) {
     // Dark industrial background
     SDL_SetRenderDrawColor(ren, 15, 18, 24, 255);
     SDL_RenderClear(ren);
@@ -281,15 +284,16 @@ void render_scene(
         SDL_RenderFillRect(ren, &dot);
     }
 
-    // Map station utilizations
-    std::map<std::string, double> util_map;
-    for (const auto& s : sim.stations) util_map[s.instance_id] = s.utilization;
+    // Map station utilizations & stats
+    std::map<std::string, const forge_ecs::StationStats*> stat_map;
+    for (const auto& s : sim.stations) stat_map[s.instance_id] = &s;
 
     // Render OEM LEGO bricks
-    for (const auto& pb : fg.bricks) {
+    for (size_t bi = 0; bi < fg.bricks.size(); ++bi) {
+        const auto& pb = fg.bricks[bi];
         auto opt = cat.find_by_sku(pb.sku);
         forge_ecs::CatalogBrick cb = opt.has_value() ? *opt : cat.default_for_class(pb.brick_class);
-        double u = util_map.count(pb.instance_id) ? util_map[pb.instance_id] : 0.0;
+        double u = stat_map.count(pb.instance_id) ? stat_map[pb.instance_id]->utilization : 0.0;
         SDL_Color col = brick_color(pb.brick_class, pb.is_npi_fastline, pb.is_rework_offramp, u);
 
         auto [bx0, by0] = world_to_screen(pb.x_m - cb.spec.footprint_x_m * 0.5, pb.y_m - cb.spec.footprint_y_m * 0.5);
@@ -298,8 +302,15 @@ void render_scene(
 
         SDL_SetRenderDrawColor(ren, col.r, col.g, col.b, 255);
         SDL_RenderFillRect(ren, &r);
-        SDL_SetRenderDrawColor(ren, 235, 240, 248, 255);
-        SDL_RenderDrawRect(ren, &r);
+        if (static_cast<int>(bi) == selected_idx) {
+            SDL_SetRenderDrawColor(ren, 255, 224, 72, 255);
+            SDL_Rect outer{r.x - 2, r.y - 2, r.w + 4, r.h + 4};
+            SDL_RenderDrawRect(ren, &outer);
+            SDL_RenderDrawRect(ren, &r);
+        } else {
+            SDL_SetRenderDrawColor(ren, 235, 240, 248, 255);
+            SDL_RenderDrawRect(ren, &r);
+        }
 
         // Utilization fill bar at bottom of brick
         if (r.w >= 10 && r.h >= 10 && pb.brick_class != fir::BrickClass::Power_Drop) {
@@ -310,6 +321,54 @@ void render_scene(
         }
     }
 
+    // Clickable Station Inspector Panel (bottom-right overlay)
+    if (selected_idx >= 0 && selected_idx < static_cast<int>(fg.bricks.size())) {
+        const auto& pb = fg.bricks[static_cast<size_t>(selected_idx)];
+        auto opt = cat.find_by_sku(pb.sku);
+        forge_ecs::CatalogBrick cb = opt.has_value() ? *opt : cat.default_for_class(pb.brick_class);
+        const forge_ecs::StationStats* ss = stat_map.count(pb.instance_id) ? stat_map[pb.instance_id] : nullptr;
+
+        int pw = 370, ph = 148;
+        int px = win_w - pw - 16, py = win_h - ph - 16;
+        SDL_Rect panel{px, py, pw, ph};
+        SDL_SetRenderDrawColor(ren, 16, 22, 33, 245);
+        SDL_RenderFillRect(ren, &panel);
+        SDL_SetRenderDrawColor(ren, 255, 224, 72, 255);
+        SDL_RenderDrawRect(ren, &panel);
+
+        std::ostringstream s1, s2, s3, s4, s5;
+        s1 << "STATION: " << pb.instance_id << " (" << fir::to_string(pb.brick_class) << ")";
+        s2 << "OEM SKU: " << cb.spec.sku;
+        s3 << std::fixed << std::setprecision(1)
+           << "UTIL: " << (ss ? ss->utilization * 100.0 : 0.0) << "%   JOBS: " << (ss ? ss->jobs_processed : 0);
+        s4 << std::fixed << std::setprecision(0)
+           << "MTBF: " << cb.spec.mtbf_hours << "H   MTTR: " << cb.spec.mttr_hours << "H   PWR: " << cb.spec.power_kva << "KVA";
+        s5 << std::fixed << std::setprecision(0)
+           << "CAPEX: $" << (cb.spec.capex_usd / 1000.0) << "K   OPEX: $" << cb.spec.hourly_opex_usd << "/HR";
+
+        draw_text(ren, px + 12, py + 12, "STATION INSPECTOR", 2, SDL_Color{255, 224, 72, 255});
+        draw_text(ren, px + 12, py + 38, s1.str(), 1, SDL_Color{232, 240, 252, 255});
+        draw_text(ren, px + 12, py + 58, s2.str(), 1, SDL_Color{165, 210, 255, 255});
+        draw_text(ren, px + 12, py + 78, s3.str(), 1, SDL_Color{105, 238, 160, 255});
+        draw_text(ren, px + 12, py + 98, s4.str(), 1, SDL_Color{205, 215, 230, 255});
+        draw_text(ren, px + 12, py + 118, s5.str(), 1, SDL_Color{205, 215, 230, 255});
+    }
+
+    // Crisis / Re-Opt KPI Delta Banner (bottom-left overlay)
+    if (!delta_banner.empty()) {
+        int bw = 620, bh = 34;
+        SDL_Rect ban{16, win_h - bh - 16, bw, bh};
+        bool healthy = (sim.otd_rate >= 0.94);
+        SDL_SetRenderDrawColor(ren, healthy ? 18 : 68, healthy ? 52 : 20, healthy ? 34 : 24, 245);
+        SDL_RenderFillRect(ren, &ban);
+        SDL_SetRenderDrawColor(ren, healthy ? 84 : 248, healthy ? 235 : 98, healthy ? 148 : 88, 255);
+        SDL_RenderDrawRect(ren, &ban);
+        std::ostringstream ds;
+        ds << std::fixed << std::setprecision(1) << delta_banner
+           << "  |  BASE OTD: " << (baseline_otd * 100.0) << "% -> NOW: " << (sim.otd_rate * 100.0) << "%";
+        draw_text(ren, 28, win_h - bh - 6, ds.str(), 1, SDL_Color{245, 248, 255, 255});
+    }
+
     // Top HUD bar
     SDL_Rect hud{0, 0, win_w, hud_h};
     SDL_SetRenderDrawColor(ren, 18, 23, 32, 255);
@@ -318,9 +377,10 @@ void render_scene(
     SDL_RenderDrawLine(ren, 0, hud_h - 1, win_w, hud_h - 1);
 
     std::ostringstream l1, l2;
+    std::string short_id = fg.factory_id.size() > 22 ? fg.factory_id.substr(0, 22) : fg.factory_id;
     l1 << std::fixed << std::setprecision(1)
-       << "FORGE-VIEW  |  " << fg.factory_id << "  |  STATIONS: " << fg.bricks.size()
-       << "  |  REGIME: " << crisis.name << "  |  SIM: " << std::setprecision(2) << sim.sim_wall_ms << "MS";
+       << "FORGE-VIEW | " << short_id << " | STATIONS:" << fg.bricks.size()
+       << " | " << crisis.name << " | SIM:" << std::setprecision(2) << sim.sim_wall_ms << "MS";
     l2 << std::fixed << std::setprecision(1)
        << "OTD: " << (sim.otd_rate * 100.0) << "%   OEE: " << (sim.factory_oee * 100.0)
        << "%   UNIT COST: $" << sim.unit_cost_usd
@@ -334,7 +394,7 @@ void render_scene(
         ren,
         16,
         62,
-        "[1] 10-OFFLINE  [2] 2X-SURGE  [3] DEFECT-STORM  [0] BASELINE  [R] LIVE RE-OPT  [U] EXPORT USD  " + status_msg,
+        "[1] 10-OFFLINE  [2] 2X-SURGE  [3] DEFECT-STORM  [0] BASELINE  [R] LIVE RE-OPT  [CLICK] INSPECT  " + status_msg,
         1,
         SDL_Color{165, 182, 206, 255});
 }
@@ -344,6 +404,10 @@ void render_scene(
 int main(int argc, char** argv) {
     std::string factory_json;
     std::string snapshot_bmp;
+    std::string crisis_arg = "none";
+    std::string status_override;
+    int select_brick = -1;
+    double anim_phase = 0.35;
     bool run_reopt_in_snapshot = false;
 
     for (int i = 1; i < argc; ++i) {
@@ -351,6 +415,10 @@ int main(int argc, char** argv) {
         if (a == "--factory" && i + 1 < argc) factory_json = argv[++i];
         else if (a == "--headless-snapshot" && i + 1 < argc) snapshot_bmp = argv[++i];
         else if (a == "--snapshot-reopt") run_reopt_in_snapshot = true;
+        else if (a == "--crisis" && i + 1 < argc) crisis_arg = argv[++i];
+        else if (a == "--select-brick" && i + 1 < argc) select_brick = std::stoi(argv[++i]);
+        else if (a == "--anim-phase" && i + 1 < argc) anim_phase = std::stod(argv[++i]);
+        else if (a == "--status" && i + 1 < argc) status_override = argv[++i];
     }
 
     forge_ecs::BrickCatalog cat;
@@ -395,6 +463,21 @@ int main(int argc, char** argv) {
     forge_ecs::SimConfig cfg;
     cfg.shifts_per_day = shifts;
     forge_ecs::CrisisSpec crisis;
+    auto base_sim = forge_ecs::simulate_factory(fg, dems, cat, cfg, crisis);
+    double baseline_otd = base_sim.otd_rate;
+
+    std::string delta_banner;
+    if (crisis_arg == "offline") {
+        crisis = forge_ecs::CrisisSpec{forge_ecs::CrisisType::MachinesOffline, "10_MACHINES_OFFLINE", 120, 150, 10, 1.0, 1.0, 1.0};
+        delta_banner = "CRISIS SHOCK: 10 MACHINES OFFLINE (30 DAYS)";
+    } else if (crisis_arg == "surge") {
+        crisis = forge_ecs::CrisisSpec{forge_ecs::CrisisType::DemandSurge, "2X_DEMAND_SURGE", 90, 180, 0, 2.0, 1.0, 1.0};
+        delta_banner = "CRISIS SHOCK: 2X WARTIME DEMAND SURGE";
+    } else if (crisis_arg == "storm") {
+        crisis = forge_ecs::CrisisSpec{forge_ecs::CrisisType::VendorBatchStorm, "VENDOR_DEFECT_STORM", 200, 245, 0, 1.0, 4.5, 1.0};
+        delta_banner = "CRISIS SHOCK: 4.5X VENDOR LOT DEFECT STORM";
+    }
+
     auto sim = forge_ecs::simulate_factory(fg, dems, cat, cfg, crisis);
     auto tokens = build_flow_tokens(fg);
 
@@ -405,11 +488,16 @@ int main(int argc, char** argv) {
     double zoom = std::min((win_w - 80.0) / std::max(10.0, fg.shell_x_m), (win_h - 130.0) / std::max(10.0, fg.shell_y_m));
 
     if (!snapshot_bmp.empty()) {
+        std::string smsg = status_override.empty() ? "HEADLESS SNAPSHOT" : status_override;
         if (run_reopt_in_snapshot) {
-            auto opt = forge_ecs::optimize_factory_sa(fg, dems, cat, cfg, {}, 12500000.0, 30, 42);
+            auto opt = forge_ecs::optimize_factory_sa(fg, dems, cat, cfg, {}, 12500000.0, 45, 42);
             fg = opt.best_factory;
             sim = forge_ecs::simulate_factory(fg, dems, cat, cfg, crisis);
             tokens = build_flow_tokens(fg);
+            std::ostringstream db;
+            db << std::fixed << std::setprecision(0) << "LIVE RE-OPT COMPLETED IN " << opt.opt_wall_ms << "MS";
+            delta_banner = db.str();
+            smsg = db.str();
         }
         SDL_Surface* surf = SDL_CreateRGBSurfaceWithFormat(0, win_w, win_h, 32, SDL_PIXELFORMAT_ARGB8888);
         if (!surf) {
@@ -417,7 +505,7 @@ int main(int argc, char** argv) {
             return 1;
         }
         SDL_Renderer* ren = SDL_CreateSoftwareRenderer(surf);
-        render_scene(ren, win_w, win_h, fg, cat, sim, crisis, tokens, 0.35, cam_x, cam_y, zoom, "HEADLESS SNAPSHOT");
+        render_scene(ren, win_w, win_h, fg, cat, sim, crisis, tokens, anim_phase, cam_x, cam_y, zoom, smsg, select_brick, baseline_otd, delta_banner);
         SDL_RenderPresent(ren);
         int rc = SDL_SaveBMP(surf, snapshot_bmp.c_str());
         SDL_DestroyRenderer(ren);
@@ -468,30 +556,35 @@ int main(int argc, char** argv) {
                     case SDLK_0:
                         crisis = forge_ecs::CrisisSpec{};
                         sim = forge_ecs::simulate_factory(fg, dems, cat, cfg, crisis);
+                        delta_banner.clear();
                         status_msg = "RESET BASELINE";
                         break;
                     case SDLK_1:
                         crisis = forge_ecs::CrisisSpec{forge_ecs::CrisisType::MachinesOffline, "10_MACHINES_OFFLINE", 120, 150, 10, 1.0, 1.0, 1.0};
                         sim = forge_ecs::simulate_factory(fg, dems, cat, cfg, crisis);
+                        delta_banner = "CRISIS SHOCK: 10 MACHINES OFFLINE (30 DAYS)";
                         status_msg = "CRISIS INJECTED: 10 OFFLINE";
                         break;
                     case SDLK_2:
                         crisis = forge_ecs::CrisisSpec{forge_ecs::CrisisType::DemandSurge, "2X_DEMAND_SURGE", 90, 180, 0, 2.0, 1.0, 1.0};
                         sim = forge_ecs::simulate_factory(fg, dems, cat, cfg, crisis);
+                        delta_banner = "CRISIS SHOCK: 2X WARTIME DEMAND SURGE";
                         status_msg = "CRISIS INJECTED: 2X SURGE";
                         break;
                     case SDLK_3:
                         crisis = forge_ecs::CrisisSpec{forge_ecs::CrisisType::VendorBatchStorm, "VENDOR_DEFECT_STORM", 200, 245, 0, 1.0, 4.5, 1.0};
                         sim = forge_ecs::simulate_factory(fg, dems, cat, cfg, crisis);
+                        delta_banner = "CRISIS SHOCK: 4.5X VENDOR LOT DEFECT STORM";
                         status_msg = "CRISIS INJECTED: VENDOR STORM";
                         break;
                     case SDLK_r: {
-                        auto opt = forge_ecs::optimize_factory_sa(fg, dems, cat, cfg, {}, 12500000.0, 35, 99);
+                        auto opt = forge_ecs::optimize_factory_sa(fg, dems, cat, cfg, {}, 12500000.0, 45, 99);
                         fg = opt.best_factory;
                         sim = forge_ecs::simulate_factory(fg, dems, cat, cfg, crisis);
                         tokens = build_flow_tokens(fg);
                         std::ostringstream os;
-                        os << std::fixed << std::setprecision(0) << "RE-OPTIMIZED IN " << opt.opt_wall_ms << "MS";
+                        os << std::fixed << std::setprecision(0) << "LIVE RE-OPT COMPLETED IN " << opt.opt_wall_ms << "MS";
+                        delta_banner = os.str();
                         status_msg = os.str();
                         break;
                     }
@@ -510,6 +603,22 @@ int main(int argc, char** argv) {
                 dragging = true;
                 last_mx = ev.button.x;
                 last_my = ev.button.y;
+                // Hit-test clickable OEM LEGO brick
+                int cw = win_w, ch = win_h;
+                SDL_GetWindowSize(win, &cw, &ch);
+                double wx = (ev.button.x - cw * 0.5) / zoom + cam_x;
+                double wy = (ev.button.y - (84.0 + (ch - 84.0) * 0.5)) / zoom + cam_y;
+                select_brick = -1;
+                for (size_t bi = 0; bi < fg.bricks.size(); ++bi) {
+                    const auto& pb = fg.bricks[bi];
+                    auto opt = cat.find_by_sku(pb.sku);
+                    forge_ecs::CatalogBrick cb = opt.has_value() ? *opt : cat.default_for_class(pb.brick_class);
+                    if (std::abs(wx - pb.x_m) <= cb.spec.footprint_x_m * 0.6 &&
+                        std::abs(wy - pb.y_m) <= cb.spec.footprint_y_m * 0.6) {
+                        select_brick = static_cast<int>(bi);
+                        break;
+                    }
+                }
             } else if (ev.type == SDL_MOUSEBUTTONUP && ev.button.button == SDL_BUTTON_LEFT) {
                 dragging = false;
             } else if (ev.type == SDL_MOUSEMOTION && dragging) {
@@ -522,7 +631,7 @@ int main(int argc, char** argv) {
 
         int cw = win_w, ch = win_h;
         SDL_GetWindowSize(win, &cw, &ch);
-        render_scene(ren, cw, ch, fg, cat, sim, crisis, tokens, anim_t, cam_x, cam_y, zoom, status_msg);
+        render_scene(ren, cw, ch, fg, cat, sim, crisis, tokens, anim_t, cam_x, cam_y, zoom, status_msg, select_brick, baseline_otd, delta_banner);
         SDL_RenderPresent(ren);
     }
 
